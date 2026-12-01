@@ -173,7 +173,20 @@ export default function QuickStartPage() {
                 <p className="text-gray-600">
                   Opens a web interface at{' '}
                   <code className="bg-gray-100 px-2 py-1 rounded text-sm">localhost:5000</code>.
-                  Your browser opens automatically.
+                  Your browser opens automatically. Only this machine can open the GUI.
+                </p>
+                <p className="text-gray-600 mt-3">
+                  <strong>GUI on another machine</strong> (processing on a large machine, the GUI on a
+                  laptop): start it on the processing machine with{' '}
+                  <code className="bg-gray-100 px-2 py-1 rounded text-sm">pivtools-gui --network</code>. It
+                  prints the addresses to open from the laptop. The GUI has no login, so anyone on the network
+                  who can reach that machine can use it, and on Windows the first start asks to allow Python
+                  through the firewall (an administrator may need to answer). Where the processing machine
+                  runs SSH, a tunnel needs neither:{' '}
+                  <code className="bg-gray-100 px-2 py-1 rounded text-sm">ssh -L 5000:localhost:5000 &lt;machine&gt;</code>,
+                  then open <code className="bg-gray-100 px-2 py-1 rounded text-sm">localhost:5000</code> on the
+                  laptop with a plain <code className="bg-gray-100 px-2 py-1 rounded text-sm">pivtools-gui</code>{' '}
+                  running on the machine.
                 </p>
               </div>
               <div className="bg-white rounded-xl p-6 border border-gray-100 shadow-sm">

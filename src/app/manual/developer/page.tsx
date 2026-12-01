@@ -351,7 +351,9 @@ npm run build`} />
 # or
 python pivtools_gui/app.py`} />
                 <p className="text-gray-500 text-sm">
-                  Opens at <code className="bg-gray-100 px-1 rounded">localhost:5000</code>
+                  Opens at <code className="bg-gray-100 px-1 rounded">localhost:5000</code>, for this machine
+                  only. Add <code className="bg-gray-100 px-1 rounded">--network</code> to let other machines open
+                  it (see Quick Start).
                 </p>
               </div>
 
