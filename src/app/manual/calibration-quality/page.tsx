@@ -192,7 +192,7 @@ const modelFileRows = {
     { field: "board_release, spacing_mm", meaning: "Which board coordinates were freed (full3d, z_only, none) and the nominal pitch" },
     { field: "per_camera_rms, rms_px", meaning: "Reprojection RMS per camera and overall" },
     { field: "pose_diversity", meaning: "The diagnostic block. Parallel arrays ordered by its own cameras field; empty when the record predates it" },
-    { field: "world_frame, board_meta, contract_version", meaning: "The clicked origin and axes; the solve inputs plus converged, n_board_dots and cross_camera_board_agreement_mm; and the file-format version (1)" },
+    { field: "world_frame, board_meta, contract_version", meaning: "The world frame (its origin, axes and where it came from: clicks, the board's fiducials or the ChArUco image default); the solve inputs plus converged, n_board_dots and cross_camera_board_agreement_mm; and the file-format version (2)" },
   ],
 };
 
@@ -309,9 +309,9 @@ export default function CalibrationQualityPage() {
 
             <div className="bg-blue-50 rounded-lg p-4 border-l-4 border-blue-400">
               <p className="text-blue-700 text-sm">
-                <strong>The datum view.</strong> On the dotboard path it carries the clicked
-                origin, +X and +Y, and on every joint path its board plane is the world
-                z = 0. Make it the cleanest, most settled frame. It does not have to be seen
+                <strong>The datum view.</strong> It is on the rig&apos;s first camera. On a dot board it
+                carries the clicked origin, +X and +Y when it has clicks, and on every joint path its
+                board plane is the world z = 0. Make it the cleanest, most settled frame. It does not have to be seen
                 by every camera: the joint solve needs only a connected chain of shared views
                 across the rig, so a traverse where no single view is common to all cameras
                 still solves.
@@ -442,6 +442,7 @@ export default function CalibrationQualityPage() {
                 <code className="bg-red-100 px-1 rounded">C = -R&apos; * t</code>; it is not{' '}
                 <code className="bg-red-100 px-1 rounded">t</code>. The stereo pose maps camera 1 to
                 camera 2: <code className="bg-red-100 px-1 rounded">X_cam2 = R_stereo * X_cam1 + T_stereo</code>.
+                The world frame is right-handed, with +Z = +X × +Y pointing toward camera 1.
                 Pixels are 0-based, origin top-left, +y down. Lengths are mm; self-calibration
                 tilts are radians. The one exception:{' '}
                 <code className="bg-red-100 px-1 rounded">coordinates.mat</code> stores 1-based pixel
@@ -498,7 +499,8 @@ C = -R.T @ t                       # camera centre, world mm`}
                 <strong>The file does not record any of this.</strong> There is no convention
                 field, and none is planned this release; this page is the reference. What the
                 file does carry is <code className="bg-blue-100 px-1 rounded">contract_version</code>{' '}
-                (currently 1), stamped into every record.
+                (currently 2), stamped into every record. A record of an older version is refused:
+                recalibrate.
               </p>
             </div>
           </Section>

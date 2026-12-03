@@ -210,16 +210,16 @@ export default function CLIReferencePage() {
     },
     {
       command: 'pivtools-cli detect-charuco',
-      description: 'Detect a ChArUco board, generate a mono camera model (CLI detection is ChArUco-only; dotboard/stepped are GUI-only)',
+      description: "Detect the board in the source's settings.yaml (ChArUco or a flat dot board; the name is historic) and generate a mono camera model. A dot board uses the clicks the GUI saved. A stepped board is refused: calibrate it in the GUI",
       options: [
-        { flag: '--camera', description: 'Camera number (default: all from config)' },
+        { flag: '--camera', description: "Camera number (default: rig.camera in the source's settings.yaml)" },
         { flag: '--source', description: 'Calibration source directory (model saved here)' },
-        { flag: '--model-type', description: 'pinhole or polynomial (default: from config)' },
+        { flag: '--model-type', description: 'pinhole or polynomial (default: methods.planar.model_type)' },
         { flag: '--distortion', description: 'standard | rational | tilted' },
         { flag: '--n-views', description: 'Number of calibration views to use' },
         { flag: '--image-format', description: 'Calibration image format override' },
-        { flag: '--squares-h / --squares-v / --square-size / --marker-ratio / --aruco-dict / --min-corners', description: 'Board geometry overrides (square size in metres)' },
-        { flag: '--world-frame', description: '"default" or path to clicks JSON. The JSON keeps origin_mm' },
+        { flag: '--squares-h / --squares-v / --square-size / --marker-ratio / --aruco-dict / --min-corners', description: 'ChArUco geometry overrides (square size in metres)' },
+        { flag: '--dt', description: 'Frame dt stamped into the model (default: rig.dt)' },
         { flag: '--no-figures', description: 'Skip the archival proof figures saved beside the model' },
         { flag: '--force', description: 'Re-detect even when the stored detections match. The model is always re-solved' },
       ],
@@ -231,14 +231,13 @@ export default function CLIReferencePage() {
     },
     {
       command: 'pivtools-cli detect-stereo',
-      description: 'Detect a ChArUco board across a stereo pair, generate a stereo model',
+      description: "Detect the board in the source's settings.yaml across a stereo pair and generate a stereo model. Camera 1's datum clicks saved by the GUI, else the typed origin, place the frame. A stepped board is refused: calibrate it in the GUI",
       options: [
         { flag: '--camera-pair', description: 'Camera pair as "1,2" (default: from config)' },
         { flag: '--source', description: 'Calibration source directory' },
         { flag: '--model-type', description: 'pinhole only. Any other value is refused' },
         { flag: '--distortion', description: 'standard | rational | tilted' },
         { flag: '--n-views', description: 'Number of calibration views to use' },
-        { flag: '--world-frame / --world-frame-cam2', description: 'Clicks JSON for camera 1 and camera 2. Both keep origin_mm. Stereo ChArUco needs no picks' },
         { flag: '--no-figures', description: 'Skip the archival proof figures' },
         { flag: '--force', description: 'Re-detect even when the stored detections match. The model is always re-solved' },
       ],
@@ -250,7 +249,7 @@ export default function CLIReferencePage() {
     },
     {
       command: 'pivtools-cli detect-joint',
-      description: 'Joint multi-camera shared-board solve (DaVis-equivalent)',
+      description: "Joint multi-camera shared-board solve (DaVis-equivalent) on the board in the source's settings.yaml: ChArUco, or a flat dot board with the wizard's clicks saved by the GUI",
       options: [
         { flag: '--cameras', description: 'Comma-separated cameras, e.g. "1,2,3" (default: from config)' },
         { flag: '--source', description: 'Calibration source directory' },
@@ -258,7 +257,7 @@ export default function CLIReferencePage() {
         { flag: '--distortion', description: 'standard (the pinhole joint solve is DaVis pinhole only)' },
         { flag: '--n-views', description: 'Number of calibration views to use' },
         { flag: '--board-release', description: 'Released-board DOF: full3d | z_only | none (default: full3d)' },
-        { flag: '--datum-camera', description: 'Camera whose datum view pins the world frame (default: the saved wizard choice, else the first camera)' },
+        { flag: '--datum-camera', description: "Camera whose datum view pins the world frame (default: the saved wizard choice, else the first camera). It must be the rig's first camera; any other is refused" },
         { flag: '--datum-view', description: '0-based view whose board plane is world z = 0 (default: the saved choice, else 0)' },
       ],
       examples: [
@@ -280,13 +279,13 @@ export default function CLIReferencePage() {
         { flag: '--no-image', description: 'Skip loading a frame entirely (no proof figure), for sources with no calibration images on disk' },
         { flag: '--image-format', description: 'Calibration image filename pattern' },
         { flag: '--dt', description: 'Time between frames (s)' },
-        { flag: '--x-dir', description: '+X direction: right or left (default: right)' },
-        { flag: '--y-dir', description: '+Y direction: up or down (default: up)' },
-        { flag: '--swap', description: '+X follows the vertical pixel axis' },
+        { flag: '--x-dir', description: 'Image direction of world +X: right | left | up | down (default: right)' },
+        { flag: '--y-dir', description: 'Image direction of world +Y: right | left | up | down (default: up). Only the right-handed pairs are accepted: right/up, left/down, up/left, down/right' },
         { flag: '--no-figures', description: 'Skip the proof figure' },
       ],
       examples: [
         'pivtools-cli scale-factor --px-per-mm 20.5 --origin 100 900',
+        'pivtools-cli scale-factor --px-per-mm 20.5 --origin 100 900 --x-dir up --y-dir left',
         'pivtools-cli scale-factor --px-per-mm 20.5 --origin 100 900 --dt 0.0006',
         'pivtools-cli scale-factor --px-per-mm 20.5 --origin 100 900 --dt 0.0006 --no-image',
       ],
@@ -296,21 +295,21 @@ export default function CLIReferencePage() {
       command: 'pivtools-cli apply-calibration',
       description: "Apply a mono model to vectors (pixels to m/s). Reads the source's settings.yaml and is refused without one, whatever the flags, except for a scale factor made without images, which then takes the result type and the camera from the flags only",
       options: [
-        { flag: '--board', description: 'Model type: charuco | dotboard | stepped | scale_factor (default: the board of calibration.active, which must then be set)' },
+        { flag: '--method', description: "planar | stereo | scale_factor (default: calibration.active, which must then be set). The board comes from the source's settings.yaml" },
         { flag: '--camera', description: "Camera whose model an explicit --uncalibrated-dir run applies (default: rig.camera in the source's settings.yaml). --all-paths applies every configured camera, so it takes no --camera" },
         { flag: '--source', description: 'Calibration source directory' },
         { flag: '--dt', description: 'Time between frames (s)' },
         { flag: '--z-world', description: 'Light-sheet plane Z in mm (default 0.0, which is the calibration-board plane)' },
         { flag: '--tilt-x / --tilt-y', description: 'Sheet tilt in radians, not degrees. The plane is Z = z_world + X*tan(tilt_y) + Y*tan(tilt_x)' },
         { flag: '--uncalibrated-dir / --calibrated-dir', description: 'Explicit input/output vector directories (instead of --all-paths)' },
-        { flag: '--all-paths', description: 'Derive every base_path x camera from config (like the GUI). With a stereo active method this applies the stereo model. For explicit directories use apply-stereo' },
+        { flag: '--all-paths', description: 'Derive every base_path x camera from config (like the GUI). With the stereo method this applies the stereo model. For explicit directories use apply-stereo' },
         { flag: '--type-name', description: "PIV result type --all-paths calibrates, instantaneous or ensemble (default: rig.piv_type in the source's settings.yaml)" },
         { flag: '--model-type', description: 'pinhole | polynomial | polynomial3d | scale_factor' },
       ],
       examples: [
-        'pivtools-cli apply-calibration --board charuco --all-paths',
-        'pivtools-cli apply-calibration --board charuco --uncalibrated-dir <dir> --calibrated-dir <dir>',
-        'pivtools-cli apply-calibration --board scale_factor --all-paths',
+        'pivtools-cli apply-calibration --method planar --all-paths',
+        'pivtools-cli apply-calibration --method planar --uncalibrated-dir <dir> --calibrated-dir <dir>',
+        'pivtools-cli apply-calibration --method scale_factor --all-paths',
       ],
       link: '/manual/planar-calibration#cli',
     },
@@ -318,9 +317,8 @@ export default function CLIReferencePage() {
       command: 'pivtools-cli apply-stereo',
       description: "Stereo 3D reconstruction (ux, uy, uz). Reads the source's settings.yaml and is refused without one, whatever the flags",
       options: [
-        { flag: '--board', description: 'Stereo model type: charuco | dotboard | stepped (default: the board of calibration.active, which must then be set)' },
         { flag: '--camera-pair', description: 'Camera pair as "1,2" (default: from config)' },
-        { flag: '--source', description: 'Calibration source directory' },
+        { flag: '--source', description: "Calibration source directory; the board comes from its settings.yaml" },
         { flag: '--dt', description: 'Time between frames (s)' },
         { flag: '--interpolator', description: "Cam2 resample kernel: linear | cubic | lanczos (default: rig.interpolator in the source's settings.yaml, which apply-stereo always needs: it also gives the camera pair and the model type)" },
         { flag: '--uncalibrated-dir-cam1', description: 'Explicit camera-1 uncalibrated vector directory' },
@@ -334,8 +332,8 @@ export default function CLIReferencePage() {
         { flag: '--tilt-y', description: 'Sheet tilt about Y in radians, not degrees' },
       ],
       examples: [
-        'pivtools-cli apply-stereo --board charuco --camera-pair 1,2 --all-paths',
-        'pivtools-cli apply-stereo --board stepped --all-paths',
+        'pivtools-cli apply-stereo --camera-pair 1,2 --all-paths',
+        'pivtools-cli apply-stereo --all-paths',
       ],
       link: '/manual/stereo-calibration#cli',
     },
@@ -343,9 +341,8 @@ export default function CLIReferencePage() {
       command: 'pivtools-cli self-calibrate',
       description: 'Stereo self-calibration to correct laser-sheet misalignment (Wieneke disparity minimisation)',
       options: [
-        { flag: '--board', description: 'Stereo model type: charuco or dotboard (default: the board of calibration.active, which must then be set)' },
         { flag: '--camera-pair', description: 'Camera pair as "1,2" (default: from config)' },
-        { flag: '--source', description: 'Calibration source directory (stereo model location)' },
+        { flag: '--source', description: "Calibration source directory (stereo model location). The board comes from its settings.yaml; a stepped board is refused" },
         { flag: '--base-path-idx', description: 'Index into config.base_paths for the particle images' },
         { flag: '--n-images', description: 'Number of frame pairs to correlate' },
         { flag: '--window-size', description: 'Correlation window size (pixels)' },
@@ -355,8 +352,8 @@ export default function CLIReferencePage() {
         { flag: '--model-type', description: 'pinhole or polynomial3d (which stereo record to load)' },
       ],
       examples: [
-        'pivtools-cli self-calibrate --board dotboard --camera-pair 1,2',
-        'pivtools-cli self-calibrate --board charuco --n-images 30 --window-size 128',
+        'pivtools-cli self-calibrate --camera-pair 1,2',
+        'pivtools-cli self-calibrate --n-images 30 --window-size 128',
       ],
       link: '/manual/stereo-calibration#self-calibration',
     },
@@ -364,12 +361,12 @@ export default function CLIReferencePage() {
       command: 'pivtools-cli global-frame',
       description: 'Bake the multi-camera global frame (datum + overlap from the calibration settings sidecar) into each model. Refused when the source has no settings.yaml',
       options: [
-        { flag: '--board', description: 'Model type: charuco | dotboard | scale_factor (default: the board of calibration.active, which must then be set)' },
+        { flag: '--method', description: 'planar | scale_factor (default: calibration.active, which must then be set); stereo is refused' },
         { flag: '--source', description: 'Calibration source directory (models live here)' },
         { flag: '--model-type', description: 'pinhole | polynomial | polynomial3d | scale_factor' },
       ],
       examples: [
-        'pivtools-cli global-frame --board charuco',
+        'pivtools-cli global-frame --method scale_factor',
       ],
       link: '/manual/global-coordinates#cli',
     },
@@ -540,9 +537,9 @@ export default function CLIReferencePage() {
                 <h3 className="font-semibold text-gray-900 mb-3">2D PIV (Single or Multi-Camera)</h3>
                 <CodeBlock>{`pivtools-cli init                          # Create config.yaml
 # Edit config.yaml with your settings
-pivtools-cli detect-charuco                 # Generate camera model (ChArUco; dotboard/stepped via GUI)
+pivtools-cli detect-charuco                 # Camera model on the settings.yaml board (stepped via GUI)
 pivtools-cli instantaneous                  # Run PIV
-pivtools-cli apply-calibration --board charuco --all-paths   # Pixels to m/s
+pivtools-cli apply-calibration --method planar --all-paths   # Pixels to m/s
 pivtools-cli transform -o flip_ud           # Geometric transform (optional)
 pivtools-cli merge                          # Merge cameras (if multi-camera)
 pivtools-cli statistics                     # Mean, TKE, vorticity, etc.
@@ -551,21 +548,20 @@ pivtools-cli video -v mag                   # Create video`}</CodeBlock>
 
               <div className="bg-white rounded-xl border border-gray-200 p-4">
                 <h3 className="font-semibold text-gray-900 mb-3">Stereo PIV</h3>
-                <CodeBlock>{`pivtools-cli detect-stereo                   # Stereo camera model (ChArUco)
+                <CodeBlock>{`pivtools-cli detect-stereo                   # Stereo camera model on the settings.yaml board
 pivtools-cli instantaneous                   # PIV for both cameras
-pivtools-cli self-calibrate --board charuco --camera-pair 1,2 # Correct laser-sheet misalignment (optional)
-pivtools-cli apply-stereo --board charuco --camera-pair 1,2 --all-paths  # 3D reconstruction (ux, uy, uz)
+pivtools-cli self-calibrate --camera-pair 1,2  # Correct laser-sheet misalignment (optional)
+pivtools-cli apply-stereo --camera-pair 1,2 --all-paths  # 3D reconstruction (ux, uy, uz)
 pivtools-cli statistics --source-endpoint stereo
 pivtools-cli video --data-source stereo -v uz`}</CodeBlock>
               </div>
 
               <div className="bg-white rounded-xl border border-gray-200 p-4">
                 <h3 className="font-semibold text-gray-900 mb-3">Stepped Board Stereo PIV</h3>
-                <CodeBlock>{`# Stepped-board detection is GUI-only: it needs interactive
-# fiducial and level picking, so there is no headless equivalent.
-# Calibrate on the Stereo Stepped tab, then continue from the CLI:
+                <CodeBlock>{`# Stepped-board detection is GUI-only: the detect commands refuse
+# a stepped board. Calibrate on the Stereo tab, then continue from the CLI:
 pivtools-cli instantaneous                        # PIV for both cameras
-pivtools-cli apply-stereo --board stepped --all-paths   # 3D reconstruction
+pivtools-cli apply-stereo --all-paths             # 3D reconstruction
 pivtools-cli statistics --source-endpoint stereo`}</CodeBlock>
               </div>
 
@@ -576,7 +572,7 @@ pivtools-cli instantaneous -p 0,1,2
 pivtools-cli statistics -p 0,1,2
 
 # Calibration applies across all configured paths
-pivtools-cli apply-calibration --board charuco --all-paths`}</CodeBlock>
+pivtools-cli apply-calibration --method planar --all-paths`}</CodeBlock>
               </div>
             </div>
           </Section>
@@ -693,7 +689,7 @@ pivtools-cli apply-calibration --board charuco --all-paths`}</CodeBlock>
               <li>Each outlier test, infill method and filter entry carries every parameter of its method. A parameter that belongs to another method is refused.</li>
               <li>Numbers and <code className="text-green-700 bg-green-50 px-2 py-0.5 rounded">true</code> / <code className="text-green-700 bg-green-50 px-2 py-0.5 rounded">false</code> are written without quotes. <code className="text-green-700 bg-green-50 px-2 py-0.5 rounded">&quot;4&quot;</code> and <code className="text-green-700 bg-green-50 px-2 py-0.5 rounded">&quot;false&quot;</code> are text, and are refused.</li>
               <li>Removed keys and values are refused, and the hint names the replacement.</li>
-              <li>Only the pointer keys live under <code className="text-green-700 bg-green-50 px-2 py-0.5 rounded">calibration:</code>. Board geometry, <code className="text-green-700 bg-green-50 px-2 py-0.5 rounded">dt</code> and calibration image settings belong in <code className="text-green-700 bg-green-50 px-2 py-0.5 rounded">&lt;source&gt;/calibration/settings.yaml</code>.</li>
+              <li>Only the pointer keys live under <code className="text-green-700 bg-green-50 px-2 py-0.5 rounded">calibration:</code>. The board, <code className="text-green-700 bg-green-50 px-2 py-0.5 rounded">dt</code> and calibration image settings belong in <code className="text-green-700 bg-green-50 px-2 py-0.5 rounded">&lt;source&gt;/calibration/settings.yaml</code>.</li>
               <li>With <code className="text-green-700 bg-green-50 px-2 py-0.5 rounded">cluster_type: slurm</code>, <code className="text-green-700 bg-green-50 px-2 py-0.5 rounded">processing.slurm.nnodes</code> is required. It has no default.</li>
               <li>Option names (methods, kernels, window types) are accepted in any capitalisation.</li>
             </ul>
@@ -825,27 +821,23 @@ How to fix each kind of problem: https://www.piv.tools/manual/cli-reference#conf
               <li>Every key a new settings.yaml holds is required. <code className="text-green-700 bg-green-50 px-2 py-0.5 rounded">pivtools-cli init-settings --source &lt;source&gt;</code> writes one, and so does the GUI Calibration tab the first time it saves a source.</li>
               <li>An unknown key is refused, with the nearest valid name. A removed key is refused, with what replaced it.</li>
               <li>Each value has the type, names and range its reader needs: <code className="text-green-700 bg-green-50 px-2 py-0.5 rounded">rig.dt</code> above 0, ChArUco squares at least 2 a side, <code className="text-green-700 bg-green-50 px-2 py-0.5 rounded">marker_ratio</code> between 0 and 1. Numbers are written without quotes.</li>
-              <li><code className="text-green-700 bg-green-50 px-2 py-0.5 rounded">image.image_format</code> and <code className="text-green-700 bg-green-50 px-2 py-0.5 rounded">image.image_type</code> may be <code className="text-green-700 bg-green-50 px-2 py-0.5 rounded">null</code>, so a new file opens. Reading calibration images with either unset is refused: &quot;Calibration settings &lt;file&gt; has image.image_type unset. Set it in the GUI Calibration tab or in the file.&quot; Board geometry and <code className="text-green-700 bg-green-50 px-2 py-0.5 rounded">rig.dt</code> may be <code className="text-green-700 bg-green-50 px-2 py-0.5 rounded">null</code> until you generate a model.</li>
+              <li><code className="text-green-700 bg-green-50 px-2 py-0.5 rounded">image.image_format</code> and <code className="text-green-700 bg-green-50 px-2 py-0.5 rounded">image.image_type</code> may be <code className="text-green-700 bg-green-50 px-2 py-0.5 rounded">null</code>, so a new file opens. Reading calibration images with either unset is refused: &quot;Calibration settings &lt;file&gt; has image.image_type unset. Set it in the GUI Calibration tab or in the file.&quot; The <code className="text-green-700 bg-green-50 px-2 py-0.5 rounded">board</code>, a custom board&apos;s sizes and <code className="text-green-700 bg-green-50 px-2 py-0.5 rounded">rig.dt</code> may be <code className="text-green-700 bg-green-50 px-2 py-0.5 rounded">null</code> until you detect or generate a model.</li>
               <li>Every calibration apply (<code className="text-green-700 bg-green-50 px-2 py-0.5 rounded">apply-calibration</code>, <code className="text-green-700 bg-green-50 px-2 py-0.5 rounded">apply-stereo</code>, <code className="text-green-700 bg-green-50 px-2 py-0.5 rounded">global-frame</code> and the GUI&apos;s apply) reads the file, and a missing one is refused whatever the flags: &quot;global-frame: No calibration settings for source &apos;&lt;source&gt;&apos; (expected &lt;source&gt;/calibration/settings.yaml). ...&quot;. The one exception is a scale factor made without images. The result type and the explicit camera come from the flag, else from <code className="text-green-700 bg-green-50 px-2 py-0.5 rounded">rig.piv_type</code> and <code className="text-green-700 bg-green-50 px-2 py-0.5 rounded">rig.camera</code>.</li>
             </ul>
 
             <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-6">
               <p className="text-yellow-800 text-sm mb-3">
-                <strong>A settings.yaml written before 18 Oct 2026 is refused.</strong> It still holds{' '}
-                <code className="bg-yellow-100 px-1 rounded">image.start_index</code> and lacks{' '}
-                <code className="bg-yellow-100 px-1 rounded">methods.scale_factor.use_images</code>. Either delete the{' '}
-                <code className="bg-yellow-100 px-1 rounded">start_index</code> line (set{' '}
-                <code className="bg-yellow-100 px-1 rounded">image.zero_based_indexing: true</code> if the first file is
-                numbered 0) and add <code className="bg-yellow-100 px-1 rounded">use_images: true</code> under{' '}
-                <code className="bg-yellow-100 px-1 rounded">methods.scale_factor</code>. Or open the source on the
-                GUI Calibration tab, which shows a popup, and press <strong>Reset settings</strong>.
+                <strong>A settings.yaml made by an older PIVTOOLs is refused, so recalibrate after upgrading.</strong>{' '}
+                It is refused whole, with one line, rather than key by key. Open the source on the GUI Calibration
+                tab, which shows a popup, and press <strong>Reset settings</strong>, then pick the board and calibrate
+                again. Calibration models made by an older PIVTOOLs are refused the same way.
               </p>
               <p className="text-yellow-800 text-sm mb-3">
                 Reset settings keeps the old file beside your models as{' '}
                 <code className="bg-yellow-100 px-1 rounded">settings.refused-&lt;date&gt;.yaml</code> and rebuilds the
-                form from the calibration models saved in the source: board geometry, dt, views, px/mm and the cameras.
-                The models and images are not touched. The image and detector settings go back to their defaults, so
-                pick the calibration images again, then save. Show problems lists the lines below; Cancel leaves a
+                form from the calibration models in the source that this version reads; the tab lists any it could not
+                read. The models and images are not touched. The image settings go back to their defaults, so
+                pick the calibration images again, check the board, then save. Show problems lists the lines below; Cancel leaves a
                 banner with Reset settings and Retry, for a file you fix by hand.
               </p>
               <p className="text-yellow-800 text-sm">
@@ -856,9 +848,8 @@ How to fix each kind of problem: https://www.piv.tools/manual/cli-reference#conf
 
             <h3 className="text-xl font-bold text-gray-900 mb-3">What a refusal looks like</h3>
             <div className="mb-6">
-              <CodeBlock title="pivtools-cli detect-charuco, on a settings.yaml from before 18 Oct 2026">{`Calibration settings C:\\data\\calib\\calibration\\settings.yaml were refused: 2 problems.
-  image.start_index: was removed (delete it: calibration frames are numbered 1..N (removed 18 Oct 2026); set image.zero_based_indexing: true when the first file is numbered 0)
-  methods.scale_factor.use_images: required key is missing (add 'use_images: true', the value a new settings.yaml has)
+              <CodeBlock title="pivtools-cli detect-charuco, on a settings.yaml made by an older PIVTOOLs">{`Calibration settings C:\\data\\calib\\calibration\\settings.yaml were refused: 1 problem.
+  schema_version: is 1: this settings.yaml was made by an older PIVTOOLs, please recalibrate
 Fix the file in a text editor, or press Reset settings on the GUI Calibration tab, which keeps it as settings.refused-<date>.yaml and rebuilds the form from the model records on disk (\`pivtools-cli init-settings --source <source>\` writes a blank one).
 How to fix each kind of problem: https://www.piv.tools/manual/cli-reference#calibration-settings-refused`}</CodeBlock>
             </div>
@@ -885,9 +876,10 @@ How to fix each kind of problem: https://www.piv.tools/manual/cli-reference#cali
                     { msg: "rig.dt: must be a finite number, got str '0.0057' (quoted in YAML? write it without quotes)", cause: 'A quoted number or true/false', fix: 'Remove the quotes: dt: 0.0057.' },
                     { msg: "rig.dt: must be a finite number, got str '1e-5' (YAML reads it as text: write 1.0e-5)", cause: 'e-notation without a decimal point in the mantissa or a sign on the exponent (YAML 1.1)', fix: 'Write 1.0e-5 (and 1.0e+5, not 1e5 or 1.0e5).' },
                     { msg: "rig.interpolator: 'bicubic' is not one of linear, cubic, lanczos (did you mean 'cubic'?)", cause: 'A name the reader does not know', fix: 'Write one of the names listed.' },
-                    { msg: 'methods.charuco.marker_ratio: must be < 1, got 1.2', cause: 'A value outside the range its reader accepts', fix: 'Write a value inside the range.' },
+                    { msg: 'board.marker_ratio: must be < 1, got 1.2', cause: 'A value outside the range its reader accepts', fix: 'Write a value inside the range.' },
                     { msg: 'global_coordinates: required section is missing (every settings.yaml written today has it; see the fix line at the end of this message)', cause: 'A whole section missing', fix: 'Press Reset settings on the GUI Calibration tab, or copy the section from a blank file: pivtools-cli init-settings --source <an empty folder>.' },
-                    { msg: 'schema_version: is 2; this PIVTOOLs reads version 1 (the file was written by another version)', cause: 'A file written by another PIVTOOLs version', fix: 'Open it with that version, or press Reset settings on the GUI Calibration tab.' },
+                    { msg: 'schema_version: is 1: this settings.yaml was made by an older PIVTOOLs, please recalibrate', cause: 'A file made by an older PIVTOOLs. It is refused whole, with this one line', fix: 'Press Reset settings on the GUI Calibration tab, pick the board and calibrate again.' },
+                    { msg: 'schema_version: is 3: this settings.yaml was made by a newer PIVTOOLs; update PIVTOOLs to read it', cause: 'A file made by a newer PIVTOOLs', fix: 'Update PIVTOOLs.' },
                     { msg: "<root>: line 4, column 1: not valid YAML: could not find expected ':'", cause: 'A syntax error, such as a missing colon', fix: 'Fix the line. The parser reports where it stopped, which is often the line after the mistake.' },
                   ].map((row, i) => (
                     <tr key={i} className={i % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>

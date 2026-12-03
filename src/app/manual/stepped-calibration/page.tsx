@@ -10,11 +10,9 @@ import {
   Terminal,
   ChevronDown,
   ChevronRight,
-  CheckCircle,
   AlertTriangle,
   Info,
   Crosshair,
-  MousePointer,
   Eye,
   Wrench,
 } from 'lucide-react';
@@ -135,39 +133,41 @@ export default function SteppedCalibrationPage() {
           {/* Overview */}
           <Section title="Overview" icon={<Box size={32} />} id="overview">
             <p className="text-gray-700 text-lg leading-relaxed mb-6">
-              A stepped calibration board is a physical target with dots printed on two faces at
-              different Z heights. The &ldquo;peak&rdquo; face and &ldquo;trough&rdquo; face are separated by a known step
-              height (typically 1&ndash;5 mm). When a camera images this board, it sees dots at two
-              distinct depths in a single frame -- giving genuine 3D point correspondences that
-              break the focal-length / translation ambiguity that plagues single-plane calibration
-              at PIV magnification.
+              A stepped calibration board is a physical target with dots on two levels at
+              different Z heights, separated by a known step (typically 1&ndash;5 mm). When a
+              camera images this board, it sees dots at two distinct depths in a single frame --
+              giving genuine 3D point correspondences that break the focal-length / translation
+              ambiguity that plagues single-plane calibration at PIV magnification.
             </p>
-
             <p className="text-gray-700 text-lg leading-relaxed mb-6">
-              PIVTools supports two stepped calibration modes:
+              A stepped board is picked like any other board, and both calibration tabs use it:
             </p>
-
             <div className="overflow-x-auto mb-6">
               <table className="min-w-full bg-white rounded-lg overflow-hidden shadow-sm">
                 <thead className="bg-gray-100">
                   <tr>
-                    <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Method</th>
-                    <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Config Active Value</th>
+                    <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Tab</th>
+                    <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">calibration.active</th>
                     <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Best For</th>
                     <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Output</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100">
                   <tr className="bg-white">
-                    <td className="px-6 py-4 text-sm font-medium text-gray-900">Stereo Stepped</td>
-                    <td className="px-6 py-4 text-sm font-mono text-soton-blue">stereo_stepped</td>
+                    <td className="px-6 py-4 text-sm font-medium text-gray-900">Planar</td>
+                    <td className="px-6 py-4 text-sm font-mono text-soton-blue">planar</td>
+                    <td className="px-6 py-4 text-sm text-gray-600">One camera at a time, 2C vectors</td>
+                    <td className="px-6 py-4 text-sm text-gray-600">3D polynomial (default) or pinhole, per camera</td>
+                  </tr>
+                  <tr className="bg-gray-50">
+                    <td className="px-6 py-4 text-sm font-medium text-gray-900">Stereo</td>
+                    <td className="px-6 py-4 text-sm font-mono text-soton-blue">stereo</td>
                     <td className="px-6 py-4 text-sm text-gray-600">Two-camera 3D velocity (transmission or same-side)</td>
                     <td className="px-6 py-4 text-sm text-gray-600">Stereo model + per-camera pinhole</td>
                   </tr>
                 </tbody>
               </table>
             </div>
-
             <h3 className="text-xl font-bold text-gray-900 mb-3">Quality Metrics</h3>
             <div className="overflow-x-auto mb-6">
               <table className="min-w-full bg-white rounded-lg overflow-hidden shadow-sm">
@@ -180,8 +180,8 @@ export default function SteppedCalibrationPage() {
                 </thead>
                 <tbody className="divide-y divide-gray-100">
                   {[
-                    { metric: "Per-camera RMS", desc: "Reprojection error per camera (pixels). The two cameras are fitted separately and the stereo pose is composed from them, so these are the only reprojection numbers this method produces. Screening only: a low value does not prove the pose set determined the intrinsics.", target: "< 0.5 px" },
-                    { metric: "Detected points per level", desc: "How many dots the walk-first separation recovered on each of the two levels, per camera", target: "Both levels well populated" },
+                    { metric: "Per-camera RMS", desc: "Reprojection error per camera (pixels). In stereo the two cameras are fitted separately and the stereo pose is composed from them, so these are the only reprojection numbers it produces. Screening only: a low value does not show the parameters are determined", target: "< 0.5 px" },
+                    { metric: "Dots per level", desc: "How many dots the detector put on the near and the far level, per view and camera", target: "Both levels well populated" },
                   ].map((row, idx) => (
                     <tr key={idx} className={idx % 2 === 0 ? "bg-white" : "bg-gray-50"}>
                       <td className="px-6 py-4 text-sm font-medium text-gray-900">{row.metric}</td>
@@ -192,7 +192,6 @@ export default function SteppedCalibrationPage() {
                 </tbody>
               </table>
             </div>
-
             <div className="bg-purple-50 rounded-lg p-4 border-l-4 border-purple-400 mb-4">
               <div className="flex items-center gap-2 mb-2">
                 <Info className="text-purple-600" size={18} />
@@ -212,265 +211,166 @@ export default function SteppedCalibrationPage() {
           {/* Board Geometry */}
           <Section title="Board Geometry" icon={<Grid3X3 size={32} />} id="board-geometry">
             <p className="text-gray-700 text-lg leading-relaxed mb-6">
-              Three physical measurements define the board. Enter these in the GUI or{' '}
-              <code className="bg-gray-100 px-2 py-1 rounded text-sm">config.yaml</code> before
-              running detection.
+              Pick the board in the Board section of the Planar or Stereo tab. The two-level
+              LaVision presets need nothing typed: picking one copies its plate drawing into
+              settings.yaml. Any other stepped board is a <strong>Custom dot board</strong> with{' '}
+              <strong>Two levels (stepped board)</strong> switched on.
             </p>
-
             <div className="overflow-x-auto mb-6">
               <table className="min-w-full bg-white rounded-lg overflow-hidden shadow-sm">
                 <thead className="bg-gray-100">
                   <tr>
-                    <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Parameter</th>
-                    <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">YAML Key</th>
-                    <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Description</th>
-                    <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Example</th>
+                    <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Board</th>
+                    <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Dot spacing</th>
+                    <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Step height</th>
+                    <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Plate thickness</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100">
                   {[
-                    { param: "Dot Spacing", yaml: "dot_spacing_mm", desc: "Centre-to-centre distance between adjacent dots (mm)", example: "15" },
-                    { param: "Step Height", yaml: "step_height_mm", desc: "Height difference between peak and trough faces (mm)", example: "3" },
-                    { param: "Board Thickness", yaml: "board_thickness_mm", desc: "Total board thickness including both faces (mm)", example: "14.8" },
-                    { param: "dt", yaml: "dt", desc: "Time between laser pulses (seconds)", example: "5.0e-06" },
+                    { board: "LaVision 309-15-3 (preset)", pitch: "15 mm", step: "3 mm", thick: "14.8 mm" },
+                    { board: "LaVision Type 11 (preset)", pitch: "10 mm", step: "2 mm", thick: "11.8 mm" },
+                    { board: "Custom dot board, Two levels on", pitch: "Dot spacing (mm)", step: "Step height (mm)", thick: "Plate thickness (mm), only for a camera behind the board" },
                   ].map((row, idx) => (
                     <tr key={idx} className={idx % 2 === 0 ? "bg-white" : "bg-gray-50"}>
-                      <td className="px-6 py-4 text-sm font-medium text-gray-900">{row.param}</td>
-                      <td className="px-6 py-4 text-sm font-mono text-soton-blue">{row.yaml}</td>
-                      <td className="px-6 py-4 text-sm text-gray-600">{row.desc}</td>
-                      <td className="px-6 py-4 text-sm text-gray-600">{row.example}</td>
+                      <td className="px-6 py-4 text-sm font-medium text-gray-900">{row.board}</td>
+                      <td className="px-6 py-4 text-sm text-gray-600">{row.pitch}</td>
+                      <td className="px-6 py-4 text-sm text-gray-600">{row.step}</td>
+                      <td className="px-6 py-4 text-sm text-gray-600">{row.thick}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-
+            <p className="text-gray-700 mb-4">
+              A custom stepped board also takes the dot diameter and a <strong>Level offset (mm)</strong>,
+              the in-plane shift of the far level&apos;s dots from the near level&apos;s; blank is half
+              the dot spacing.
+            </p>
             <div className="bg-blue-50 rounded-lg p-4 border-l-4 border-blue-400 mb-4">
               <div className="flex items-center gap-2 mb-2">
                 <Info className="text-blue-600" size={18} />
                 <strong className="text-blue-800">Measurement Precision</strong>
               </div>
               <p className="text-blue-700 text-sm">
-                The step height is critical for accuracy. Measure it with a micrometer, not calipers.
-                A 0.1 mm error in <code className="bg-blue-100 px-1 rounded">step_height_mm</code> will
-                propagate into all Z-depth estimates and affect stereo reconstruction quality.
+                The step height is critical for accuracy. Measure a custom board with a micrometer, not
+                calipers. A 0.1 mm error in the step propagates into all Z-depth estimates and affects
+                stereo reconstruction quality.
               </p>
             </div>
-
             <h3 className="text-xl font-bold text-gray-900 mb-3">How Z-Levels Are Computed</h3>
             <p className="text-gray-700 mb-4">
-              The backend computes world Z coordinates from the board geometry, anchored on camera 1.
-              Z = 0 is whichever level you clicked on camera 1, not the peak by definition. In a{' '}
-              <strong>same-side</strong> setup the other level sits one step away, so clicking the trough
-              gives peak = +step_height_mm. In a <strong>transmission</strong> setup camera 2 views the
-              opposite face, so its levels are offset through the board thickness rather than simply swapped.
-              PIVTools reads the configuration from the chirality of your fiducial clicks on the two cameras,
-              a single deterministic geometric test.
+              The detector puts every dot on the <strong>near level</strong> (nearer the camera) or
+              the <strong>far level</strong>, read from the board drawing; nothing is labelled by
+              hand. World Z comes from the drawing: the world origin sits on a dot, Z = 0 is that
+              dot&apos;s level, and the other level is one step away. +Z points toward camera 1. On a
+              preset with no clicks the origin is the plate&apos;s own origin dot on its front level,
+              as in DaVis; with clicks it is the clicked origin dot. In a <strong>transmission</strong>{' '}
+              rig camera 2 views the back face, so its levels are placed through the plate
+              thickness.
             </p>
-
             <YamlDropdown
-              title="<source>/calibration/settings.yaml - board geometry"
+              title="<source>/calibration/settings.yaml - a custom stepped board"
               code={`rig:
   dt: 5.0e-06                   # must be set before generating a model
   camera_pair: [1, 2]
   datum_frame: 1                # 1-based
-
-image:
-  n_views: 11
-
+board:
+  kind: custom_dot
+  pitch_mm: 5.0
+  dot_diameter_mm: 1.0
+  stepped: true
+  step_mm: 3.0
+  level_offset_mm: null         # null is half the pitch
+  thickness_mm: 14.8            # only for a camera behind the board
 methods:
-  stepped:
-    dot_spacing_mm: 5.0
-    step_height_mm: 3.0
-    board_thickness_mm: 14.8
-    level_offset_mm: null       # null derives dot_spacing_mm / 2
-  stepped_stereo:
-    stereo_config: transmission # auto | same_side | transmission`}
+  stereo:
+    stereo_config: auto         # auto | same_side | transmission`}
             />
           </Section>
 
-          {/* Fiducial Setup */}
-          <Section title="Fiducial Setup" icon={<Crosshair size={32} />} id="fiducials">
+          {/* Labelling and clicks */}
+          <Section title="Labelling and Clicks" icon={<Crosshair size={32} />} id="fiducials">
             <p className="text-gray-700 text-lg leading-relaxed mb-6">
-              Fiducials tell PIVTools how your board&apos;s physical axes map onto the image. You click
-              three points per camera on the <strong>datum frame</strong> (the reference pose):
+              A preset&apos;s fiducial marks label every view the detector can see them in; those
+              views need no clicks. A view where they are not seen, and every view of a custom board
+              (which has no fiducials), shows <strong>needs 3 clicks</strong> in its status row.
+              Click only those views, or skip them.
             </p>
-
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
               <div className="bg-blue-50 rounded-lg p-4 text-center border border-blue-200">
                 <div className="text-2xl font-bold text-blue-600 mb-1">1</div>
                 <h5 className="font-semibold text-gray-900 mb-1">Origin</h5>
-                <p className="text-gray-600 text-sm">Click any dot to define the (0, 0) grid position</p>
+                <p className="text-gray-600 text-sm">The dot that becomes the world origin; say whether it is on the near or the far level</p>
               </div>
               <div className="bg-green-50 rounded-lg p-4 text-center border border-green-200">
                 <div className="text-2xl font-bold text-green-600 mb-1">2</div>
-                <h5 className="font-semibold text-gray-900 mb-1">X-Axis Point</h5>
-                <p className="text-gray-600 text-sm">Click a dot in the positive X direction from origin</p>
+                <h5 className="font-semibold text-gray-900 mb-1">+X</h5>
+                <p className="text-gray-600 text-sm">A dot along one grid line from the origin, on the origin&apos;s level</p>
               </div>
               <div className="bg-purple-50 rounded-lg p-4 text-center border border-purple-200">
                 <div className="text-2xl font-bold text-purple-600 mb-1">3</div>
-                <h5 className="font-semibold text-gray-900 mb-1">Y-Axis Point</h5>
-                <p className="text-gray-600 text-sm">Click a dot in the positive Y direction from origin</p>
+                <h5 className="font-semibold text-gray-900 mb-1">+Y</h5>
+                <p className="text-gray-600 text-sm">A dot up the board&apos;s front face along the other grid line, on the origin&apos;s level</p>
               </div>
             </div>
-
             <p className="text-gray-700 mb-4">
-              Each click snaps to the nearest detected blob, so you don&apos;t need pixel-perfect accuracy.
-              The origin click also determines which face (peak or trough) you clicked on -- this is
-              stored as the <code className="bg-gray-100 px-1 rounded text-sm">clicked_level</code> and
-              establishes the reference convention for all subsequent pose labelling.
+              Each click snaps to its dot, so you don&apos;t need pixel-perfect accuracy; a click
+              more than half the dot spacing from any dot is refused. The clicks are stored with
+              the drawing label of each dot in the model&apos;s{' '}
+              <code className="bg-gray-100 px-1 rounded text-sm">inputs.mat</code> sidecar, never in
+              YAML, so reopening the tab restores them.
             </p>
-
             <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-6">
               <div className="flex items-center gap-2 mb-1">
                 <AlertTriangle className="text-yellow-600" size={18} />
-                <strong className="text-yellow-800">Getting Fiducials Right</strong>
+                <strong className="text-yellow-800">Clicks that are refused</strong>
               </div>
               <p className="text-yellow-700 text-sm">
-                Fiducials define the world coordinate system. Origin = (0,0), X-axis point = positive
-                X direction, Y-axis point = positive Y direction. If these are wrong, grid indices
-                will be mirrored or rotated, causing grid stitching to fail. The detection overlay
-                shows indexed dots after fiducials are set -- verify the indices increase in the
-                expected directions.
+                A +X or +Y click on the other level; +X and +Y along the same grid line; a mirrored
+                set (+X × +Y pointing away from the camera); and a set whose handedness disagrees with
+                the face the camera sees. Each is refused with the reason on the view&apos;s row, so
+                click again.
               </p>
             </div>
-
-            <h3 className="text-xl font-bold text-gray-900 mb-3">Fiducials in the GUI</h3>
-            <p className="text-gray-700 mb-4">
-              In the stepped calibration panel, navigate to the datum frame and use the fiducial
-              click tool. Three clicks per camera: origin, X-axis, Y-axis. The detection overlay
-              updates immediately to show the assigned grid indices. Fiducials persist
-              to <code className="bg-gray-100 px-1 rounded text-sm">config.yaml</code> automatically.
-            </p>
-
-            <h3 className="text-xl font-bold text-gray-900 mb-3">Fiducials for the CLI</h3>
-            <p className="text-gray-700 mb-4">
-              The CLI commands require a <code className="bg-gray-100 px-1 rounded text-sm">--fiducials</code> JSON
-              file. You can either export this from the GUI or write it manually:
-            </p>
-            <CodeBlock
-              title="fiducials.json (stereo example)"
-              code={`{
-  "1": {
-    "origin": [3311.5, 751.3],
-    "x_axis": [3904.2, 751.1],
-    "y_axis": [3307.1, 542.4],
-    "clicked_level": "peak"
-  },
-  "2": {
-    "origin": [1985.9, 638.5],
-    "x_axis": [1684.9, 638.5],
-    "y_axis": [1990.9, 435.2],
-    "clicked_level": "trough"
-  }
-}`}
-            />
-
-            <div className="bg-blue-50 rounded-lg p-4 border-l-4 border-blue-400 mt-4">
-              <p className="text-blue-700 text-sm">
-                <strong>Where the clicks go.</strong> Fiducial positions and the clicked level are stored in the
-                model&apos;s <code className="bg-blue-100 px-1 rounded">inputs.mat</code> sidecar, not in{' '}
-                <code className="bg-blue-100 px-1 rounded">config.yaml</code>. Clicks snap to the nearest detected dot,
-                and the origin click also records which level you picked, which is what anchors Z = 0.
+            <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-6">
+              <p className="text-yellow-700 text-sm">
+                <strong>Camera 1 behind a two-sided preset.</strong> When camera 1 sees the back face,
+                the plate&apos;s own frame would put +Z away from it, so its datum view asks for 3 clicks
+                instead. This is an interim choice and may change. A custom stepped board seen from
+                behind is refused, because only its front is drawn.
               </p>
             </div>
-          </Section>
-
-          {/* Click-to-Label */}
-          <Section title="Click-to-Label" icon={<MousePointer size={32} />} id="click-to-label">
-            <p className="text-gray-700 text-lg leading-relaxed mb-6">
-              After setting fiducials on the datum frame, each <strong>non-datum pose</strong> must
-              be labelled to tell the backend whether dots on that pose are on the peak or trough face.
-              This is the most user-intensive step -- but you only need to click one dot per pose
-              per camera.
-            </p>
-
-            <h3 className="text-xl font-bold text-gray-900 mb-4">How It Works</h3>
-            <ol className="space-y-3 mb-6">
-              {[
-                "The datum frame is already labelled from the fiducial setup -- no action needed",
-                "Navigate to a non-datum pose in the calibration image viewer",
-                "Click any dot you can identify as being on the peak face (or trough -- whichever you recognise)",
-                "The backend snaps to the nearest detected blob and reports which level (A or B) it belongs to",
-                "The frontend maps A/B to peak/trough using the datum convention, and stores the label",
-                "Repeat for every non-datum pose, for every camera",
-                "Once all poses are verified, the \"Generate Model\" button becomes enabled",
-              ].map((step, idx) => (
-                <li key={idx} className="flex items-start gap-3">
-                  <span className="w-6 h-6 rounded-full bg-soton-blue text-white text-sm flex items-center justify-center flex-shrink-0 mt-0.5">
-                    {idx + 1}
-                  </span>
-                  <span className="text-gray-700">{step}</span>
-                </li>
-              ))}
-            </ol>
-
-            <div className="bg-green-50 rounded-lg p-4 border-l-4 border-green-400 mb-6">
-              <div className="flex items-center gap-2 mb-1">
-                <CheckCircle className="text-green-600" size={18} />
-                <strong className="text-green-800">Tip: Approximate Clicks Are Fine</strong>
-              </div>
-              <p className="text-green-700 text-sm">
-                You don&apos;t need to be precise -- click anywhere on a dot you recognise. The system
-                snaps to the nearest detected blob automatically. The detection overlay helps:
-                blue dots = peak, red dots = trough. Colours swap in real time when you set a label.
-              </p>
-            </div>
-
             <h3 className="text-xl font-bold text-gray-900 mb-3">Detection Overlay</h3>
             <p className="text-gray-700 mb-4">
-              The calibration image viewer shows detected dots overlaid on every frame. Dots are
-              colour-coded by level: <strong>blue = peak</strong>, <strong>red = trough</strong>.
-              On the datum frame, fiducial markers (origin, X, Y) are also shown. When you set a
-              pose label, the overlay colours update in real time to confirm the assignment.
+              The calibration image viewer shows detected dots on every view, coloured by level:{' '}
+              <strong>blue = near</strong>, <strong>red = far</strong>. On the datum view the origin,
+              +X and +Y markers are also shown.
             </p>
-
-            <h3 className="text-xl font-bold text-gray-900 mb-3">What Gets Stored</h3>
-            <p className="text-gray-700 mb-4">
-              Labels persist to the model&apos;s <code className="bg-gray-100 px-1 rounded text-sm">inputs.mat</code> sidecar,
-              alongside your fiducial clicks. A pose with no entry is considered unverified, and the
-              &ldquo;Generate Model&rdquo; button stays disabled until every pose has an entry for every camera.
-            </p>
-
-            <div className="bg-blue-50 rounded-lg p-4 border-l-4 border-blue-400 mt-4">
-              <p className="text-blue-700 text-sm">
-                <strong>Where the labels go.</strong> Pose labels are not config values. They are written to an{' '}
-                <code className="bg-blue-100 px-1 rounded">inputs.mat</code> sidecar beside the saved model, together
-                with your fiducial clicks, so reopening the tab restores them. Generating a model is blocked until
-                every non-datum pose on both cameras is labelled.
-              </p>
-            </div>
-
-            <div className="bg-blue-50 rounded-lg p-4 border-l-4 border-blue-400 mt-4">
-              <p className="text-blue-700 text-sm">
-                <strong>CLI note:</strong> The CLI reads pose labels directly
-                from <code className="bg-blue-100 px-1 rounded">config.yaml</code> and fails with
-                a clear error if any frame in the sequence is missing its label. Set up labels
-                in the GUI first, then the CLI can process headlessly.
-              </p>
-            </div>
           </Section>
 
           {/* Stereo Workflow */}
-          <Section title="Stereo Stepped Workflow" icon={<Eye size={32} />} id="stereo-workflow">
+          <Section title="Stereo Workflow" icon={<Eye size={32} />} id="stereo-workflow">
             <p className="text-gray-700 text-lg leading-relaxed mb-6">
               Stepped stereo calibration builds a complete stereo model from two cameras viewing a
-              stepped board at multiple poses. It works with both <strong>same-side</strong> (cameras
-              on the same side) and <strong>transmission</strong> (cameras on opposite sides) setups.
+              stepped board at one or more poses, on the Stereo tab. It works with both{' '}
+              <strong>same-side</strong> (cameras on the same side) and <strong>transmission</strong>{' '}
+              (cameras on opposite sides) setups. Both cameras must be labelled by the plate&apos;s
+              fiducials at the views they pair; a pair labelled by clicks on either camera is refused
+              (see <a href="/manual/stereo-calibration#stereo-tab" className="underline">The Stereo Tab</a>).
             </p>
-
             <h3 className="text-xl font-bold text-gray-900 mb-4">GUI Workflow</h3>
             <ol className="space-y-2 mb-6">
               {[
-                "Set board parameters: dot spacing, step height, board thickness, dt",
-                "Configure calibration images: pick the source path with Browse and the format and camera folders fill from the files (see Picking the images on the planar calibration page). Camera images live in Cam<N>/ or the explicit subfolder entry. With the count blank, both cameras must hold the same number of views (views pair by index); unequal counts are reported and block detection",
-                "Set camera pair (e.g. Camera 1 and Camera 2)",
-                "Browse to the datum frame and click three fiducial points per camera (origin, X-axis, Y-axis)",
-                "Navigate to each non-datum pose and click-to-label one dot per camera",
-                "Once all poses show verified labels, click \"Generate Model\"",
-                "Review per-camera RMS error, relative angle, and baseline distance (there is no joint stereo RMS on this path: the pose is composed, not refitted)",
-                "Click \"Calibrate Vectors\" to apply stereo calibration to PIV data; the progress bar shows the dt used and where it came from",
-                "Click \"Set as Active\" to make stereo_stepped the active calibration method",
+                "Pick the camera pair (camera 1 sets the world frame) and configure the calibration images (see Picking the images on the planar calibration page)",
+                "Pick the stepped board and the datum view",
+                "Detect both cameras; each view gets a status row with its dots per level",
+                "Click or skip any view that needs clicks",
+                "Leave Stereo arrangement on Auto, or state same side or transmission",
+                "Set Δt and click \"Generate stereo model\"",
+                "Review per-camera RMS error, relative angle, and baseline distance (there is no joint stereo RMS: the pose is composed, not refitted)",
+                "Click \"Reconstruct 3D vectors\" to apply stereo calibration to PIV data; the progress bar shows the dt used and where it came from",
+                "Click \"Set as Active\" to make stereo the active calibration method",
               ].map((step, idx) => (
                 <li key={idx} className="flex items-center gap-3">
                   <span className="w-6 h-6 rounded-full bg-soton-blue text-white text-sm flex items-center justify-center flex-shrink-0">
@@ -480,18 +380,14 @@ methods:
                 </li>
               ))}
             </ol>
-
-            <h3 className="text-xl font-bold text-gray-900 mb-3">Stereo Configuration Auto-Detect</h3>
+            <h3 className="text-xl font-bold text-gray-900 mb-3">Stereo Arrangement</h3>
             <p className="text-gray-700 mb-4">
-              PIVTools works out whether your cameras are same-side or transmission from the handedness of
-              the three fiducial clicks on each camera. Because the two cameras view opposite faces in a
-              transmission rig, that handedness flips, and reading it is one deterministic comparison rather
-              than a fit-and-compare search. If either camera&apos;s three clicks are too close to collinear to
-              give a reliable sign, calibration stops and tells you rather than guessing. You can also force a
-              configuration with <code className="bg-gray-100 px-1 rounded text-sm">stereo_config: same_side</code> or{' '}
-              <code className="bg-gray-100 px-1 rounded text-sm">stereo_config: transmission</code>.
+              With <code className="bg-gray-100 px-1 rounded text-sm">methods.stereo.stereo_config: auto</code>{' '}
+              (the default), same side or transmission is read from the detections: which face of the
+              plate each camera sees. Setting <code className="bg-gray-100 px-1 rounded text-sm">same_side</code>{' '}
+              or <code className="bg-gray-100 px-1 rounded text-sm">transmission</code> states it, and a stated
+              arrangement the detections contradict is refused rather than overridden.
             </p>
-
             <div className="bg-purple-50 rounded-lg p-4 border-l-4 border-purple-400 mb-6">
               <div className="flex items-center gap-2 mb-2">
                 <Info className="text-purple-600" size={18} />
@@ -501,17 +397,15 @@ methods:
                 In a transmission setup, each camera sees a different face of the board at a different
                 Z-plane -- there are no common 3D points visible to both cameras. OpenCV&apos;s{' '}
                 <code className="bg-purple-100 px-1 rounded">stereoCalibrate</code> requires common
-                points. Instead, PIVTools derives the stereo pose from individual{' '}
-                <code className="bg-purple-100 px-1 rounded">cv2.solvePnP</code> results per camera
-                and computes R_stereo = R2 @ R1.T, T_stereo = t2 - R_stereo @ t1.
+                points. Instead, PIVTools derives the stereo pose from each camera&apos;s own pose in the
+                shared plate frame and computes R_stereo = R2 @ R1.T, T_stereo = t2 - R_stereo @ t1.
               </p>
             </div>
-
             <h3 className="text-xl font-bold text-gray-900 mb-3">Output Directory</h3>
             <div className="text-xs text-gray-600 font-mono bg-gray-50 rounded p-3 mb-4">
-&lt;calibration_source&gt;/calibration/stereo_stepped_cam1_cam2/<br />
+&lt;calibration_source&gt;/calibration/stereo_&lt;board&gt;_cam1_cam2/   (board = stepped)<br />
               ├── model/stereo_model_pinhole.mat<br />
-              ├── model/inputs.mat&nbsp;&nbsp;&nbsp;&nbsp;# your fiducial clicks and pose labels<br />
+              ├── model/inputs.mat&nbsp;&nbsp;&nbsp;&nbsp;# detections, clicks and skipped views<br />
               └── figures/<br />
               <br />
               &lt;calibration_source&gt;/calibration/Cam1/stepped_planar/<br />
@@ -519,61 +413,87 @@ methods:
             </div>
           </Section>
 
+          {/* Planar Workflow */}
+          <Section title="Planar Workflow" icon={<Box size={32} />} id="planar-workflow">
+            <p className="text-gray-700 text-lg leading-relaxed mb-6">
+              On the Planar tab a stepped board is calibrated one camera at a time, even on a
+              multi-camera rig: pick the camera in the Detect section. The default model is the
+              3D polynomial, fitted on the datum view&apos;s two levels (at least 20 labelled dots);
+              pinhole is the alternative, with 5 or more views suggested.
+            </p>
+            <ol className="space-y-2 mb-6">
+              {[
+                "Configure the calibration images and pick the stepped board",
+                "Pick the camera and the datum view, then press Detect dots",
+                "Click or skip any view that needs clicks",
+                "Keep Polynomial (a 3D polynomial on this board) or choose Pinhole",
+                "Set Δt and, if the datum view has no clicks, the origin in mm; click \"Calibrate camera N\"",
+                "Click \"Calibrate Vectors\", then \"Set as Active\"",
+              ].map((step, idx) => (
+                <li key={idx} className="flex items-center gap-3">
+                  <span className="w-6 h-6 rounded-full bg-soton-blue text-white text-sm flex items-center justify-center flex-shrink-0">
+                    {idx + 1}
+                  </span>
+                  <span className="text-gray-700">{step}</span>
+                </li>
+              ))}
+            </ol>
+            <div className="text-xs text-gray-600 font-mono bg-gray-50 rounded p-3 mb-4">
+              &lt;calibration_source&gt;/calibration/Cam1/stepped_planar/<br />
+              └── model/model_polynomial3d.mat   (or model_pinhole.mat)
+            </div>
+          </Section>
 
           {/* CLI */}
           <Section title="CLI Usage" icon={<Terminal size={32} />} id="cli">
             <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-6">
               <p className="text-yellow-800 text-sm">
-                <strong>Stepped-board detection has no command-line equivalent.</strong> Building the model needs you
-                to click fiducials and label which level each pose sits on, and there is no way to supply that
-                headlessly. Calibrate on the Stereo Stepped tab in the GUI. Once a model is saved, the CLI can apply
-                it like any other.
+                <strong>Stepped-board detection has no command-line equivalent.</strong> The detect
+                commands read the board from settings.yaml and refuse a stepped board with
+                &quot;calibrate a stepped board in the GUI&quot;. Calibrate on the Planar or Stereo tab.
+                Once a model is saved, the CLI can apply it like any other.
               </p>
             </div>
-
             <p className="text-gray-700 text-lg leading-relaxed mb-4">
               After the model exists, the rest of the pipeline is ordinary CLI work:
             </p>
-
             <CodeBlock
               title="End-to-End Stepped Stereo"
-              code={`# 1. Calibrate on the Stereo Stepped tab in the GUI, then:
-pivtools-cli instantaneous                              # PIV for both cameras
-pivtools-cli apply-stereo --board stepped --all-paths   # 3D reconstruction
-pivtools-cli statistics --source-endpoint stereo`}
-            />
+              code={`# 1. Calibrate on the Stereo tab in the GUI, then:
+pivtools-cli instantaneous                 # PIV for both cameras
+pivtools-cli apply-stereo --all-paths      # 3D reconstruction
+pivtools-cli statistics --source-endpoint stereo
 
+# A planar stepped model applies with
+pivtools-cli apply-calibration --method planar --all-paths`}
+            />
             <div className="bg-blue-50 border-l-4 border-blue-400 p-4 mb-6">
               <p className="text-blue-800 text-sm">
-                The flag is <code className="bg-blue-100 px-1 rounded">--board</code>, and the stepped value is
-                <code className="bg-blue-100 px-1 rounded">stepped</code>. Note also that
-                <code className="bg-blue-100 px-1 rounded">apply-stereo</code> exits with an error unless you give it
+                <code className="bg-blue-100 px-1 rounded">apply-stereo</code> takes no board flag: the
+                board comes from settings.yaml. It exits with an error unless you give it{' '}
                 <code className="bg-blue-100 px-1 rounded">--all-paths</code> or an explicit directory set.
               </p>
             </div>
-
             <p className="text-gray-700 leading-relaxed">
-              Self-calibration is available for stepped models on the GUI tab, but{' '}
-              <code className="bg-gray-100 px-1 rounded">pivtools-cli self-calibrate</code> accepts only{' '}
-              <code className="bg-gray-100 px-1 rounded">charuco</code> and{' '}
-              <code className="bg-gray-100 px-1 rounded">dotboard</code>, so there is no headless route to it here either.
+              Self-calibration is available for stepped models on the Stereo tab, but{' '}
+              <code className="bg-gray-100 px-1 rounded">pivtools-cli self-calibrate</code> refuses a
+              stepped board, so there is no headless route to it here either.
             </p>
           </Section>
-
 
           {/* YAML Reference */}
           <Section title="Configuration Reference" icon={<FileText size={32} />} id="yaml">
             <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-6">
               <p className="text-yellow-800 text-sm">
                 <strong>Almost nothing lives in config.yaml.</strong> The <code className="bg-yellow-100 px-1 rounded">calibration:</code> block
-                is a four-key pointer, and anything else written under it is refused when the config is read. Board
-                geometry, the rig <code className="bg-yellow-100 px-1 rounded">dt</code>, and the image
+                is a four-key pointer, and anything else written under it is refused when the config is read. The
+                board, the rig <code className="bg-yellow-100 px-1 rounded">dt</code>, and the image
                 settings all live in a per-source sidecar at <code className="bg-yellow-100 px-1 rounded">&lt;source&gt;/calibration/settings.yaml</code>.
                 Create one with <code className="bg-yellow-100 px-1 rounded">pivtools-cli init-settings --source &lt;dir&gt;</code> or
-                by filling in the calibration tab in the GUI.
+                by filling in the calibration tab in the GUI. A settings.yaml or calibration model made by an older PIVTOOLs is refused,
+                so recalibrate after upgrading.
               </p>
             </div>
-
             <YamlDropdown
               title="config.yaml - the pointer block"
               defaultOpen={true}
@@ -581,9 +501,8 @@ pivtools-cli statistics --source-endpoint stereo`}
   calibration_sources:
     - /data/experiment/calibration
   source_idx: 0
-  active: stereo_stepped`}
+  active: stereo                # or planar`}
             />
-
             <YamlDropdown
               title="<source>/calibration/settings.yaml - stepped stereo"
               defaultOpen={true}
@@ -592,65 +511,61 @@ image:
   image_format: calib%05d.tif   # must be set before reading images
   image_type: standard          # must be set before reading images
   n_views: 19
-
 rig:
   camera_pair: [1, 2]
   dt: 0.0006                    # must be set before generating a model
   datum_frame: 1                # 1-based
   interpolator: lanczos
-
+board:
+  kind: preset
+  preset: lavision-309-15-3     # or lavision-type-11, or a custom_dot board
+  geometry: { ... }             # the copied plate drawing
 methods:
-  stepped:
-    dot_spacing_mm: 5.0
-    step_height_mm: 3.0
-    board_thickness_mm: 14.8
-    level_offset_mm: null       # null derives dot_spacing_mm / 2
-  stepped_stereo:
-    stereo_config: auto         # auto reads it from your clicks
-    model_type: pinhole`}
+  planar:
+    model_type: polynomial      # a 3D polynomial on a stepped board; or pinhole
+  stereo:
+    stereo_config: auto         # auto reads it from the detections`}
             />
-
             <div className="bg-blue-50 border-l-4 border-blue-400 p-4 mt-6">
               <p className="text-blue-800 text-sm">
-                <strong>Your clicks are not stored in YAML.</strong> Fiducial positions, the clicked level, and the
-                per-frame pose labels are written to an <code className="bg-blue-100 px-1 rounded">inputs.mat</code> sidecar
+                <strong>Your clicks are not stored in YAML.</strong> Clicks, the origin level and the
+                skipped views are written to an <code className="bg-blue-100 px-1 rounded">inputs.mat</code> sidecar
                 next to the saved model, so reopening the tab restores exactly what you picked.
               </p>
             </div>
           </Section>
-
 
           {/* Troubleshooting */}
           <Section title="Troubleshooting" icon={<Wrench size={32} />} id="troubleshooting">
             <div className="space-y-4">
               {[
                 {
-                  problem: "Grid detection fails on some poses",
-                  solution: "Check dot spacing parameter matches the actual board. Verify illumination is even across both faces. Try cleaning the board surface. Poses with strong foreshortening (> 18 degrees rotation) may lose dots at the edges."
+                  problem: "A view is refused",
+                  solution: "Read the reason on its status row. The detector refuses a view rather than mislabel it. Check the board picked matches the plate, that illumination is even across both levels, and that the board surface is clean. Poses with strong foreshortening (> 18 degrees rotation) may lose dots at the edges."
                 },
                 {
                   problem: "One level recovers far fewer dots than the other",
-                  solution: "This usually means the fiducial axis clicks are inconsistent between the two faces. Verify that the detection overlay shows grid indices increasing in the expected directions. Re-click fiducials if needed."
+                  solution: "Check the focus and lighting on that level, and on a custom board check the step height and level offset against the plate."
                 },
                 {
-                  problem: "\"Generate Model\" button stays disabled",
-                  solution: "Not all poses have been click-to-labelled. Check the pose list panel -- any pose without a label prevents model generation. You need one label per pose per camera."
+                  problem: "Calibrate stays disabled",
+                  solution: "A view still needs clicks. Click it or skip it: every view that needs clicks must be resolved before the fit."
                 },
                 {
                   problem: "Per-camera RMS error > 1.0 px",
-                  solution: "Step height measurement may be wrong -- verify with a micrometer. Also check that both cameras can resolve individual dots clearly. Blurred or underexposed images increase RMS. If both per-camera values are low but the baseline or relative angle disagrees with the rig, the pose set is the problem, not the fit."
+                  solution: "On a custom board the step height may be wrong -- verify with a micrometer. Also check that both cameras can resolve individual dots clearly. Blurred or underexposed images increase RMS. If both per-camera values are low but the baseline or relative angle disagrees with the rig, the pose set is the problem, not the fit."
                 },
                 {
                   problem: "Focal length (fx) error is large",
                   solution: "Too few poses. Use at least 5-6 different target positions with varied angles. The multi-image Zhang initialization needs multiple homographies to robustly estimate intrinsics."
                 },
                 {
-                  problem: "Generate Model stays disabled",
-                  solution: "Some pose is still unlabelled. Every non-datum pose needs a level label on both cameras before a model can be built. Work through the click-to-label step until no pose is left unverified."
+                  problem: "The stereo pair is refused for its labelling",
+                  solution: "Both cameras must be labelled by the plate's fiducials at the views they pair. Make sure the fiducials are visible to both cameras in those views; a pair where either camera was labelled by clicks is refused."
                 },
                 {
-                  problem: "Transmission auto-detect picks wrong config",
-                  solution: "First check your fiducial clicks: the configuration is read from their handedness, so a mis-ordered origin/x/y pick on either camera flips the answer. If the clicks are right, force it with methods.stepped_stereo.stereo_config: transmission (or same_side) in the settings sidecar."
+                  problem: "The stated stereo arrangement is refused",
+                  solution: "The detections show the other arrangement. Set methods.stereo.stereo_config back to auto, or check which face each camera really sees."
                 },
               ].map((item, idx) => (
                 <div key={idx} className="bg-white rounded-xl p-5 border border-gray-200 shadow-sm">
