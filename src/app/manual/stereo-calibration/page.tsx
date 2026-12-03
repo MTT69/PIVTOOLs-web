@@ -745,8 +745,10 @@ methods:
                 the PIV window/overlap and re-run.
               </li>
               <li>
-                <strong>Row 0 is the top of the view</strong> (y descending down the rows), laid out
-                as camera 1 sees its image, matching every other calibrated product.
+                <strong>Row 0 is the top of camera 1&apos;s image</strong> and column 0 its left edge,
+                laid out as camera 1 sees its image, matching every other calibrated product. Whether y
+                falls or rises down the rows follows the world frame. It falls when world +Y points up
+                the image and rises when +Y points down it.
               </li>
               <li>
                 The frame is <strong>right-handed with +Z = +X x +Y</strong>, pointing toward
