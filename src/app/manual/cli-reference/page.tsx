@@ -221,7 +221,7 @@ export default function CLIReferencePage() {
         { flag: '--squares-h / --squares-v / --square-size / --marker-ratio / --aruco-dict / --min-corners', description: 'ChArUco geometry overrides (square size in metres)' },
         { flag: '--dt', description: 'Frame dt stamped into the model (default: rig.dt)' },
         { flag: '--no-figures', description: 'Skip the archival proof figures saved beside the model' },
-        { flag: '--force', description: 'Re-detect even when the stored detections match. The model is always re-solved' },
+        { flag: '--force', description: 'Re-detect even when the stored detections match. The model is always re-solved. An inputs.mat made by an older PIVTOOLs or damaged, otherwise refused, is replaced and its clicks are not used' },
       ],
       examples: [
         'pivtools-cli detect-charuco',
@@ -239,7 +239,7 @@ export default function CLIReferencePage() {
         { flag: '--distortion', description: 'standard | rational | tilted' },
         { flag: '--n-views', description: 'Number of calibration views to use' },
         { flag: '--no-figures', description: 'Skip the archival proof figures' },
-        { flag: '--force', description: 'Re-detect even when the stored detections match. The model is always re-solved' },
+        { flag: '--force', description: 'Re-detect even when the stored detections match. The model is always re-solved. An inputs.mat made by an older PIVTOOLs or damaged, otherwise refused, is replaced and its clicks are not used' },
       ],
       examples: [
         'pivtools-cli detect-stereo',
@@ -259,6 +259,7 @@ export default function CLIReferencePage() {
         { flag: '--board-release', description: 'Released-board DOF: full3d | z_only | none (default: full3d)' },
         { flag: '--datum-camera', description: "Camera whose datum view pins the world frame (default: the saved wizard choice, else the first camera). It must be the rig's first camera; any other is refused" },
         { flag: '--datum-view', description: '0-based view whose board plane is world z = 0 (default: the saved choice, else 0)' },
+        { flag: '--force', description: 'Replace an inputs.mat made by an older PIVTOOLs or damaged, which is otherwise refused. Its stored clicks and origin are not used. Every view is always detected' },
       ],
       examples: [
         'pivtools-cli detect-joint',
@@ -279,8 +280,8 @@ export default function CLIReferencePage() {
         { flag: '--no-image', description: 'Skip loading a frame entirely (no proof figure), for sources with no calibration images on disk' },
         { flag: '--image-format', description: 'Calibration image filename pattern' },
         { flag: '--dt', description: 'Time between frames (s)' },
-        { flag: '--x-dir', description: 'Image direction of world +X: right | left | up | down (default: right)' },
-        { flag: '--y-dir', description: 'Image direction of world +Y: right | left | up | down (default: up). Only the right-handed pairs are accepted: right/up, left/down, up/left, down/right' },
+        { flag: '--x-dir', description: "Image direction of world +X: right | left | up | down (default: methods.scale_factor.x_dir in the source's settings.yaml)" },
+        { flag: '--y-dir', description: "Image direction of world +Y: right | left | up | down (default: methods.scale_factor.y_dir in the source's settings.yaml). With +X it must be a right-handed pair: right/up, left/down, up/left or down/right. A mirrored pair is refused" },
         { flag: '--no-figures', description: 'Skip the proof figure' },
       ],
       examples: [
