@@ -194,7 +194,7 @@ export default function PlanarCalibrationPage() {
                 with <code className="bg-yellow-100 px-1 rounded">pivtools-cli init-settings --source &lt;dir&gt;</code>{' '}
                 or by filling in the calibration tab. The image format is required when the settings are read and{' '}
                 <code className="bg-yellow-100 px-1 rounded">rig.dt</code> when a model is generated (it must be greater than zero), so a missing
-                value stops the run instead of quietly defaulting. A settings.yaml made by an older PIVTOOLs is
+                value stops the run instead of quietly defaulting. A settings.yaml or calibration model made by an older PIVTOOLs is
                 refused, so recalibrate after upgrading.
               </p>
             </div>
@@ -1048,7 +1048,7 @@ methods:
             <div className="bg-blue-50 rounded-lg p-4 border-l-4 border-blue-400 mb-6">
               <p className="text-blue-700 text-sm">
                 <strong>When the overlay comes back empty.</strong> The stored dots are tied to
-                the settings that produced them — the board, image format and type, the
+                the settings that produced them -- the board, image format and type, the
                 number of views, and the detector version. Change any of those and the saved set
                 no longer applies, so the overlay stays blank. That is deliberate: drawing dots the
                 solve would refuse to reuse would misrepresent what Calibrate is about to do. Press{' '}
@@ -1069,7 +1069,7 @@ methods:
                 <strong>Stale calibration files are refused.</strong> An <code className="bg-yellow-100 px-1 rounded">inputs.mat</code> sidecar
                 or model record that lacks a field current builds always write is refused with a message naming the file and the
                 field. Sidecars written before 2026-10-18 and joint models written before 2026-08-26 are affected. Delete the
-                file and re-detect or regenerate. A settings.yaml made by an older PIVTOOLs, and a ChArUco calibration made
+                file and re-detect or regenerate. A settings.yaml or model made by an older PIVTOOLs, and a ChArUco calibration made
                 with OpenCV older than 4.14, are refused the same way: recalibrate.
               </p>
             </div>

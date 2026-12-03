@@ -61,13 +61,13 @@ export const MANUAL_PAGES: ManualPage[] = [
     slug: "planar-calibration",
     title: "Planar PIV Calibration",
     description:
-      "Convert PIV pixel displacements to velocity in m/s with a scale factor, dotboard or ChArUco target and a pinhole or polynomial camera model.",
+      "Convert PIV pixel displacements to velocity in m/s with a scale factor, a preset or custom dot board, or a ChArUco board, and a polynomial or pinhole camera model.",
   },
   {
     slug: "stereo-calibration",
     title: "Stereo PIV Calibration",
     description:
-      "Calibrate stereo camera pairs for three-component (3C) PIV velocity measurements with a dotboard, ChArUco or stepped board.",
+      "Calibrate stereo camera pairs for three-component (3C) PIV velocity measurements with a flat or stepped dot-board preset or a ChArUco board.",
   },
   {
     slug: "stepped-calibration",

@@ -490,7 +490,7 @@ pivtools-cli apply-calibration --method planar --all-paths`}
                 board, the rig <code className="bg-yellow-100 px-1 rounded">dt</code>, and the image
                 settings all live in a per-source sidecar at <code className="bg-yellow-100 px-1 rounded">&lt;source&gt;/calibration/settings.yaml</code>.
                 Create one with <code className="bg-yellow-100 px-1 rounded">pivtools-cli init-settings --source &lt;dir&gt;</code> or
-                by filling in the calibration tab in the GUI. A settings.yaml made by an older PIVTOOLs is refused,
+                by filling in the calibration tab in the GUI. A settings.yaml or calibration model made by an older PIVTOOLs is refused,
                 so recalibrate after upgrading.
               </p>
             </div>

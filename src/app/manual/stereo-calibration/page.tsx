@@ -177,7 +177,7 @@ export default function StereoCalibrationPage() {
                 with <code className="bg-yellow-100 px-1 rounded">pivtools-cli init-settings --source &lt;dir&gt;</code>{' '}
                 or by filling in the calibration tab. The image format is required when the settings are read and{' '}
                 <code className="bg-yellow-100 px-1 rounded">rig.dt</code> when a model is generated (it must be greater than zero), so a missing
-                value stops the run instead of quietly defaulting. A settings.yaml made by an older PIVTOOLs is
+                value stops the run instead of quietly defaulting. A settings.yaml or calibration model made by an older PIVTOOLs is
                 refused, so recalibrate after upgrading.
               </p>
             </div>
