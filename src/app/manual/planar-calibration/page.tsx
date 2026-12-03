@@ -144,8 +144,9 @@ export default function PlanarCalibrationPage() {
             </h1>
             <p className="text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
               Convert pixel displacements to physical velocity units (m/s).
-              Three target types (scale factor, dotboard, ChArUco) and two camera models
-              (pinhole, polynomial) depending on your optical setup and accuracy requirements.
+              The Planar tab calibrates one camera from views of a board (a shipped preset, a
+              custom dot board or a ChArUco board) with a polynomial or pinhole model. The Scale
+              factor tab needs no board.
             </p>
           </motion.div>
 
@@ -163,10 +164,10 @@ export default function PlanarCalibrationPage() {
             </div>
             <ol className="space-y-2 text-gray-700">
               <li className="flex gap-3"><span className="font-bold text-soton-gold flex-shrink-0 w-5">1.</span><span>Point <code className="bg-white/60 px-1.5 py-0.5 rounded text-sm">calibration_sources</code> at the folder holding your calibration images. With several cameras, each camera&apos;s images live in <code className="bg-white/60 px-1.5 py-0.5 rounded text-sm">Cam&lt;N&gt;/</code> under that folder. Seed the settings sidecar with <code className="bg-white/60 px-1.5 py-0.5 rounded text-sm">pivtools-cli init-settings</code> or fill in the calibration tab.</span></li>
-              <li className="flex gap-3"><span className="font-bold text-soton-gold flex-shrink-0 w-5">2.</span><span>Pick a method by target type: <strong>Scale Factor</strong> if you have a known px/mm, <strong>Dotboard</strong> for circular dot grids, <strong>ChArUco</strong> for occlusion-tolerant targets, <strong>Polynomial</strong> as a camera model on top of a dotboard or ChArUco detection when a pinhole fit is not flexible enough.</span></li>
-              <li className="flex gap-3"><span className="font-bold text-soton-gold flex-shrink-0 w-5">3.</span><span>Enter board parameters: <code className="bg-white/60 px-1.5 py-0.5 rounded text-sm">pattern_cols</code>, <code className="bg-white/60 px-1.5 py-0.5 rounded text-sm">pattern_rows</code>, <code className="bg-white/60 px-1.5 py-0.5 rounded text-sm">dot_spacing_mm</code> (dotboard) or <code className="bg-white/60 px-1.5 py-0.5 rounded text-sm">squares_h/v</code>, <code className="bg-white/60 px-1.5 py-0.5 rounded text-sm">square_size</code> (ChArUco). Set <code className="bg-white/60 px-1.5 py-0.5 rounded text-sm">rig.dt</code> to the time between laser pulses in seconds. It is required before a model can be generated and is never defaulted.</span></li>
-              <li className="flex gap-3"><span className="font-bold text-soton-gold flex-shrink-0 w-5">4.</span><span>Click <strong>Detect One</strong> to verify detection on a single frame before running the full sequence. Detected dots/corners are overlaid in the viewer.</span></li>
-              <li className="flex gap-3"><span className="font-bold text-soton-gold flex-shrink-0 w-5">5.</span><span>Click <strong>Generate Model</strong>. Screen on RMS reprojection error below <strong>0.5 px</strong>; a higher value means something is wrong, a lower one does not prove the parameters are determined (see <a href="/manual/calibration-quality#judging" className="underline">Calibration Quality</a>).</span></li>
+              <li className="flex gap-3"><span className="font-bold text-soton-gold flex-shrink-0 w-5">2.</span><span>Open the <strong>Planar</strong> tab (or <strong>Scale factor</strong> if you only have a known px/mm). Pick the <strong>Calibration board</strong>: a preset (LaVision 309-15-3, Type 11 or QR7), a <strong>Custom dot board</strong> or a <strong>Custom ChArUco board</strong>. A preset needs nothing typed. Set <strong>Δt</strong> (<code className="bg-white/60 px-1.5 py-0.5 rounded text-sm">rig.dt</code>), the time between laser pulses in seconds. It is required before a model can be calibrated and is never defaulted.</span></li>
+              <li className="flex gap-3"><span className="font-bold text-soton-gold flex-shrink-0 w-5">3.</span><span>Click <strong>Detect dots</strong> (<strong>Detect markers</strong> on ChArUco). Every view gets a status: labelled, needs 3 clicks, or refused, each with its reason. Click the origin, +X and +Y dots only on the views that ask for it, or skip them.</span></li>
+              <li className="flex gap-3"><span className="font-bold text-soton-gold flex-shrink-0 w-5">4.</span><span>Keep the default <strong>Polynomial</strong> model, or choose <strong>Pinhole</strong> and shoot 5 or more tilted views for it.</span></li>
+              <li className="flex gap-3"><span className="font-bold text-soton-gold flex-shrink-0 w-5">5.</span><span>Click <strong>Calibrate camera N</strong>. Screen on RMS reprojection error below <strong>0.5 px</strong>; a higher value means something is wrong, a lower one does not prove the parameters are determined (see <a href="/manual/calibration-quality#judging" className="underline">Calibration Quality</a>).</span></li>
               <li className="flex gap-3"><span className="font-bold text-soton-gold flex-shrink-0 w-5">6.</span><span>Click <strong>Calibrate Vectors</strong> then <strong>Set as Active</strong>. Set as Active is the only thing that changes the active method -- opening or editing a tab never does; the tab list marks the active one. A running Calibrate Vectors job keeps going if you switch tab and can be cancelled from its progress bar (frames already written stay on disk). The completed card shows the dt used, where it came from, and the output folders. A cancelled job names the folders holding partial frames. If stamping the calibration provenance onto the vectors fails, the job shows a warning and the vectors are kept. On a multi-camera planar rig the button reads &quot;Apply to this dataset (all N cameras)&quot; or &quot;Apply to all M datasets (all N cameras)&quot;, and the apply is refused, naming the camera, if any configured camera has no model. Multi-camera setups with shared features also need Global Coordinates -- see the bottom of this page.</span></li>
             </ol>
           </motion.div>
@@ -179,9 +180,13 @@ export default function PlanarCalibrationPage() {
                 <code className="bg-yellow-100 px-1 rounded">calibration:</code> block in{' '}
                 <code className="bg-yellow-100 px-1 rounded">config.yaml</code> is a four-key pointer saying which
                 source and which method are active. <code className="bg-yellow-100 px-1 rounded">calibration.active</code> is
-                required. A config without it, or with a name that is not a calibration method, stops with an error
-                naming the allowed values instead of assuming one. Commands and requests that name no board use the
-                board of the active method. Image format, board geometry, and the rig{' '}
+                required and takes <code className="bg-yellow-100 px-1 rounded">planar</code>,{' '}
+                <code className="bg-yellow-100 px-1 rounded">stereo</code> or{' '}
+                <code className="bg-yellow-100 px-1 rounded">scale_factor</code>, the three tabs. A config without it,
+                or with any other name, stops with an error naming the allowed values; an id from an older PIVTOOLs
+                is refused with the new id to use.
+                The board is not part of the id: it comes from the source&apos;s settings.yaml. Image format, the
+                board, and the rig{' '}
                 <code className="bg-yellow-100 px-1 rounded">dt</code> live in a per-source sidecar at{' '}
                 <code className="bg-yellow-100 px-1 rounded">&lt;source&gt;/calibration/settings.yaml</code>. A <code className="bg-yellow-100 px-1 rounded">.set</code> or <code className="bg-yellow-100 px-1 rounded">.cine</code> source is a single file, so its calibration
                 gets its own folder beside it, <code className="bg-yellow-100 px-1 rounded">&lt;parent&gt;/calibration/&lt;file name&gt;/</code>, and several such files in one
@@ -189,30 +194,34 @@ export default function PlanarCalibrationPage() {
                 with <code className="bg-yellow-100 px-1 rounded">pivtools-cli init-settings --source &lt;dir&gt;</code>{' '}
                 or by filling in the calibration tab. The image format is required when the settings are read and{' '}
                 <code className="bg-yellow-100 px-1 rounded">rig.dt</code> when a model is generated (it must be greater than zero), so a missing
-                value stops the run instead of quietly defaulting.
+                value stops the run instead of quietly defaulting. A settings.yaml made by an older PIVTOOLs is
+                refused, so recalibrate after upgrading.
               </p>
             </div>
 
             <p className="text-gray-700 text-lg leading-relaxed mb-6">
               Calibration converts raw PIV results from pixel displacements to physical units.
-              Choose a method based on your target type and required accuracy.
+              Calibration Setup has three tabs: <strong>Planar</strong>, <strong>Stereo</strong> and{' '}
+              <strong>Scale factor</strong>. On Planar and Stereo, the board you pick decides how the
+              views are detected.
             </p>
 
             <div className="overflow-x-auto mb-6">
               <table className="min-w-full bg-white rounded-lg overflow-hidden shadow-sm">
                 <thead className="bg-gray-100">
                   <tr>
-                    <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Method</th>
+                    <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Tab and board</th>
                     <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Type</th>
                     <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Best For</th>
-                    <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Target Required</th>
+                    <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">What you supply</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100">
                   {[
-                    { method: "Scale Factor", type: "Uniform", best: "Telecentric lenses, quick analysis", target: "Known px/mm ratio, no board" },
-                    { method: "Dotboard", type: "Spatially-varying", best: "Standard PIV with lens distortion", target: "Circular dot grid, 10-20 images" },
-                    { method: "ChArUco", type: "Spatially-varying", best: "Partial occlusion, oblique angles", target: "ChArUco board, multiple images" },
+                    { method: "Scale factor", type: "Uniform", best: "Telecentric lenses, quick analysis", target: "Known px/mm ratio, no board" },
+                    { method: "Planar, preset dot board", type: "Spatially-varying", best: "LaVision 309-15-3, Type 11 or QR7 plates", target: "Nothing typed: the plate's fiducial marks label the dots" },
+                    { method: "Planar, custom dot board", type: "Spatially-varying", best: "Any other dot board, flat or stepped", target: "Spacing and dot diameter, and 3 clicks per view" },
+                    { method: "Planar, ChArUco", type: "Spatially-varying", best: "Partial occlusion, oblique angles", target: "Squares, square size, marker ratio, dictionary" },
                   ].map((row, idx) => (
                     <tr key={idx} className={idx % 2 === 0 ? "bg-white" : "bg-gray-50"}>
                       <td className="px-6 py-4 text-sm font-medium text-gray-900">{row.method}</td>
@@ -228,25 +237,26 @@ export default function PlanarCalibrationPage() {
             <p className="text-gray-700 leading-relaxed mb-6">
               <strong>Uniform calibration</strong> (Scale Factor) applies the same conversion everywhere:
               {' '}<code className="bg-gray-100 px-2 py-1 rounded text-sm">velocity = (pixels / px_per_mm) / (dt * 1000)</code>.
-              {' '}<strong>Spatially-varying methods</strong> (Dotboard, ChArUco) compute different
+              {' '}<strong>Spatially-varying</strong> calibrations (the Planar tab) compute different
               conversion factors across the image to correct for lens distortion.
             </p>
 
             <h3 className="text-xl font-bold text-gray-900 mb-3">Camera Model Choice</h3>
             <p className="text-gray-700 leading-relaxed mb-6">
-              The Dotboard and ChArUco tabs share a <strong>Camera Model</strong> dropdown with two
-              choices. <strong>Pinhole</strong> (default) is the DaVis-matching PinholeOpenCV model
-              (single focal length fx = fy, free principal point cx/cy, distortion k1, k2, p1, p2
-              with k3 fixed at 0). <strong>Polynomial</strong> is a single-plane 3rd-order
-              pixel-to-mm map -- see the Polynomial section below. Scale Factor is its own tab and
-              involves no camera model fit.
+              The Planar tab&apos;s <strong>Camera model</strong> has two choices.{' '}
+              <strong>Polynomial</strong> (default) is a cubic image-to-world map: 2D on a flat board,
+              3D on a stepped board. <strong>Pinhole</strong> is the DaVis-matching PinholeOpenCV
+              model, available at any view count; give it 5 or more views. See{' '}
+              <a href="#model" className="underline">Camera Model</a> below. Scale factor is its own
+              tab and involves no camera model fit.
             </p>
 
             <div className="bg-blue-50 rounded-lg p-4 border-l-4 border-blue-400">
               <p className="text-blue-700 text-sm">
-                <strong>Multi-camera is automatic.</strong> With two or more cameras configured, the
-                Dotboard and ChArUco tabs run a joint multi-camera solve -- there is no toggle. A
-                single camera is a mono solve in the same tab. See the{' '}
+                <strong>Multi-camera is automatic.</strong> With two or more cameras configured and a
+                flat dot board or ChArUco board, the Planar tab runs a joint multi-camera solve --
+                there is no toggle. A single camera is a mono solve in the same tab. A stepped board
+                is calibrated one camera at a time: pick the camera in the Detect section. See the{' '}
                 <a href="/manual/global-coordinates" className="underline font-medium">Global
                 Coordinates</a> page for the joint solve and the guided wizard.
               </p>
@@ -256,7 +266,7 @@ export default function PlanarCalibrationPage() {
           {/* Calibration Image Setup */}
           <Section title="Calibration Image Setup" icon={<Camera size={32} />} id="image-setup">
             <p className="text-gray-700 text-lg leading-relaxed mb-6">
-              Dotboard and ChArUco methods require calibration target images. Configure the image
+              The Planar and Stereo tabs need images of the calibration board. Configure the image
               source before running detection.
             </p>
 
@@ -492,9 +502,9 @@ image:
                     <td className="px-6 py-4 text-sm text-gray-600">click, (0, 0)</td>
                   </tr>
                   <tr className="bg-gray-50">
-                    <td className="px-6 py-4 text-sm font-mono text-soton-blue">+X / +Y direction</td>
-                    <td className="px-6 py-4 text-sm text-gray-600">Axis directions (and optional axis swap); a mirrored camera is handled here, not by a velocity flip</td>
-                    <td className="px-6 py-4 text-sm text-gray-600">right, up</td>
+                    <td className="px-6 py-4 text-sm font-mono text-soton-blue">Axes</td>
+                    <td className="px-6 py-4 text-sm text-gray-600">The image directions of world +X and +Y, one of four right-handed pairs: (right, up), (left, down), (up, left), (down, right). +Z = +X × +Y points toward the camera. The mirrored pairs are not offered, and a mirrored camera is handled here, not by a velocity flip</td>
+                    <td className="px-6 py-4 text-sm text-gray-600">+X right, +Y up</td>
                   </tr>
                 </tbody>
               </table>
@@ -506,7 +516,7 @@ image:
                 "Set the Calibration Images Location (one reference image is enough); its image settings fill from the files as on the other tabs. With no images on disk, switch \"Use calibration images\" off and set the Calibration Folder instead (a folder box, with no fill) -- the model is saved there and the origin is typed in px",
                 "Enter dt (seconds) and px_per_mm -- the two-point measure helper can fill px_per_mm from a known distance",
                 "Click \"Pick Origin\" and click the world origin on the image (or type Origin X/Y in px); optionally type the origin's world position in mm",
-                "Set the +X and +Y directions (defaults +X right, +Y up)",
+                "Pick the Axes, one of the four right-handed pairs (default +X right, +Y up)",
                 "Click \"Generate Model\" -- the model and a proof figure are saved into the calibration source folder (no proof figure with images off). A saved model that carries no dt shows \"dt missing — regenerate\" in its results card",
                 "Click \"Calibrate Vectors\" to apply (instantaneous or ensemble)",
                 "Click \"Set as Active\" to make this the active method",
@@ -541,91 +551,222 @@ rig:
 methods:
   scale_factor:
     px_per_mm: 3.41
-# The picked origin (px + mm) and axis directions are stored in the
+    use_images: true
+# The picked origin (px + mm) and the axes are stored in the
 # model .mat record in the calibration source folder, not in either file.`}
             />
           </Section>
 
-          {/* Dotboard */}
-          <Section title="Planar Dotboard" icon={<Grid3X3 size={32} />} id="dotboard">
+          {/* Boards */}
+          <Section title="Boards" icon={<Grid3X3 size={32} />} id="boards">
             <p className="text-gray-700 text-lg leading-relaxed mb-6">
-              Uses OpenCV camera model to compute intrinsic parameters and distortion coefficients
-              from images of a circular dot grid target. Provides spatially-varying calibration
-              that corrects for lens distortion.
+              Pick the board in the Board section of the Planar or Stereo tab. It is one setting per
+              calibration source, shared by both tabs, and stored in the{' '}
+              <code className="bg-gray-100 px-2 py-1 rounded text-sm">board</code> block of the
+              source&apos;s settings.yaml. The board decides how every view is detected and labelled.
             </p>
 
-            <h3 className="text-xl font-bold text-gray-900 mb-4">Parameters</h3>
             <div className="overflow-x-auto mb-6">
               <table className="min-w-full bg-white rounded-lg overflow-hidden shadow-sm">
                 <thead className="bg-gray-100">
                   <tr>
-                    <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Parameter</th>
-                    <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Description</th>
-                    <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Default</th>
+                    <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Board</th>
+                    <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">What you set</th>
+                    <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">How each view is labelled</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100">
                   {[
-                    { param: "dot_spacing_mm", desc: "Physical spacing between dot centres (mm). A blank box leaves it unset", def: "none, required" },
-                    { param: "datum_frame", desc: "Calibration image that defines the world origin. A whole number, 1 or more", def: "1" },
-                    { param: "k_neighbors", desc: "Neighbours per dot in the grid walk", def: "9" },
-                    { param: "model_type", desc: "Camera model: pinhole or polynomial", def: "pinhole" },
-                    { param: "fix_k2", desc: "Pin the r^4 radial term (only for few-view fits)", def: "false" },
+                    { board: "Preset: LaVision 309-15-3", set: "Nothing. Two-level plate, 15 mm spacing, 3 mm step", label: "From the plate drawing and its fiducial marks" },
+                    { board: "Preset: LaVision Type 11", set: "Nothing. Two-level plate, 10 mm spacing, 2 mm step", label: "From the plate drawing and its fiducial marks" },
+                    { board: "Preset: QR7-560-21.2", set: "Nothing. Flat plate, 21.2 mm spacing", label: "From its three open-circle fiducials" },
+                    { board: "Custom dot board", set: "Dot spacing and dot diameter (mm). With Two levels on: step height, level offset and plate thickness (mm)", label: "It has no fiducials, so each view needs 3 clicks" },
+                    { board: "Custom ChArUco board", set: "Squares across and down, square size (m), marker ratio, ArUco dictionary", label: "From the marker ids; no clicks" },
                   ].map((row, idx) => (
                     <tr key={idx} className={idx % 2 === 0 ? "bg-white" : "bg-gray-50"}>
-                      <td className="px-6 py-4 text-sm font-mono text-soton-blue">{row.param}</td>
-                      <td className="px-6 py-4 text-sm text-gray-600">{row.desc}</td>
-                      <td className="px-6 py-4 text-sm text-gray-600">{row.def}</td>
+                      <td className="px-6 py-4 text-sm font-medium text-gray-900">{row.board}</td>
+                      <td className="px-6 py-4 text-sm text-gray-600">{row.set}</td>
+                      <td className="px-6 py-4 text-sm text-gray-600">{row.label}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
 
-            <h3 className="text-xl font-bold text-gray-900 mb-3">Detection Behaviour</h3>
             <p className="text-gray-700 mb-4">
-              Detection needs zero user configuration. Blob detection tries both polarities
-              (dark-on-light and light-on-dark) and keeps whichever finds more blobs, then an Otsu
-              filter on the blob-size histogram rejects small noise blobs (specular reflections).
-              Detected dots are assigned grid indices by a{' '}
-              <code className="bg-gray-100 px-1 rounded text-sm">BFS</code> neighbourhood walk --
-              purely local neighbour relationships, so it is robust to perspective, tilt, and
-              boards partially out of frame -- and a RANSAC homography models the perspective and
-              rejects gross mis-assignments. Missing interior dots are rescued by predicting their
-              position with a local homography and confirming by template matching against a nearby
-              healthy dot. A final gate fits the whole grid as a homography plus two-term radial
-              lens distortion and drops any dot more than 2 px from that fit: lens distortion at the
-              board edge is kept, while reflections of the board (a crease in the row pitch at the
-              seam), droplets and occlusions are dropped, never infilled. Grid dimensions are
-              discovered automatically -- only the dot spacing is entered.
-              OpenCV <code className="bg-gray-100 px-1 rounded text-sm">calibrateCamera</code> /{' '}
-              <code className="bg-gray-100 px-1 rounded text-sm">calibrateCameraRO</code> then
-              computes the camera model.
+              Picking a preset copies its drawing into settings.yaml, so a calibration keeps the
+              drawing it was made with. A custom board starts with its sizes blank, and detection
+              waits until they are set. On a stepped custom board, a blank level offset means half the
+              dot spacing, and the plate thickness is used only for a camera that sees the board from
+              behind. Every default the tab shows (marker ratio 0.5, dictionary DICT_4X4_1000, at
+              least 6 ChArUco corners per view) is the value a new settings.yaml is written with; a
+              control stays blank until the settings load.
             </p>
 
-            <h3 className="text-xl font-bold text-gray-900 mb-3">World Frame from Clicks</h3>
-            <p className="text-gray-700 mb-4">
-              The coordinate system is defined by three clicks on the datum frame -- origin, +X,
-              +Y. Each click snaps to the nearest detected dot, and the buttons auto-advance
-              (origin, then +X, then +Y). The axes are built from the board&apos;s orthogonal grid
-              axes, so the +X/+Y clicks only choose which grid axis and its sign -- never skew. A
-              typed origin X/Y in mm places the origin dot at an absolute world position.
-              The +X click must land on a dot along one grid line from the origin: a +X click on
-              the origin dot or on a diagonal dot is refused at Generate with the reason. The +Y
-              click only sets the sign along the other grid axis, so a diagonal +Y is accepted.
+            <h3 className="text-xl font-bold text-gray-900 mb-3">ChArUco boards</h3>
+            <p className="text-gray-700 mb-3">
+              Detection uses OpenCV&apos;s{' '}
+              <code className="bg-gray-100 px-2 py-1 rounded text-sm">cv2.CharucoDetector</code>; the
+              markers identify which corners are visible, so a partly hidden or oblique board still
+              detects. <strong>Minimum corners per view</strong> leaves out a view showing fewer
+              corners. Dictionaries: <code className="bg-gray-100 px-1 rounded text-sm">DICT_4X4</code>,{' '}
+              <code className="bg-gray-100 px-1 rounded text-sm">DICT_5X5</code>,{' '}
+              <code className="bg-gray-100 px-1 rounded text-sm">DICT_6X6</code> -- each with 50, 100,
+              250, or 1000 markers.
+            </p>
+            <p className="text-gray-700 mb-3">
+              When one frame fails to detect, the error says why. With no markers in the chosen
+              dictionary it tries all twelve and names the one the board was printed with, e.g.
+              &quot;board not detected — no markers with DICT_4X4_1000; 48 found with DICT_5X5_100 —
+              check the dictionary&quot;. Marker ids larger than the board can hold give &quot;… check
+              the squares count&quot;, and an image with no ArUco markers at all says so. A full
+              detection does not try every dictionary on every view, because that repeats detection
+              for each one.
+            </p>
+            <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-6">
+              <p className="text-yellow-700 text-sm">
+                <strong>ChArUco needs OpenCV 4.14 or newer.</strong> PIVTOOLs installs{' '}
+                <code className="bg-yellow-100 px-1 rounded">opencv-python&gt;=4.14,&lt;5</code>, and
+                detection stops with an error naming the installed version if an older one is found:
+                older versions place every corner 0.5 px off. A ChArUco calibration made with an older
+                PIVTOOLs is refused, so recalibrate it. Images deeper than 8 bits (16-bit cameras)
+                are stretched to 8 bits between their 0.1st and 99.9th percentiles before the markers
+                are found, so a dim board or a few hot pixels do not hide them.
+              </p>
+            </div>
+
+            <YamlDropdown
+              title="The board block in settings.yaml"
+              code={`# <source>/calibration/settings.yaml -- one of these three
+
+# A preset: picked in the GUI, which copies the whole plate drawing
+board:
+  kind: preset
+  preset: lavision-309-15-3      # | lavision-type-11 | lavision-qr7-560-21.2
+  geometry: { ... }              # the copied drawing; do not edit
+
+# A custom dot board
+board:
+  kind: custom_dot
+  pitch_mm: 5.0                  # dot spacing; must be set before detecting
+  dot_diameter_mm: 1.0           # must be set before detecting
+  stepped: false                 # true for a two-level board
+  step_mm: null                  # stepped only: height between the levels
+  level_offset_mm: null          # stepped only: null is half the pitch
+  thickness_mm: null             # stepped only: for a camera behind the board
+
+# A ChArUco board
+board:
+  kind: charuco
+  squares_h: 10                  # must be set before detecting
+  squares_v: 7                   # must be set before detecting
+  square_size: 0.03              # metres; must be set before detecting
+  marker_ratio: 0.5
+  aruco_dict: DICT_4X4_1000
+methods:
+  charuco:
+    min_corners: 6`}
+            />
+          </Section>
+
+          {/* Detection and clicks */}
+          <Section title="Detection and Clicks" icon={<QrCode size={32} />} id="detection">
+            <p className="text-gray-700 text-lg leading-relaxed mb-6">
+              Press <strong>Detect dots</strong> (<strong>Detect markers</strong> on ChArUco). One
+              dot detector serves every dot board: it finds the dots, labels each from the board
+              drawing, measures its centre, and refuses a view rather than mislabel it. The grid size
+              is never typed. Every camera and view then gets one status row with its reason.
             </p>
 
-            <h3 className="text-xl font-bold text-gray-900 mb-3">GUI Workflow</h3>
+            <div className="overflow-x-auto mb-6">
+              <table className="min-w-full bg-white rounded-lg overflow-hidden shadow-sm">
+                <thead className="bg-gray-100">
+                  <tr>
+                    <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Status</th>
+                    <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">When</th>
+                    <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">What to do</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-100">
+                  {[
+                    { status: "N dots labelled", when: "The view was labelled from the board (a preset's fiducials, or ChArUco marker ids)", todo: "Nothing" },
+                    { status: "needs 3 clicks", when: "A custom dot board, or a preset view where the fiducials are not seen", todo: "Click the origin, +X and +Y dots, or Skip the view" },
+                    { status: "refused", when: "The view cannot be labelled safely; the reason says why", todo: "Nothing to click. It is left out of the fit" },
+                  ].map((row, idx) => (
+                    <tr key={idx} className={idx % 2 === 0 ? "bg-white" : "bg-gray-50"}>
+                      <td className="px-6 py-4 text-sm font-medium text-gray-900">{row.status}</td>
+                      <td className="px-6 py-4 text-sm text-gray-600">{row.when}</td>
+                      <td className="px-6 py-4 text-sm text-gray-600">{row.todo}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <p className="text-gray-700 mb-4">
+              Click only the views that need it. A skipped view is left out of the fit with its
+              reason shown, and <strong>Undo skip</strong> brings it back. Calibrate waits until every
+              view that needs clicks is clicked or skipped. <strong>Remove clicks</strong> clears a
+              view&apos;s stored clicks.
+            </p>
+
+            <h3 className="text-xl font-bold text-gray-900 mb-3">The three clicks</h3>
+            <p className="text-gray-700 mb-4">
+              Press <strong>Click</strong> on a view&apos;s row, then click the <strong>origin</strong>,{' '}
+              <strong>+X</strong> and <strong>+Y</strong> dots, with +Y up the board&apos;s front face.
+              Each click snaps to its dot; a click more than half the dot spacing from any dot is
+              refused. On a stepped board, say which level the origin dot is on (near or far). Type
+              the origin&apos;s world X, Y in mm, or leave them blank to put the world origin on that
+              dot. Then press <strong>Save clicks</strong>.
+            </p>
+            <ul className="text-gray-700 space-y-2 mb-6 list-disc pl-6">
+              <li>A mirrored set of clicks (one that would put +Z into the board) is refused with the reason on the view&apos;s row.</li>
+              <li>The clicks are stored with the label of the dot each one snapped to. If a later detection would give a clicked pixel a different dot, it is refused, naming the click, rather than moving your frame.</li>
+              <li>On camera 1&apos;s datum view, the clicks also set the world frame (see <a href="#world-frame" className="underline">World Frame</a>). That view can be clicked even when it is labelled.</li>
+              <li>ChArUco views take no clicks: the marker ids label every corner.</li>
+            </ul>
+
+            <div className="bg-blue-50 rounded-lg p-4 border-l-4 border-blue-400 mb-6">
+              <p className="text-blue-700 text-sm">
+                <strong>Two or more cameras = joint solve.</strong> With a flat dot board or a ChArUco
+                board, the tab runs the joint multi-camera calibration -- one shared board, one shared
+                world frame, no toggle. The datum and cross-camera ties are picked through the guided
+                &quot;Set Global Coordinates&quot; wizard -- see the{' '}
+                <a href="/manual/global-coordinates" className="underline font-medium">Global
+                Coordinates</a> page. A single camera is a mono solve in the same tab. The joint panel has its own{' '}
+                <strong>Set as Active</strong> button, and its <strong>Calibrate Vectors</strong> data type is saved.
+              </p>
+            </div>
+
+            <h3 className="text-xl font-bold text-gray-900 mb-3">Output Directory</h3>
+            <p className="text-gray-700 mb-2">
+              Written into the <strong>calibration source folder</strong> (with the images), not the
+              PIV base path. The folder is named after the detector the board uses:{' '}
+              <code className="bg-gray-100 px-1 rounded text-sm">dotboard</code> (a flat dot board),{' '}
+              <code className="bg-gray-100 px-1 rounded text-sm">stepped</code> or{' '}
+              <code className="bg-gray-100 px-1 rounded text-sm">charuco</code>.
+            </p>
+            <div className="text-xs text-gray-600 font-mono bg-gray-50 rounded p-3 mb-4">
+              &lt;source&gt;/calibration/Cam1/dotboard_planar/<br />
+              ├── model/model_polynomial.mat   (or model_pinhole.mat, model_polynomial3d.mat)<br />
+              ├── model/inputs.mat   (detections, clicks and typed origin)<br />
+              └── figures/
+            </div>
+          </Section>
+
+          {/* World frame */}
+          <Section title="World Frame" icon={<Target size={32} />} id="world-frame">
+            <p className="text-gray-700 text-lg leading-relaxed mb-6">
+              The world frame is read from camera 1&apos;s datum view (the <strong>Datum view</strong>{' '}
+              box in the Detect section; Z = 0 on the board&apos;s front face). The first source that
+              applies wins:
+            </p>
             <ol className="space-y-2 mb-6">
               {[
-                "Configure calibration images (location, format, number of views)",
-                "Enter the dot spacing (mm) and choose the camera model (pinhole or polynomial)",
-                "On the datum frame, click Set Origin, then +X, then +Y -- clicks snap to the nearest detected dot and the detection overlay appears",
-                "Optionally type the origin X/Y in mm",
-                "Click \"Generate Model\" (disabled until the world frame is complete) to run detection on all frames and compute the camera model",
-                "Review the RMS reprojection error (screening target: < 0.5 px; low RMS alone does not prove the intrinsics are determined) and the proof figures",
-                "Click \"Calibrate Vectors\" to apply calibration to PIV data",
-                "Click \"Set as Active\" to make this the active method",
+                "Your 3 clicks on camera 1's datum view, when it has them",
+                "A preset's fiducials: the plate's own frame, as DaVis defines it",
+                "ChArUco: +X is the board axis nearest image-right, +Y the axis nearest image-up, and the origin is the board's bottom-left corner, read from the corner ids so a partial view keeps it",
+                "Otherwise (a custom dot board) the view needs clicks",
               ].map((step, idx) => (
                 <li key={idx} className="flex items-center gap-3">
                   <span className="w-6 h-6 rounded-full bg-soton-blue text-white text-sm flex items-center justify-center flex-shrink-0">
@@ -636,178 +777,132 @@ methods:
               ))}
             </ol>
 
-            <h3 className="text-xl font-bold text-gray-900 mb-3">Outputs</h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-              <div className="bg-white rounded-xl p-5 border border-gray-100 shadow-sm">
-                <h4 className="font-semibold text-gray-900 mb-2">Camera Model</h4>
-                <ul className="text-gray-600 space-y-1 text-sm">
-                  <li><strong>Camera Matrix:</strong> focal length f (fx == fy, fixed aspect ratio), cx, cy</li>
-                  <li><strong>Distortion:</strong> 4 coefficients (k1, k2, p1, p2; k3 fixed at 0)</li>
-                  <li><strong>Extrinsics:</strong> Rotation + translation per frame</li>
-                  <li><strong>RMS Error:</strong> Reprojection quality metric</li>
-                </ul>
-              </div>
-              <div className="bg-white rounded-xl p-5 border border-gray-100 shadow-sm">
-                <h4 className="font-semibold text-gray-900 mb-2">Output Directory</h4>
-                <p className="text-gray-600 text-xs mb-2">
-                  Written into the <strong>calibration source folder</strong> (with the images), not
-                  the PIV base path -- one project can hold many runs, each calibration living with
-                  its images.
-                </p>
-                <div className="text-xs text-gray-600 font-mono bg-gray-50 rounded p-2">
-                  &lt;source&gt;/calibration/Cam1/dotboard_planar/<br />
-                  ├── model/model_pinhole.mat   (or model_polynomial.mat)<br />
-                  ├── model/inputs.mat   (detections + clicks sidecar)<br />
-                  └── figures/
-                </div>
-              </div>
-            </div>
+            <FeatureList items={[
+              "Every frame is right-handed, and +Z = +X × +Y points toward camera 1",
+              "When the datum view has no clicks, type the origin's world X, Y in the Origin (mm) boxes of the Calibrate section; blank is (0, 0). The value is stored with the model's inputs. With datum clicks, the clicks carry the origin",
+              "After calibrating, the Frame section says where the frame came from and draws the origin, +X (red) and +Y (blue) on the datum view",
+              "Saved arrays put row 0 at the top, laid out as camera 1 sees its image. Uncalibrated vectors keep the image's own layout",
+            ]} />
 
-            <div className="bg-blue-50 rounded-lg p-4 border-l-4 border-blue-400 mb-4">
-              <p className="text-blue-700 text-sm">
-                <strong>Two or more cameras = joint solve.</strong> The tab automatically runs the
-                joint multi-camera calibration -- one shared board, one shared world frame, no
-                toggle. The datum and cross-camera ties are picked through the guided
-                &quot;Set Global Coordinates&quot; wizard -- see the{' '}
-                <a href="/manual/global-coordinates" className="underline font-medium">Global
-                Coordinates</a> page. A single camera is a mono solve in the same tab. The joint panel has its own{' '}
-                <strong>Set as Active</strong> button, and its <strong>Calibrate Vectors</strong> data type is saved.
+            <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-6">
+              <p className="text-yellow-700 text-sm">
+                <strong>Camera 1 behind a two-sided plate.</strong> When camera 1 sees the back face
+                of a preset (309-15-3 or Type 11), the plate&apos;s own frame would put +Z away from
+                it, so the datum view asks for 3 clicks instead. This is an interim choice and may
+                change.
               </p>
             </div>
-
-            <YamlDropdown
-              title="Dotboard settings"
-              code={`# config.yaml
-calibration:
-  active: dotboard
-
-# <source>/calibration/settings.yaml
-rig:
-  dt: 0.0057553          # must be set before generating a model; shared by every board on this source
-methods:
-  dotboard:
-    dot_spacing_mm: 15.0 # must be set before generating a model
-    k_neighbors: 9
-    model_type: pinhole  # pinhole | polynomial
-# World-frame clicks are NOT stored in either file -- they live in the
-# model's inputs.mat sidecar (see Persistence & Caching below).`}
-            />
           </Section>
 
-          {/* ChArUco */}
-          <Section title="Planar ChArUco" icon={<QrCode size={32} />} id="charuco">
-            <p className="text-gray-700 text-lg leading-relaxed mb-6">
-              Combines a chessboard pattern with ArUco markers. Detection uses OpenCV&apos;s{' '}
-              <code className="bg-gray-100 px-2 py-1 rounded text-sm">cv2.CharucoDetector</code>;
-              the markers identify which corners are visible, so detection works with partial
-              occlusion and at oblique viewing angles. Grid indices come directly from the global
-              corner ids -- the grid needs <strong>zero clicks</strong>.
-            </p>
-
-            <h3 className="text-xl font-bold text-gray-900 mb-4">Parameters</h3>
+          {/* Camera model */}
+          <Section title="Camera Model" icon={<Camera size={32} />} id="model">
             <div className="overflow-x-auto mb-6">
               <table className="min-w-full bg-white rounded-lg overflow-hidden shadow-sm">
                 <thead className="bg-gray-100">
                   <tr>
-                    <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Parameter</th>
-                    <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Description</th>
-                    <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Default</th>
+                    <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Model</th>
+                    <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">What it is</th>
+                    <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Views</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100">
                   {[
-                    { param: "squares_h", desc: "Horizontal square count, at least 2", def: "none, required" },
-                    { param: "squares_v", desc: "Vertical square count, at least 2", def: "none, required" },
-                    { param: "square_size", desc: "Square size in metres", def: "none, required" },
-                    { param: "marker_ratio", desc: "Marker size relative to square", def: "0.5" },
-                    { param: "aruco_dict", desc: "ArUco dictionary type", def: "DICT_4X4_1000" },
-                    { param: "min_corners", desc: "Minimum corners to accept a frame", def: "6" },
-                    { param: "model_type", desc: "Camera model: pinhole or polynomial", def: "pinhole" },
+                    { model: "Polynomial (default)", what: "Cubic image-to-world map: 2D on a flat board, 3D on a stepped board. See Polynomial below", views: "Fitted on the datum view" },
+                    { model: "Pinhole", what: "DaVis-matching PinholeOpenCV: focal length (fx = fy), principal point, distortion k1, k2, p1, p2 with k3 fixed at 0, and one pose per view", views: "Any count; 5 or more tilted views for a good calibration" },
                   ].map((row, idx) => (
                     <tr key={idx} className={idx % 2 === 0 ? "bg-white" : "bg-gray-50"}>
-                      <td className="px-6 py-4 text-sm font-mono text-soton-blue">{row.param}</td>
-                      <td className="px-6 py-4 text-sm text-gray-600">{row.desc}</td>
-                      <td className="px-6 py-4 text-sm text-gray-600">{row.def}</td>
+                      <td className="px-6 py-4 text-sm font-medium text-gray-900">{row.model}</td>
+                      <td className="px-6 py-4 text-sm text-gray-600">{row.what}</td>
+                      <td className="px-6 py-4 text-sm text-gray-600">{row.views}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
 
-            <h3 className="text-xl font-bold text-gray-900 mb-3">ArUco Dictionaries</h3>
-            <p className="text-gray-700 mb-3">
-              Available dictionaries: <code className="bg-gray-100 px-1 rounded text-sm">DICT_4X4</code>,{' '}
-              <code className="bg-gray-100 px-1 rounded text-sm">DICT_5X5</code>,{' '}
-              <code className="bg-gray-100 px-1 rounded text-sm">DICT_6X6</code> -- each with 50, 100, 250, or 1000 markers.
-              Larger dictionaries support more unique markers; smaller bit sizes detect faster.
-            </p>
-            <p className="text-gray-700 mb-3">
-              When a single frame fails to detect (<strong>Detect One</strong> or a frame preview), the
-              error says why. With no markers in the chosen dictionary it tries all twelve and names the
-              one the board was printed with, e.g. &quot;board not detected — no markers with DICT_4X4_1000;
-              48 found with DICT_5X5_100 — check the dictionary&quot;. Marker ids larger than the board
-              can hold give &quot;… check the squares count&quot;, and an image with no ArUco markers at all
-              says so. Full Detect Dots and Generate runs do not run it on every view, because it repeats
-              detection for every dictionary.
-            </p>
-
-            <h3 className="text-xl font-bold text-gray-900 mb-3">GUI Workflow</h3>
-            <p className="text-gray-700 mb-4">
-              Same as Dotboard: configure images, set board parameters, generate model, review RMS,
-              apply to vectors, and set as active. World-frame clicks are <strong>optional</strong> for
-              ChArUco: the corner ids are absolute, so with no clicks the model uses the board&apos;s
-              default frame (origin at the lowest-index corner, axes along the board). To place the
-              origin elsewhere, click origin/+X/+Y on the datum frame as on the dotboard tab (clicks
-              snap to detected corners); Generate waits while a pick is only partly done.
-            </p>
-
-            <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-6">
-              <p className="text-yellow-700 text-sm">
-                <strong>Joint (multi-camera) ChArUco origin:</strong> the joint solve currently uses
-                the default corner-id origin. Picking a chosen corner as the origin is not yet
-                available on the joint ChArUco path -- if you need a clicked origin with multiple
-                cameras, use a dotboard.
+            <div className="bg-blue-50 rounded-lg p-4 border-l-4 border-blue-400 mb-6">
+              <p className="text-blue-700 text-sm">
+                <strong>Pin k2 on one or two views.</strong> With one or two views of a plane the
+                r^4 radial term is unconstrained and runs away, dragging the focal length with it. A
+                pinhole fit of 1 or 2 views shows the <strong>Pin k2</strong> switch, ticked by default
+                (<code className="bg-blue-100 px-1 rounded">fit.fix_k2: true</code>); untick it to fit
+                k2 anyway. From 3 views on, k2 is always fitted and the switch is hidden. The one
+                stored value serves the Planar and Stereo pinhole fits alike.
               </p>
             </div>
 
-            <h3 className="text-xl font-bold text-gray-900 mb-3">Output Directory</h3>
-            <div className="text-xs text-gray-600 font-mono bg-gray-50 rounded p-3 mb-4">
-              &lt;source&gt;/calibration/Cam1/charuco_planar/<br />
-              ├── model/model_pinhole.mat   (or model_polynomial.mat)<br />
-              └── model/inputs.mat
+            <h3 className="text-xl font-bold text-gray-900 mb-3">GUI Workflow</h3>
+            <ol className="space-y-2 mb-6">
+              {[
+                "Configure the calibration images (location, format, number of views)",
+                "Pick the board, and set its sizes if it is a custom board",
+                "Press Detect dots (Detect markers on ChArUco); click or skip every view that needs clicks",
+                "Choose the camera model (Polynomial by default, or Pinhole)",
+                "Set Δt and, if the datum view has no clicks, the origin in mm",
+                "Click \"Calibrate camera N\" (disabled until every view that needs clicks is clicked or skipped)",
+                "Review the RMS (screening target: < 0.5 px; low RMS alone does not prove the intrinsics are determined), the Frame section and the proof figures",
+                "Click \"Calibrate Vectors\" to apply calibration to PIV data, then \"Set as Active\"",
+              ].map((step, idx) => (
+                <li key={idx} className="flex items-center gap-3">
+                  <span className="w-6 h-6 rounded-full bg-soton-blue text-white text-sm flex items-center justify-center flex-shrink-0">
+                    {idx + 1}
+                  </span>
+                  <span className="text-gray-700">{step}</span>
+                </li>
+              ))}
+            </ol>
+
+            <h3 className="text-xl font-bold text-gray-900 mb-3">Pinhole Outputs</h3>
+            <div className="bg-white rounded-xl p-5 border border-gray-100 shadow-sm mb-6">
+              <ul className="text-gray-600 space-y-1 text-sm">
+                <li><strong>Camera Matrix:</strong> focal length f (fx == fy, fixed aspect ratio), cx, cy</li>
+                <li><strong>Distortion:</strong> 4 coefficients (k1, k2, p1, p2; k3 fixed at 0)</li>
+                <li><strong>Extrinsics:</strong> Rotation + translation per view</li>
+                <li><strong>RMS Error:</strong> Reprojection quality metric</li>
+              </ul>
             </div>
 
             <YamlDropdown
-              title="ChArUco settings"
+              title="Planar settings"
               code={`# config.yaml
 calibration:
-  active: charuco
+  active: planar
 
 # <source>/calibration/settings.yaml
 rig:
-  dt: 0.0057553          # must be set before generating a model; shared by every board on this source
+  dt: 0.0057553          # must be set before calibrating; shared by every tab on this source
+  datum_frame: 1
+fit:
+  fix_k2: true           # pinhole fits of 1 or 2 views only
 methods:
-  charuco:
-    squares_h: 10        # must be set before generating a model
-    squares_v: 7         # must be set before generating a model
-    square_size: 0.03    # must be set before generating a model; metres (ChArUco native unit)
-    marker_ratio: 0.5
-    aruco_dict: DICT_4X4_1000
-    min_corners: 6
-    model_type: pinhole  # pinhole | polynomial`}
+  planar:
+    model_type: polynomial  # polynomial | pinhole
+# The board is the board block (see Boards above). World-frame clicks
+# and the typed origin are NOT stored in either file -- they live in the
+# model's inputs.mat sidecar (see Persistence & Caching below).`}
             />
           </Section>
 
           {/* Polynomial */}
           <Section title="Polynomial" icon={<FileCode size={32} />} id="polynomial">
             <p className="text-gray-700 text-lg leading-relaxed mb-6">
-              The alternative camera model on the Dotboard and ChArUco tabs (planar only -- the
-              stereo tabs are pinhole-only). It is a direct single-plane 3rd-order map from image
-              pixels to world mm, fitted from the datum view&apos;s detected features in the clicked
-              world frame -- 10 coefficients per axis, per camera. The polynomial absorbs strong
-              lens distortion and oblique perspective that a pinhole model cannot. It is fitted
-              output, not an imported file: there is no XML and no DaVis import.
+              The default camera model on the Planar tab (the Stereo tab is pinhole-only). On a
+              flat board it is a direct single-plane 3rd-order map from image pixels to world mm,
+              fitted from the datum view&apos;s detected features in the resolved world frame -- 10
+              coefficients per axis, per camera. The polynomial absorbs strong lens distortion and
+              oblique perspective that a pinhole model cannot. It is fitted output, not an imported
+              file: there is no XML and no DaVis import.
             </p>
+
+            <div className="bg-blue-50 rounded-lg p-4 border-l-4 border-blue-400 mb-6">
+              <p className="text-blue-700 text-sm">
+                <strong>On a stepped board it is 3D.</strong> The same choice fits the DaVis-style
+                3rd-order 3D polynomial instead, saved as{' '}
+                <code className="bg-blue-100 px-1 rounded">model_polynomial3d.mat</code>. It maps
+                world (X, Y, Z) mm to image pixels, cubic in X, Y and linear in Z, 20 terms per image
+                axis, fitted on the datum view&apos;s two levels. It needs at least 20 labelled dots.
+              </p>
+            </div>
 
             <h3 className="text-xl font-bold text-gray-900 mb-3">The Polynomial Model</h3>
             <p className="text-gray-700 mb-4">
@@ -815,7 +910,7 @@ methods:
               half-dimensions (so s, t span roughly [-1, 1]), then mapped to world mm by a 10-term
               cubic basis per axis:
               {' '}<code className="text-xs bg-gray-100 px-1 rounded">1, s, s2, s3, t, t2, t3, st, s2t, st2</code>.
-              The clicked origin/+X/+Y and origin-mm are baked into the coefficients exactly as for
+              The world frame (origin, +X, +Y and the origin in mm) is baked into the coefficients exactly as for
               pinhole. Everything is produced by the fit -- the user enters none of it. Fit quality
               is reported as the per-axis RMS residual in mm
               (<code className="bg-gray-100 px-1 rounded text-sm">rms_x_mm</code>,{' '}
@@ -845,9 +940,9 @@ methods:
             <h3 className="text-xl font-bold text-gray-900 mb-3">GUI Workflow</h3>
             <ol className="space-y-2 mb-6">
               {[
-                "On the Dotboard or ChArUco tab, select \"Polynomial\" in the Camera Model dropdown",
-                "Complete the world-frame clicks (origin, +X, +Y) on the datum frame as usual",
-                "Click \"Generate Model\" -- detection runs, then the two 10-coefficient least-squares fits",
+                "On the Planar tab, keep \"Polynomial\" in the Camera model dropdown (the default)",
+                "Detect, and click or skip every view that needs clicks, as usual",
+                "Click \"Calibrate camera N\" -- the two least-squares fits run on the datum view",
                 "Review the per-axis RMS in mm on the results card (it shows coefficients + RMS instead of intrinsics); target each axis below 0.5 x your mm-per-pixel",
                 "Click \"Calibrate Vectors\" to apply, then \"Set as Active\"",
               ].map((step, idx) => (
@@ -862,11 +957,13 @@ methods:
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
               <div className="bg-purple-50 rounded-lg p-4 border border-purple-200">
-                <h4 className="font-semibold text-purple-800 mb-2">CLI, Single Camera (ChArUco)</h4>
+                <h4 className="font-semibold text-purple-800 mb-2">CLI, Single Camera</h4>
                 <p className="text-purple-700 text-sm">
-                  Run <code className="bg-purple-100 px-1 rounded">detect-charuco --model-type polynomial</code>.
-                  Detects ChArUco corners and fits the 10-coefficient polynomial per axis. Dotboard
-                  polynomial fits are GUI-only (they need the world-frame clicks).
+                  Run <code className="bg-purple-100 px-1 rounded">detect-charuco --model-type polynomial</code>{' '}
+                  (the default when <code className="bg-purple-100 px-1 rounded">methods.planar.model_type</code>{' '}
+                  is polynomial). It reads the board from settings.yaml and works for ChArUco and flat
+                  dot boards; a dot board&apos;s clicks come from the ones the GUI saved. A stepped
+                  board is calibrated in the GUI.
                 </p>
               </div>
               <div className="bg-purple-50 rounded-lg p-4 border border-purple-200">
@@ -883,15 +980,15 @@ methods:
               title="config.yaml - Polynomial (a model type, not a separate block)"
               code={`# config.yaml
 calibration:
-  active: dotboard          # or charuco
+  active: planar
 
 # <source>/calibration/settings.yaml
 methods:
-  dotboard:
-    dot_spacing_mm: 15.0
-    model_type: polynomial  # <- selects the polynomial camera model
+  planar:
+    model_type: polynomial  # <- the default; polynomial3d on a stepped board
 # The fitted coefficients, normalisation, and per-axis RMS live in
-# model_polynomial.mat in the calibration source folder, not in either file.`}
+# model_polynomial.mat (model_polynomial3d.mat on a stepped board) in the
+# calibration source folder, not in either file.`}
             />
           </Section>
 
@@ -907,9 +1004,9 @@ methods:
               The fitted model record (.mat) is written to{' '}
               <code className="bg-gray-100 px-1 rounded text-sm">&lt;source&gt;/calibration/Cam&#123;N&#125;/&lt;board&gt;_planar/model/</code>.
               Beside it, an <code className="bg-gray-100 px-1 rounded text-sm">inputs.mat</code>{' '}
-              sidecar stores the detected points, the clicked world frame, and the board geometry.
-              Generate re-solves from the sidecar with no re-detecting and no re-clicking -- even
-              after deleting the model file, one Generate press rebuilds it. The model is also
+              sidecar stores the detected points, the clicks, the skipped views, the typed origin, and the board geometry.
+              Calibrate re-solves from the sidecar with no re-detecting and no re-clicking -- even
+              after deleting the model file, one Calibrate press rebuilds it. The model is also
               self-describing: the board geometry that produced it is stamped inside, and the GUI
               seeds its parameter panel from the loaded model.
             </p>
@@ -921,7 +1018,7 @@ methods:
               saying which source and which method are active. The per-source{' '}
               <code className="bg-gray-100 px-1 rounded text-sm">settings.yaml</code> sidecar holds everything you
               type before detecting: image settings, the rig <code className="bg-gray-100 px-1 rounded text-sm">dt</code>,
-              board geometry, model-type selections, and the global-coordinates block. The model&apos;s{' '}
+              the board block, model-type selections, and the global-coordinates block. The model&apos;s{' '}
               <code className="bg-gray-100 px-1 rounded text-sm">inputs.mat</code> sidecar holds everything you click.
             </p>
             <p className="text-gray-700 mb-6">
@@ -936,27 +1033,26 @@ methods:
             <p className="text-gray-700 mb-4">
               Detections are persisted on disk in the{' '}
               <code className="bg-gray-100 px-1 rounded text-sm">inputs.mat</code> sidecar, so
-              previews and re-opens are instant. <strong>Detect Dots</strong> writes what it draws
-              into that sidecar, so the next Generate solves from exactly the detections you saw.
-              A single-frame preview never does: it is a partial set. The{' '}
-              <strong>Re-detect</strong> button forces a fresh detection after the images on disk
-              change, and keeps the clicked world frame stored beside the detections.
+              previews and re-opens are instant. <strong>Detect dots</strong> writes what it draws
+              into that sidecar, so the next Calibrate solves from exactly the detections you saw.
+              A single-frame preview never does: it is a partial set. Press{' '}
+              <strong>Detect dots</strong> again after the images on disk change; the stored clicks
+              are kept and re-checked against the new detection.
             </p>
             <p className="text-gray-700 mb-4">
               Re-opening a tab <strong>reads</strong> those stored dots rather than detecting
-              again. Nothing runs the detector on its own: the only things that do are{' '}
-              <strong>Detect Dots</strong>, <strong>Re-detect</strong>, and Generate when the
-              cache does not match.
+              again. Nothing runs the detector on its own: only <strong>Detect dots</strong> does.
+              When Calibrate finds the stored detections no longer match the settings, it stops and
+              shows the reason with a <strong>Detect again</strong> button.
             </p>
             <div className="bg-blue-50 rounded-lg p-4 border-l-4 border-blue-400 mb-6">
               <p className="text-blue-700 text-sm">
                 <strong>When the overlay comes back empty.</strong> The stored dots are tied to
-                the settings that produced them — board geometry, image format and type, the
+                the settings that produced them — the board, image format and type, the
                 number of views, and the detector version. Change any of those and the saved set
-                no longer applies, so the overlay stays blank and a note beside{' '}
-                <strong>Detect Dots</strong> says so. That is deliberate: drawing dots the solve
-                would refuse to reuse would misrepresent what Generate is about to do. Press{' '}
-                <strong>Detect Dots</strong> to rebuild the set. Frames beyond the configured
+                no longer applies, so the overlay stays blank. That is deliberate: drawing dots the
+                solve would refuse to reuse would misrepresent what Calibrate is about to do. Press{' '}
+                <strong>Detect dots</strong> to rebuild the set. Frames beyond the configured
                 number of views are also blank, because they were never part of the calibration.
               </p>
             </div>
@@ -964,8 +1060,8 @@ methods:
               <p className="text-yellow-700 text-sm">
                 <strong>A damaged inputs.mat is reported, never overwritten.</strong> If the file
                 exists but cannot be read, the tab shows &quot;Could not read saved detections: …&quot;
-                with the file path, and Detect Dots and Generate refuse to replace it. Delete the file,
-                then press <strong>Detect Dots</strong> to rebuild it.
+                with the file path, and Detect dots and Calibrate refuse to replace it. Delete the file,
+                then press <strong>Detect dots</strong> to rebuild it.
               </p>
             </div>
             <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-6">
@@ -973,7 +1069,8 @@ methods:
                 <strong>Stale calibration files are refused.</strong> An <code className="bg-yellow-100 px-1 rounded">inputs.mat</code> sidecar
                 or model record that lacks a field current builds always write is refused with a message naming the file and the
                 field. Sidecars written before 2026-10-18 and joint models written before 2026-08-26 are affected. Delete the
-                file and re-detect or regenerate.
+                file and re-detect or regenerate. A settings.yaml made by an older PIVTOOLs, and a ChArUco calibration made
+                with OpenCV older than 4.14, are refused the same way: recalibrate.
               </p>
             </div>
 
@@ -1025,28 +1122,33 @@ methods:
           {/* CLI */}
           <Section title="CLI Usage" icon={<Terminal size={32} />} id="cli">
             <p className="text-gray-700 text-lg leading-relaxed mb-6">
-              Planar calibration uses two CLI steps: <strong>detect</strong> targets to generate a
-              camera model, then <strong>apply</strong> the calibration to PIV vectors.
+              Planar calibration uses two CLI steps: <strong>detect</strong> the board to generate a
+              camera model, then <strong>apply</strong> the calibration to PIV vectors. The detect
+              commands read the board from the source&apos;s settings.yaml, so pick it in the GUI or
+              write the <code className="bg-gray-100 px-1 rounded text-sm">board</code> block first.
             </p>
 
             <h3 className="text-xl font-bold text-gray-900 mb-3">Step 1: Generate Camera Model</h3>
             <CodeBlock
               title="Detection Commands"
-              code={`# ChArUco detection (mono detection on the CLI is ChArUco-only)
+              code={`# One camera, on the board in settings.yaml (ChArUco or a flat dot board;
+# the name is historic). A dot board uses the clicks saved by the GUI.
 pivtools-cli detect-charuco
 
-# Process a specific camera
+# A specific camera (default: rig.camera in settings.yaml)
 pivtools-cli detect-charuco --camera 1
 
 # Choose the camera model and distortion model
+# (default: methods.planar.model_type)
 pivtools-cli detect-charuco --model-type polynomial
 pivtools-cli detect-charuco --model-type pinhole --distortion rational
 
-# Joint multi-camera solve (ChArUco headless; dotboard clicks come from the GUI wizard)
+# Joint multi-camera solve (ChArUco headless; a dot board uses the
+# wizard's saved clicks)
 pivtools-cli detect-joint --cameras 1,2,3
 
-# Dotboard detection is GUI-only -- it needs the world-frame clicks.
-# Detect commands always re-solve; a saved model is never reused.`}
+# A stepped board is refused: calibrate it in the GUI.
+# Detect commands always re-solve; --force also re-detects.`}
             />
 
             <h3 className="text-xl font-bold text-gray-900 mb-3">Step 2: Apply Calibration</h3>
@@ -1055,19 +1157,15 @@ pivtools-cli detect-joint --cameras 1,2,3
               code={`# Use the active method from config.yaml
 pivtools-cli apply-calibration --all-paths
 
-# Choose the board / method
-pivtools-cli apply-calibration --board dotboard --all-paths
-pivtools-cli apply-calibration --board charuco --all-paths
-pivtools-cli apply-calibration --board scale_factor --all-paths
+# Choose the method
+pivtools-cli apply-calibration --method planar --all-paths
+pivtools-cli apply-calibration --method scale_factor --all-paths
 
 # Ensemble data type
 pivtools-cli apply-calibration --type-name ensemble --all-paths
 
 # One camera needs explicit directories (--camera cannot be combined with --all-paths)
-pivtools-cli apply-calibration --camera 1 --uncalibrated-dir <dir> --calibrated-dir <dir>
-
-# All source paths
-pivtools-cli apply-calibration --all-paths`}
+pivtools-cli apply-calibration --camera 1 --uncalibrated-dir <dir> --calibrated-dir <dir>`}
             />
 
             <h3 className="text-xl font-bold text-gray-900 mb-4">apply-calibration Options</h3>
@@ -1082,12 +1180,13 @@ pivtools-cli apply-calibration --all-paths`}
                 </thead>
                 <tbody className="divide-y divide-gray-100">
                   {[
-                    { flag: "--board", desc: "Board / method: charuco, dotboard, stepped, scale_factor", def: "Board of calibration.active (must be set)" },
+                    { flag: "--method", desc: "planar, stereo or scale_factor. stereo runs the stereo apply (--all-paths only). The board comes from settings.yaml", def: "calibration.active (must be set)" },
                     { flag: "--camera", desc: "Camera whose model an explicit --uncalibrated-dir run applies. --all-paths applies every configured camera, so it takes no --camera", def: "rig.camera in settings.yaml" },
                     { flag: "--source", desc: "Calibration source dir (where the models live)", def: "From config" },
                     { flag: "--type-name", desc: "PIV result type --all-paths calibrates: instantaneous or ensemble", def: "rig.piv_type in settings.yaml" },
                     { flag: "--model-type", desc: "Which record to load when several exist: pinhole, polynomial, polynomial3d, scale_factor", def: "From model" },
                     { flag: "--dt", desc: "Time between frames (seconds)", def: "dt stamped in the model" },
+                    { flag: "--z-world, --tilt-x, --tilt-y", desc: "Light-sheet plane Z (mm) and tilts (rad)", def: "0 (the board plane)" },
                     { flag: "--all-paths", desc: "Apply to all source paths", def: "Off" },
                   ].map((row, idx) => (
                     <tr key={idx} className={idx % 2 === 0 ? "bg-white" : "bg-gray-50"}>
@@ -1108,14 +1207,14 @@ pivtools-cli apply-calibration --all-paths`}
             <h3 className="text-xl font-bold text-gray-900 mb-3">Complete Workflow</h3>
             <CodeBlock
               title="Full Planar Calibration Workflow"
-              code={`# 1. Detect calibration targets (ChArUco; dotboard is GUI-only)
+              code={`# 1. Detect and solve (board from settings.yaml)
 pivtools-cli detect-charuco
 
 # 2. Run PIV processing
 pivtools-cli instantaneous
 
 # 3. Apply calibration to vectors
-pivtools-cli apply-calibration --board dotboard --all-paths`}
+pivtools-cli apply-calibration --method planar --all-paths`}
             />
           </Section>
 
@@ -1132,13 +1231,13 @@ calibration:
   calibration_sources:
     - /data/experiment/calibration
   source_idx: 0
-  active: dotboard            # charuco | dotboard | scale_factor
-                              # | stereo_charuco | stereo_dotboard | stereo_stepped
+  active: planar              # planar | stereo | scale_factor
 
 # ============================================================
 # <source>/calibration/settings.yaml -- everything else.
 # Seed it with: pivtools-cli init-settings --source <dir>
-# Excerpt: a file is refused unless it holds every key init-settings writes.
+# Excerpt: a file is refused unless it holds every key init-settings
+# writes, and a file made by an older PIVTOOLs is refused (recalibrate).
 # ============================================================
 image:
   image_format: calib%05d.tif # must be set before reading images
@@ -1158,24 +1257,27 @@ rig:
 fit:
   distortion_model: standard
   fix_aspect_ratio: true      # forces fx == fy
+  fix_k2: true                # pinhole fits of 1 or 2 views only
+  use_release_object: false
+  self_cal_n_images: 20
 
-# One block per physical board, shared by that board's mono and stereo
-# flows. The mono/stereo distinction lives in calibration.active.
+# One board per source, shared by the Planar and Stereo tabs.
+# null until picked; see Boards above for the three kinds.
+board:
+  kind: preset
+  preset: lavision-309-15-3
+  geometry: { ... }           # the copied plate drawing
+
 methods:
-  dotboard:
-    dot_spacing_mm: null      # must be set before generating a model
-    k_neighbors: 9
-    model_type: pinhole       # pinhole | polynomial
+  planar:
+    model_type: polynomial    # polynomial | pinhole
+  stereo:
+    stereo_config: auto
   charuco:
-    squares_h: null           # must be set before generating a model
-    squares_v: null           # must be set before generating a model
-    square_size: null         # must be set before generating a model; metres
-    marker_ratio: 0.5
-    aruco_dict: DICT_4X4_1000
     min_corners: 6
-    model_type: pinhole
   scale_factor:
     px_per_mm: null           # must be set before generating a model
+    use_images: true
 
 # Multi-camera global frame (scale-factor path -- see Global Coordinates)
 global_coordinates:
@@ -1186,8 +1288,9 @@ global_coordinates:
   datum_frame: 1
   overlap_pairs: []
 
-# World-frame clicks and detections are in neither file -- they persist in
-# the model's inputs.mat sidecar in the calibration source folder.`}
+# Clicks, skipped views, the typed origin and detections are in neither
+# file -- they persist in the model's inputs.mat sidecar in the
+# calibration source folder.`}
             />
           </Section>
 

@@ -8,7 +8,6 @@ import {
   Camera,
   FileText,
   Grid3X3,
-  QrCode,
   Terminal,
   ChevronDown,
   ChevronRight,
@@ -130,7 +129,8 @@ export default function StereoCalibrationPage() {
             </h1>
             <p className="text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
               Calibrate stereo camera pairs for three-component (3C) velocity measurements.
-              Three methods available: Dotboard, ChArUco, and Stepped.
+              One Stereo tab for every board: a preset, a custom dot board (flat or stepped) or a
+              ChArUco board.
             </p>
           </motion.div>
 
@@ -148,10 +148,10 @@ export default function StereoCalibrationPage() {
             </div>
             <ol className="space-y-2 text-gray-700">
               <li className="flex gap-3"><span className="font-bold text-soton-gold flex-shrink-0 w-5">1.</span><span>Note your configuration: <strong>same-side</strong> (both cameras on one side of the light sheet) or <strong>transmission</strong> (on opposite sides). If your setup is high-magnification or fragile at single-plane calibration, consider the <Link href="/manual/stepped-calibration" className="text-soton-blue font-semibold hover:underline">stepped board</Link> instead.</span></li>
-              <li className="flex gap-3"><span className="font-bold text-soton-gold flex-shrink-0 w-5">2.</span><span>Pick detection: <strong>Stereo Dotboard</strong> (circular dot grids) or <strong>Stereo ChArUco</strong> (occlusion-tolerant). Configure images for both cameras in the calibration tab.</span></li>
-              <li className="flex gap-3"><span className="font-bold text-soton-gold flex-shrink-0 w-5">3.</span><span>Click <strong>Generate Model</strong>. Screening targets: stereo RMS &lt; 0.5 px, relative angle 30&ndash;60&deg;. RMS tells you the fit matched the corners, not that the parameters are determined, so verify the baseline against your physical setup (<Link href="/manual/calibration-quality#judging" className="underline">Calibration Quality</Link>).</span></li>
+              <li className="flex gap-3"><span className="font-bold text-soton-gold flex-shrink-0 w-5">2.</span><span>Open the <strong>Stereo</strong> tab, configure images for both cameras, and pick the <strong>Calibration board</strong> (shared with the Planar tab). Detect, and click or skip the views that ask for it. Both cameras must be labelled by the board&apos;s fiducials (or ChArUco markers) at the views they pair.</span></li>
+              <li className="flex gap-3"><span className="font-bold text-soton-gold flex-shrink-0 w-5">3.</span><span>Click <strong>Generate stereo model</strong>. Screening targets: stereo RMS &lt; 0.5 px, relative angle 30&ndash;60&deg;. RMS tells you the fit matched the corners, not that the parameters are determined, so verify the baseline against your physical setup (<Link href="/manual/calibration-quality#judging" className="underline">Calibration Quality</Link>).</span></li>
               <li className="flex gap-3"><span className="font-bold text-soton-gold flex-shrink-0 w-5">4.</span><span>Run PIV on <em>both cameras</em> first (<code className="bg-white/60 px-1.5 py-0.5 rounded text-sm">pivtools-cli instantaneous</code> or <code className="bg-white/60 px-1.5 py-0.5 rounded text-sm">ensemble</code>).</span></li>
-              <li className="flex gap-3"><span className="font-bold text-soton-gold flex-shrink-0 w-5">5.</span><span>Click <strong>Reconstruct 3D</strong> (GUI) or run <code className="bg-white/60 px-1.5 py-0.5 rounded text-sm">pivtools-cli apply-stereo</code> to produce <code className="bg-white/60 px-1.5 py-0.5 rounded text-sm">ux</code>, <code className="bg-white/60 px-1.5 py-0.5 rounded text-sm">uy</code>, <code className="bg-white/60 px-1.5 py-0.5 rounded text-sm">uz</code>.</span></li>
+              <li className="flex gap-3"><span className="font-bold text-soton-gold flex-shrink-0 w-5">5.</span><span>Click <strong>Reconstruct 3D vectors</strong> (GUI) or run <code className="bg-white/60 px-1.5 py-0.5 rounded text-sm">pivtools-cli apply-stereo</code> to produce <code className="bg-white/60 px-1.5 py-0.5 rounded text-sm">ux</code>, <code className="bg-white/60 px-1.5 py-0.5 rounded text-sm">uy</code>, <code className="bg-white/60 px-1.5 py-0.5 rounded text-sm">uz</code>.</span></li>
               <li className="flex gap-3"><span className="font-bold text-soton-gold flex-shrink-0 w-5">6.</span><span>Recommended: run <strong>Self-Calibration</strong> afterwards to correct for laser-sheet Z-offset and tilt. Adds a few minutes, meaningfully improves accuracy.</span></li>
             </ol>
           </motion.div>
@@ -164,8 +164,12 @@ export default function StereoCalibrationPage() {
                 <code className="bg-yellow-100 px-1 rounded">calibration:</code> block in{' '}
                 <code className="bg-yellow-100 px-1 rounded">config.yaml</code> is a four-key pointer saying which
                 source and which method are active. <code className="bg-yellow-100 px-1 rounded">calibration.active</code> is
-                required. A config without it, or with a name that is not a calibration method, stops with an error
-                naming the allowed values. Image format, board geometry, and the rig{' '}
+                required and takes <code className="bg-yellow-100 px-1 rounded">planar</code>,{' '}
+                <code className="bg-yellow-100 px-1 rounded">stereo</code> or{' '}
+                <code className="bg-yellow-100 px-1 rounded">scale_factor</code>. A config without it, or with any
+                other name, stops with an error naming the allowed values; an id from an older PIVTOOLs is refused
+                with the new id to use.
+                Image format, the board, and the rig{' '}
                 <code className="bg-yellow-100 px-1 rounded">dt</code> live in a per-source sidecar at{' '}
                 <code className="bg-yellow-100 px-1 rounded">&lt;source&gt;/calibration/settings.yaml</code>. A <code className="bg-yellow-100 px-1 rounded">.set</code> or <code className="bg-yellow-100 px-1 rounded">.cine</code> source is a single file, so its calibration
                 gets its own folder beside it, <code className="bg-yellow-100 px-1 rounded">&lt;parent&gt;/calibration/&lt;file name&gt;/</code>, and several such files in one
@@ -173,7 +177,8 @@ export default function StereoCalibrationPage() {
                 with <code className="bg-yellow-100 px-1 rounded">pivtools-cli init-settings --source &lt;dir&gt;</code>{' '}
                 or by filling in the calibration tab. The image format is required when the settings are read and{' '}
                 <code className="bg-yellow-100 px-1 rounded">rig.dt</code> when a model is generated (it must be greater than zero), so a missing
-                value stops the run instead of quietly defaulting.
+                value stops the run instead of quietly defaulting. A settings.yaml made by an older PIVTOOLs is
+                refused, so recalibrate after upgrading.
               </p>
             </div>
 
@@ -187,24 +192,24 @@ export default function StereoCalibrationPage() {
               <table className="min-w-full bg-white rounded-lg overflow-hidden shadow-sm">
                 <thead className="bg-gray-100">
                   <tr>
-                    <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Method</th>
+                    <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Board</th>
                     <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Best For</th>
                     <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Target Required</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100">
                   <tr className="bg-white">
-                    <td className="px-6 py-4 text-sm font-medium text-gray-900">Stereo Dotboard</td>
+                    <td className="px-6 py-4 text-sm font-medium text-gray-900">Flat dot board (preset QR7)</td>
                     <td className="px-6 py-4 text-sm text-gray-600">Standard stereo PIV setups</td>
-                    <td className="px-6 py-4 text-sm text-gray-600">Circular dot grid, 10-20 positions</td>
+                    <td className="px-6 py-4 text-sm text-gray-600">Flat dot plate with fiducials, 10-20 positions</td>
                   </tr>
                   <tr className="bg-gray-50">
-                    <td className="px-6 py-4 text-sm font-medium text-gray-900">Stereo ChArUco</td>
+                    <td className="px-6 py-4 text-sm font-medium text-gray-900">ChArUco board</td>
                     <td className="px-6 py-4 text-sm text-gray-600">Partial target visibility, oblique angles</td>
                     <td className="px-6 py-4 text-sm text-gray-600">ChArUco board, multiple positions</td>
                   </tr>
                   <tr className="bg-white">
-                    <td className="px-6 py-4 text-sm font-medium text-gray-900">Stereo Stepped</td>
+                    <td className="px-6 py-4 text-sm font-medium text-gray-900">Stepped board (preset 309-15-3 or Type 11)</td>
                     <td className="px-6 py-4 text-sm text-gray-600">Transmission rigs where cameras image different board faces</td>
                     <td className="px-6 py-4 text-sm text-gray-600">Dual-level (stepped) dot board, 1+ positions (3+ recommended)</td>
                   </tr>
@@ -218,9 +223,11 @@ export default function StereoCalibrationPage() {
                 <strong className="text-blue-800">Stereo is pinhole only</strong>
               </div>
               <p className="text-blue-700 text-sm">
-                The stereo tabs offer no polynomial camera model. A single-plane polynomial has no
-                out-of-plane sensitivity, so it cannot recover the W component. The model-type
-                dropdown that appears on the planar tabs is absent on the stereo tabs.
+                The Stereo tab offers no polynomial camera model. A single-plane polynomial has no
+                out-of-plane sensitivity, so it cannot recover the W component. The Camera model
+                dropdown of the Planar tab is absent here. With 1 or 2 views,{' '}
+                <code className="bg-blue-100 px-1 rounded">fit.fix_k2</code> pins the r^4 radial term (ticked
+                by default; untick it to fit k2), as on the Planar tab.
               </p>
             </div>
 
@@ -239,7 +246,7 @@ export default function StereoCalibrationPage() {
                 </thead>
                 <tbody className="divide-y divide-gray-100">
                   {[
-                    { metric: "Stereo RMS Error", desc: "Joint reprojection error from the stereoCalibrate pose fit (pixels). Dotboard and ChArUco only. A screening number: high is wrong, low is not yet proof", target: "< 0.5 px" },
+                    { metric: "Stereo RMS Error", desc: "Joint reprojection error from the stereoCalibrate pose fit (pixels). Flat boards only; a stepped board composes the pose instead. A screening number: high is wrong, low is not yet proof", target: "< 0.5 px" },
                     { metric: "Stereo Views", desc: "Number of shared views used in the stereo pose fit (n_stereo_views)", target: "10+ typical" },
                     { metric: "Cam1 / Cam2 RMS Error", desc: "Per-camera reprojection error (pixels). Screening only; it does not show whether each camera's focal length is determined", target: "< 0.5 px each" },
                     { metric: "Relative Angle", desc: "Angle between camera optical axes (degrees)", target: "30-60 degrees typical" },
@@ -278,10 +285,10 @@ export default function StereoCalibrationPage() {
             <p className="text-gray-700 mb-2">
               The model record is written into the calibration <em>source</em> folder, not the
               output base path. Beside it, an <code className="bg-gray-100 px-1 rounded text-sm">inputs.mat</code>{' '}
-              sidecar caches the detected points, the clicked world frame, and the board geometry, so
+              sidecar caches the detected points, the clicks, and the board geometry, so
               the model regenerates without re-detecting or re-clicking. Clicks and detections are
               never stored in <code className="bg-gray-100 px-1 rounded text-sm">config.yaml</code> -- config holds
-              only what you type or select before detecting (image settings, camera pair, dt, geometry seed).
+              only the pointer; settings.yaml holds what you type or select before detecting (image settings, camera pair, dt, the board).
             </p>
             <div className="text-xs text-gray-600 font-mono bg-gray-50 rounded p-3 mb-4">
               &lt;calibration_source&gt;/calibration/stereo_&lt;board&gt;_cam1_cam2/   (board = dotboard, charuco or stepped)<br />
@@ -300,7 +307,7 @@ export default function StereoCalibrationPage() {
               (see <a href="/manual/planar-calibration#frame-match" className="underline">planar calibration</a>).
             </p>
             <p className="text-gray-700 leading-relaxed mb-6">
-              The Calibration Images Location box works as on the planar tabs: pick the images and the tab fills its
+              The Calibration images location box works as on the Planar tab: pick the images and the tab fills its
               own image settings from the files, with no Undo, and a camera count that differs from Setup&apos;s is
               offered as <strong>Set camera count to N (also changes Setup)</strong> (see{' '}
               <a href="/manual/planar-calibration#picking-images" className="underline">Picking the images</a>).
@@ -384,7 +391,7 @@ calibration:
   calibration_sources:
     - /data/experiment/calibration
   source_idx: 0
-  active: stereo_charuco
+  active: stereo
 
 # <source>/calibration/settings.yaml
 image:
@@ -397,44 +404,79 @@ image:
             />
           </Section>
 
-          {/* Stereo Dotboard */}
-          <Section title="Stereo Dotboard" icon={<Grid3X3 size={32} />} id="dotboard">
+          {/* Stereo tab */}
+          <Section title="The Stereo Tab" icon={<Grid3X3 size={32} />} id="stereo-tab">
             <p className="text-gray-700 text-lg leading-relaxed mb-6">
-              Both cameras view a circular dot grid at multiple target positions. Detection uses the
-              same algorithm as planar dotboard (blob detection, neighbour walk, RANSAC filtering) --
-              grid dimensions are found automatically, so no row/column counts are configured.
+              One Stereo tab serves every board. Pick the two cameras (camera 1 sets the world frame),
+              the calibration images and the <strong>Calibration board</strong>. The board is the same
+              setting as on the Planar tab (see{' '}
+              <a href="/manual/planar-calibration#boards" className="underline">Boards</a>), and the
+              detector, the view status rows and the clicks work as described under{' '}
+              <a href="/manual/planar-calibration#detection" className="underline">Detection and Clicks</a>.
             </p>
 
-            <h3 className="text-xl font-bold text-gray-900 mb-3">Model Fitting</h3>
+            <h3 className="text-xl font-bold text-gray-900 mb-3">Both cameras must number the dots the same way</h3>
             <p className="text-gray-700 mb-4">
-              Each camera&apos;s intrinsics are fitted independently. Object-point release
-              (<code className="bg-gray-100 px-1 rounded text-sm">calibrateCameraRO</code>) is on by
-              default and falls back to plain <code className="bg-gray-100 px-1 rounded text-sm">calibrateCamera</code>{' '}
-              per camera when that camera&apos;s views are not identical (partial boards). The
-              cross-camera pose then comes from{' '}
-              <code className="bg-gray-100 px-1 rounded text-sm">cv2.stereoCalibrate(CALIB_FIX_INTRINSIC)</code>{' '}
-              over <em>all</em> shared views -- a joint estimate that replaced the old compose of two
-              single-view solvePnP poses. The fit reports the stereo RMS (px) and the shared-view
-              count (n_stereo_views).
+              A stereo pair matches camera 1&apos;s dots to camera 2&apos;s by their labels, so both
+              cameras must be labelled by the board itself at every view they pair: a preset&apos;s
+              fiducials, or ChArUco marker ids. Two pairings are refused by name before the solve:
+            </p>
+            <ul className="text-gray-700 space-y-2 mb-4 list-disc pl-6">
+              <li>A <strong>mixed pair</strong>: one camera labelled by its fiducials and the other by clicks, so the two number the same dot differently.</li>
+              <li><strong>Both cameras labelled by clicks</strong>: nothing shows that the two clicked origins are the same dot.</li>
+            </ul>
+            <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-6">
+              <p className="text-yellow-700 text-sm">
+                <strong>Stereo needs a board with fiducials or markers.</strong> A custom dot board has
+                no fiducials, so every view needs clicks on both cameras and the pair is refused. Use
+                a preset or a ChArUco board for stereo. Click camera 1&apos;s datum view only to place
+                the world frame.
+              </p>
+            </div>
+
+            <h3 className="text-xl font-bold text-gray-900 mb-3">World Frame</h3>
+            <p className="text-gray-700 mb-4">
+              The world frame is resolved on camera 1&apos;s datum view, by the same precedence as the
+              Planar tab: camera 1&apos;s clicks, then a preset&apos;s fiducials, then the ChArUco image
+              default (see <a href="/manual/planar-calibration#world-frame" className="underline">World
+              Frame</a>). +Z points toward camera 1. Camera 2 sets no frame: it is placed in camera
+              1&apos;s frame by its own labels. When the datum view has no clicks, type the
+              origin&apos;s world X, Y in mm in the Frame section; blank is (0, 0).
             </p>
 
-            <h3 className="text-xl font-bold text-gray-900 mb-4">Parameters</h3>
+            <h3 className="text-xl font-bold text-gray-900 mb-3">Model Fitting (flat boards)</h3>
+            <p className="text-gray-700 mb-4">
+              Each camera&apos;s intrinsics are fitted independently. The cross-camera pose then comes
+              from{' '}
+              <code className="bg-gray-100 px-1 rounded text-sm">cv2.stereoCalibrate(CALIB_FIX_INTRINSIC)</code>{' '}
+              over <em>all</em> shared views, with points matched across cameras by their labels. The
+              fit reports the stereo RMS (px) and the shared-view count (n_stereo_views). Object-point
+              release (<code className="bg-gray-100 px-1 rounded text-sm">calibrateCameraRO</code>) is
+              off by default; <code className="bg-gray-100 px-1 rounded text-sm">fit.use_release_object: true</code>{' '}
+              turns it on, and a camera whose views do not show identical points (partial boards)
+              falls back to plain <code className="bg-gray-100 px-1 rounded text-sm">calibrateCamera</code>.
+              Stepped boards compose the pose instead (see <a href="#stepped" className="underline">Stepped
+              Boards</a>).
+            </p>
+
+            <h3 className="text-xl font-bold text-gray-900 mb-4">Settings</h3>
             <div className="overflow-x-auto mb-6">
               <table className="min-w-full bg-white rounded-lg overflow-hidden shadow-sm">
                 <thead className="bg-gray-100">
                   <tr>
-                    <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Parameter</th>
+                    <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Setting</th>
                     <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Description</th>
                     <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Default</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100">
                   {[
-                    { param: "camera_pair", desc: "Camera numbers forming the stereo pair", def: "[1, 2]" },
-                    { param: "dot_spacing_mm", desc: "Physical spacing between dot centres (mm)", def: "none, required" },
-                    { param: "datum_frame", desc: "Image index defining the world frame (1-based, a whole number, 1 or more)", def: "1" },
-                    { param: "dt", desc: "Time between frames (seconds)", def: "none, required" },
-                    { param: "fix_k2", desc: "Pin the r^4 radial term to zero (toggle appears below 3 frames; on by default there)", def: "false" },
+                    { param: "rig.camera_pair", desc: "Camera numbers forming the stereo pair; the first sets the world frame", def: "[1, 2]" },
+                    { param: "board", desc: "The board block, shared with the Planar tab", def: "none, pick one" },
+                    { param: "rig.datum_frame", desc: "The view both cameras are tied at, where camera 1 sets the world frame (1-based)", def: "1" },
+                    { param: "rig.dt", desc: "Time between frames (seconds)", def: "none, required" },
+                    { param: "fit.fix_k2", desc: "Pin the r^4 radial term to zero; applies only with 1 or 2 views, where its switch is shown", def: "true" },
+                    { param: "methods.charuco.min_corners", desc: "ChArUco corners a view needs to be used", def: "6" },
                   ].map((row, idx) => (
                     <tr key={idx} className={idx % 2 === 0 ? "bg-white" : "bg-gray-50"}>
                       <td className="px-6 py-4 text-sm font-mono text-soton-blue">{row.param}</td>
@@ -449,13 +491,14 @@ image:
             <h3 className="text-xl font-bold text-gray-900 mb-3">GUI Workflow</h3>
             <ol className="space-y-2 mb-6">
               {[
-                "Configure calibration images (format, count, subfolder)",
-                "Set camera pair (e.g. Camera 1 and Camera 2) and dot spacing",
-                "Browse images to verify both camera views show the target",
-                "Detect dots on the datum frame, then pick origin, +X and +Y on camera 1 and the same three physical dots on camera 2 (six picks in sequence; the viewer switches to camera 2 after camera 1's +Y)",
-                "Click \"Generate Model\" (disabled until both cameras' picks are complete) to compute stereo calibration",
+                "Pick the base path and the two cameras (camera 1 sets the world frame)",
+                "Configure calibration images (location, format, number of views)",
+                "Pick the board, and set the datum view",
+                "Detect both cameras; each camera's views get a status row. Click or skip the views that ask for it",
+                "Optionally click camera 1's datum view to place the frame, or type the origin in mm",
+                "Set Δt and click \"Generate stereo model\"; a refused pair shows the reason",
                 "Review stereo RMS error, shared-view count, relative angle, and baseline distance",
-                "Click \"Calibrate Vectors\" to apply calibration to PIV data; the completed card shows the dt used, where it came from, and the output folders. A cancelled job names the folders holding partial frames, and a provenance-stamp failure shows as a warning while the vectors are kept",
+                "Click \"Reconstruct 3D vectors\" to apply calibration to PIV data; the completed card shows the dt used, where it came from, and the output folders. A cancelled job names the folders holding partial frames, and a provenance-stamp failure shows as a warning while the vectors are kept",
               ].map((step, idx) => (
                 <li key={idx} className="flex items-center gap-3">
                   <span className="w-6 h-6 rounded-full bg-soton-blue text-white text-sm flex items-center justify-center flex-shrink-0">
@@ -466,168 +509,81 @@ image:
               ))}
             </ol>
 
-            <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-6">
-              <p className="text-yellow-700 text-sm">
-                <strong>Picks are needed on both cameras.</strong> Dotboard grid indices have no
-                global identity, so camera 2&apos;s dots cannot be matched to camera 1&apos;s without its own picks.
-                Pick origin, +X and +Y of the same three physical dots on each camera. Stereo
-                ChArUco needs no picks.
-              </p>
-            </div>
-
             <h3 className="text-xl font-bold text-gray-900 mb-3">Output Directory</h3>
             <div className="text-xs text-gray-600 font-mono bg-gray-50 rounded p-3 mb-4">
-              &lt;calibration_source&gt;/calibration/stereo_&lt;board&gt;_cam1_cam2/<br />
+              &lt;calibration_source&gt;/calibration/stereo_&lt;board&gt;_cam1_cam2/   (board = dotboard, charuco or stepped)<br />
               ├── model/stereo_model_pinhole.mat<br />
               ├── model/inputs.mat<br />
               └── figures/
             </div>
-
             <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-4">
               <p className="text-yellow-700 text-sm">
                 <strong>Stale calibration files are refused.</strong> An <code className="bg-yellow-100 px-1 rounded">inputs.mat</code> sidecar
                 or model record that lacks a field current builds always write is refused with a message naming the file and the
-                field. Sidecars written before 2026-10-18 are affected. Delete the file and re-detect or regenerate.
+                field. Sidecars written before 2026-10-18 are affected. Delete the file and re-detect or regenerate. A ChArUco
+                calibration made with OpenCV older than 4.14 is refused too: recalibrate.
               </p>
             </div>
-
             <div className="bg-blue-50 rounded-lg p-4 border-l-4 border-blue-400 mb-4">
               <p className="text-blue-700 text-sm">
                 <strong>Detection cache:</strong> detections persist in{' '}
-                <code className="bg-blue-100 px-1 rounded">inputs.mat</code> beside the model, so
-                Generate reuses them on a reopened tab and the overlay repaints both cameras from
-                that file without detecting again. <strong>Detect Dots</strong> detects both
-                cameras as one set and writes it into that sidecar, so Generate solves from the
-                dots you saw. The <strong>Re-detect</strong> button ignores the cached detections
-                and detects fresh before recalibrating, keeping the stored world-frame clicks.
-                The pair is stored and restored together — you never get one camera&apos;s dots
-                without the other. If the board geometry, image format, view count or detector
-                version has changed since they were saved, both overlays stay blank with a note
-                beside <strong>Detect Dots</strong> rather than showing dots the solve would
-                refuse to reuse.
+                <code className="bg-blue-100 px-1 rounded">inputs.mat</code> beside the model, so a
+                reopened tab repaints both cameras from that file without detecting again. Detecting
+                writes both cameras as one set, so Generate solves from the dots you saw, and the
+                pair is stored and restored together. If the board, image format, view count or
+                detector version has changed since they were saved, the overlays stay blank and
+                Generate asks you to detect again rather than solve from dots it would refuse to reuse.
               </p>
             </div>
 
+            <h3 className="text-xl font-bold text-gray-900 mb-3">ChArUco</h3>
+            <p className="text-gray-700 mb-4">
+              ArUco markers identify which corners are visible, so detection works with partial
+              occlusion and oblique viewing angles, and corners are matched across cameras by their
+              global corner ids. ChArUco views take no clicks. A frame that fails detection names the
+              likely cause: the dictionary the markers were actually printed with, a squares count too
+              small for the marker ids seen, or no ArUco markers at all. ChArUco needs OpenCV 4.14 or
+              newer, and 16-bit images are stretched to 8 bits by their 0.1st and 99.9th percentiles
+              (see <a href="/manual/planar-calibration#boards" className="underline">Boards</a>).
+            </p>
+
             <YamlDropdown
-              title="Stereo Dotboard settings"
+              title="Stereo settings"
               code={`# config.yaml
 calibration:
-  active: stereo_dotboard
-
+  active: stereo
 # <source>/calibration/settings.yaml
 rig:
   camera_pair: [1, 2]
   dt: 0.0006                # must be set before generating a model; never defaulted
   datum_frame: 1
+fit:
+  fix_k2: true              # 1 or 2 views only
+  use_release_object: false
+board:                      # shared with the Planar tab; see Boards
+  kind: charuco
+  squares_h: 10
+  squares_v: 7
+  square_size: 0.03         # metres
+  marker_ratio: 0.5
+  aruco_dict: DICT_4X4_1000
 methods:
-  dotboard:                 # shared with the planar dotboard tab
-    dot_spacing_mm: null    # must be set before generating a model
-    k_neighbors: 9
-    model_type: pinhole`}
-            />
-          </Section>
-
-          {/* Stereo ChArUco */}
-          <Section title="Stereo ChArUco" icon={<QrCode size={32} />} id="charuco">
-            <p className="text-gray-700 text-lg leading-relaxed mb-6">
-              Combines ArUco marker detection with stereo geometry computation.
-              ArUco markers identify which corners are visible, so detection works
-              with partial occlusion and oblique viewing angles. Model fitting is identical to
-              Stereo Dotboard -- independent per-camera intrinsics, then{' '}
-              <code className="bg-gray-100 px-1 rounded text-sm">cv2.stereoCalibrate(CALIB_FIX_INTRINSIC)</code>{' '}
-              over all shared views, with corners matched across cameras by their global corner ids.
-            </p>
-
-            <h3 className="text-xl font-bold text-gray-900 mb-4">Parameters</h3>
-            <div className="overflow-x-auto mb-6">
-              <table className="min-w-full bg-white rounded-lg overflow-hidden shadow-sm">
-                <thead className="bg-gray-100">
-                  <tr>
-                    <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Parameter</th>
-                    <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Description</th>
-                    <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Default</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-100">
-                  {[
-                    { param: "camera_pair", desc: "Camera numbers forming the stereo pair", def: "[1, 2]" },
-                    { param: "squares_h", desc: "Horizontal square count, at least 2", def: "none, required" },
-                    { param: "squares_v", desc: "Vertical square count, at least 2", def: "none, required" },
-                    { param: "square_size", desc: "Square size in metres", def: "none, required" },
-                    { param: "marker_ratio", desc: "Marker size relative to square", def: "0.5" },
-                    { param: "aruco_dict", desc: "ArUco dictionary type", def: "DICT_4X4_1000" },
-                    { param: "min_corners", desc: "Minimum corners to accept a frame", def: "6" },
-                    { param: "dt", desc: "Time between frames (seconds)", def: "none, required" },
-                  ].map((row, idx) => (
-                    <tr key={idx} className={idx % 2 === 0 ? "bg-white" : "bg-gray-50"}>
-                      <td className="px-6 py-4 text-sm font-mono text-soton-blue">{row.param}</td>
-                      <td className="px-6 py-4 text-sm text-gray-600">{row.desc}</td>
-                      <td className="px-6 py-4 text-sm text-gray-600">{row.def}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-
-            <h3 className="text-xl font-bold text-gray-900 mb-3">ArUco Dictionaries</h3>
-            <p className="text-gray-700 mb-4">
-              Available dictionaries: <code className="bg-gray-100 px-1 rounded text-sm">DICT_4X4</code>,{' '}
-              <code className="bg-gray-100 px-1 rounded text-sm">DICT_5X5</code>,{' '}
-              <code className="bg-gray-100 px-1 rounded text-sm">DICT_6X6</code>,{' '}
-              <code className="bg-gray-100 px-1 rounded text-sm">DICT_7X7</code> -- each with 50, 100, 250, or 1000 markers.
-            </p>
-
-            <h3 className="text-xl font-bold text-gray-900 mb-3">GUI Workflow</h3>
-            <p className="text-gray-700 mb-4">
-              Same as Stereo Dotboard: configure images, set camera pair and board parameters,
-              generate model, review quality metrics, and apply to vectors. World-frame clicks are
-              optional here (stereo ChArUco needs no picks): with none, the absolute corner ids give the board&apos;s
-              default frame. Results label each camera in the model&apos;s solve order. A frame that fails
-              detection names the likely cause: the dictionary the markers were actually printed with, a
-              squares count too small for the marker ids seen, or no ArUco markers at all. Detections cache in{' '}
-              <code className="bg-gray-100 px-1 rounded text-sm">inputs.mat</code> with the same
-              Re-detect override.
-            </p>
-
-            <div className="bg-blue-50 rounded-lg p-4 border-l-4 border-blue-400 mb-4">
-              <p className="text-blue-700 text-sm">
-                <strong>Shared board parameters:</strong> ChArUco board settings (squares_h, squares_v, etc.)
-                are read from the <code className="bg-blue-100 px-1 rounded">calibration.charuco</code> section,
-                shared with the planar ChArUco method.
-              </p>
-            </div>
-
-            <YamlDropdown
-              title="Stereo ChArUco settings"
-              code={`# config.yaml
-calibration:
-  active: stereo_charuco
-
-# <source>/calibration/settings.yaml
-rig:
-  camera_pair: [1, 2]
-  dt: 0.0006                # must be set before generating a model; never defaulted
-  datum_frame: 1
-methods:
-  charuco:                  # shared with the planar ChArUco tab
-    squares_h: null         # must be set before generating a model
-    squares_v: null         # must be set before generating a model
-    square_size: null       # must be set before generating a model; metres
-    marker_ratio: 0.5
-    aruco_dict: DICT_4X4_1000
+  charuco:
     min_corners: 6`}
             />
           </Section>
 
-          {/* Stereo Stepped */}
-          <Section title="Stereo Stepped" icon={<Layers size={32} />} id="stepped">
+          {/* Stepped boards */}
+          <Section title="Stepped Boards" icon={<Layers size={32} />} id="stepped">
             <p className="text-gray-700 text-lg leading-relaxed mb-6">
-              A stepped (dual-level) board carries dots on two Z planes, so a single view is
+              A stepped (two-level) board carries dots on two Z planes, so a single view is
               non-coplanar and constrains depth on its own. The cameras may image different board
               faces (transmission rigs), which means they share no features and{' '}
               <code className="bg-gray-100 px-1 rounded text-sm">cv2.stereoCalibrate</code> cannot
               run. Instead, two mono pinhole fits are composed into one rig. This composed pose is
-              the DaVis-matching un-bundled method, not a weaker fallback.
+              the DaVis-matching un-bundled method, not a weaker fallback. See{' '}
+              <Link href="/manual/stepped-calibration" className="underline">Stepped Calibration</Link>{' '}
+              for the board itself.
             </p>
 
             <h3 className="text-xl font-bold text-gray-900 mb-3">Model Fitting</h3>
@@ -641,51 +597,32 @@ methods:
             </div>
             <p className="text-gray-700 mb-4">
               Because composition has no joint reprojection step, there is no stereo RMS for this
-              method -- the results card shows the two per-camera RMS values plus the self-calibration
-              residual disparity. Stereo stepped is strictly a two-camera pair; there is no
-              multi-camera stitching on this tab. The camera model is pinhole only.
+              board -- the results card shows the two per-camera RMS values plus the self-calibration
+              residual disparity. A stepped board is strictly a two-camera pair; there is no
+              multi-camera stitching. The camera model is pinhole only.
             </p>
 
-            <h3 className="text-xl font-bold text-gray-900 mb-4">Parameters</h3>
-            <div className="overflow-x-auto mb-6">
-              <table className="min-w-full bg-white rounded-lg overflow-hidden shadow-sm">
-                <thead className="bg-gray-100">
-                  <tr>
-                    <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Parameter</th>
-                    <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Description</th>
-                    <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Default</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-100">
-                  {[
-                    { param: "camera_pair", desc: "Camera numbers forming the stereo pair (Camera 1 is the world reference)", def: "[1, 2]" },
-                    { param: "dot_spacing_mm", desc: "Physical spacing between dot centres (mm)", def: "none, required" },
-                    { param: "step_height_mm", desc: "Height between peak and trough levels (mm)", def: "none, required" },
-                    { param: "board_thickness_mm", desc: "Total thickness of the board (mm)", def: "none, required" },
-                    { param: "datum_frame", desc: "World origin image, 1-based (a whole number, 1 or more), both cameras", def: "1" },
-                    { param: "stereo_config", desc: "Rig geometry: auto (from clicks), same_side, or transmission", def: "auto" },
-                    { param: "dt", desc: "Time between frames (seconds)", def: "none, required" },
-                    { param: "fix_k2", desc: "Pin the r^4 radial term to zero (toggle appears below 3 usable poses)", def: "on when shown" },
-                  ].map((row, idx) => (
-                    <tr key={idx} className={idx % 2 === 0 ? "bg-white" : "bg-gray-50"}>
-                      <td className="px-6 py-4 text-sm font-mono text-soton-blue">{row.param}</td>
-                      <td className="px-6 py-4 text-sm text-gray-600">{row.desc}</td>
-                      <td className="px-6 py-4 text-sm text-gray-600">{row.def}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <h3 className="text-xl font-bold text-gray-900 mb-3">Levels and Arrangement</h3>
+            <p className="text-gray-700 mb-4">
+              Nothing is labelled by hand. The detector puts every dot on the near level (nearer the
+              camera) or the far level, and each pose reports its status and reason with the count on
+              each level. The <strong>Stereo arrangement</strong> (
+              <code className="bg-gray-100 px-1 rounded text-sm">methods.stereo.stereo_config</code>)
+              is <strong>auto</strong> by default: same side or transmission is read from the
+              detections. Setting it to same_side or transmission states it, and a stated arrangement
+              the detections contradict is refused. A custom stepped board seen from behind is
+              refused, because only its front is drawn; use a preset for a transmission rig.
+            </p>
 
             <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-6">
-              <div className="flex items-center gap-2 mb-1">
+              <div className="flex items-center gap-1 mb-1">
                 <AlertTriangle className="text-yellow-600" size={18} />
                 <strong className="text-yellow-800">Fewer than 3 poses: keep fix k2 on</strong>
               </div>
               <p className="text-yellow-700 text-sm">
                 One near-planar view has no leverage on the r^4 radial term. A free k2 runs away into
                 a degenerate basin, dragging focal length, principal point, stereo angle, and baseline
-                with it. The toggle defaults on below 3 poses. In-plane vectors stay usable either
+                with it. The switch is on by default below 3 poses. In-plane vectors stay usable either
                 way, but W picks up a bias from the wrong angle -- use 3 or more views for
                 quantitative 3C.
               </p>
@@ -695,12 +632,12 @@ methods:
             <ol className="space-y-2 mb-6">
               {[
                 "Configure calibration images and the camera pair (both cameras, same frame count)",
-                "Set the board geometry (dot spacing, step height, thickness) and datum frame",
-                "Run detection -- dots on both Z levels are found for every frame of both cameras",
-                "Click the three fiducials (origin / +X / +Y) on each camera's datum frame",
-                "Verify every usable pose: click one peak or trough dot per pose to label its face",
-                "Click \"Generate Model\" and review the per-camera RMS values",
-                "Optionally run self-calibration, then \"Calibrate Vectors\" for 3C reconstruction",
+                "Pick the stepped board (a two-level preset, or a custom dot board with Two levels on) and the datum view",
+                "Detect both cameras -- dots on both levels are found for every view of both cameras; the overlay draws near-level dots blue and far-level dots red",
+                "Click or skip the views that need clicks, as on the Planar tab",
+                "Leave Stereo arrangement on Auto, or state it",
+                "Click \"Generate stereo model\" and review the per-camera RMS values",
+                "Optionally run self-calibration, then \"Reconstruct 3D vectors\"",
               ].map((step, idx) => (
                 <li key={idx} className="flex items-center gap-3">
                   <span className="w-6 h-6 rounded-full bg-soton-blue text-white text-sm flex items-center justify-center flex-shrink-0">
@@ -711,44 +648,31 @@ methods:
               ))}
             </ol>
 
-            <div className="bg-blue-50 rounded-lg p-4 border-l-4 border-blue-400 mb-4">
-              <p className="text-blue-700 text-sm">
-                <strong>Peak/trough verification is enforced:</strong> Generate stays disabled until
-                every usable pose has its face labelled on both cameras. The detection figure colours
-                peaks blue and troughs red so labels can be checked at a glance. Detections,
-                fiducials, and labels persist per-pick to <code className="bg-blue-100 px-1 rounded">inputs.mat</code>,
-                so a reopened tab regenerates the model with one Generate press.
-              </p>
-            </div>
-
             <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-4">
               <p className="text-yellow-700 text-sm">
-                <strong>No polynomial3d:</strong> the stereo stepped model is pinhole only. A
-                per-camera polynomial pair builds no usable stereo baseline, so the UI drops the
-                option and the backend rejects it.
+                <strong>No 3D polynomial in stereo:</strong> a stepped stereo model is pinhole only. A
+                per-camera polynomial pair builds no usable stereo baseline, so the tab offers no
+                model choice and the backend refuses it.
               </p>
             </div>
 
             <YamlDropdown
-              title="Stereo Stepped settings"
+              title="Stepped stereo settings"
               code={`# config.yaml
 calibration:
-  active: stereo_stepped
-
+  active: stereo
 # <source>/calibration/settings.yaml
 rig:
   camera_pair: [1, 2]
   dt: 0.0006                # must be set before generating a model; never defaulted
   datum_frame: 1
+board:
+  kind: preset
+  preset: lavision-309-15-3 # a two-level preset
+  geometry: { ... }
 methods:
-  stepped:                  # physical board geometry (shared seed)
-    dot_spacing_mm: null    # must be set before generating a model
-    step_height_mm: null    # must be set before generating a model
-    board_thickness_mm: null
-    level_offset_mm: null   # null derives dot_spacing_mm / 2
-  stepped_stereo:           # stereo-only selections
-    stereo_config: auto     # auto | same_side | transmission
-    model_type: pinhole`}
+  stereo:
+    stereo_config: auto     # auto | same_side | transmission`}
             />
           </Section>
 
@@ -811,12 +735,12 @@ methods:
                 the PIV window/overlap and re-run.
               </li>
               <li>
-                <strong>Row 0 is the top of the view</strong> (y descending down the rows), matching
-                every other calibrated product.
+                <strong>Row 0 is the top of the view</strong> (y descending down the rows), laid out
+                as camera 1 sees its image, matching every other calibrated product.
               </li>
               <li>
-                The frame is <strong>right-handed with +Z = +X x +Y</strong>, so W shares its axis
-                with the world z coordinate. The legacy &quot;+w toward cameras&quot; flip
+                The frame is <strong>right-handed with +Z = +X x +Y</strong>, pointing toward
+                camera 1, so W shares its axis with the world z coordinate. The legacy &quot;+w toward cameras&quot; flip
                 (z_toward_cameras) has been removed.
               </li>
               <li>
@@ -855,10 +779,10 @@ methods:
             <h3 className="text-xl font-bold text-gray-900 mb-3">GUI Workflow</h3>
             <ol className="space-y-2 mb-6">
               {[
-                "Ensure a stereo model has been generated (Dotboard, ChArUco, or Stepped)",
+                "Ensure a stereo model has been generated on the Stereo tab",
                 "Run PIV processing for both cameras",
                 "Select data type (instantaneous or ensemble)",
-                "Click \"Reconstruct 3D\" to start reconstruction",
+                "Click \"Reconstruct 3D vectors\" to start reconstruction",
                 "View reconstructed vectors in the Vector Viewer with the Stereo data source",
               ].map((step, idx) => (
                 <li key={idx} className="flex items-center gap-3">
@@ -895,8 +819,8 @@ methods:
               particle images, not the calibration board. The laser sheet may be offset from the
               calibration plane (z_offset) or tilted relative to it (tilt_x, tilt_y).
               Self-calibration measures the disparity between camera views and iteratively refines
-              the sheet parameters until the corrections stabilise. It is available on the stereo
-              board tabs and on stereo stepped, for pinhole models only.
+              the sheet parameters until the corrections stabilise. It is available on the Stereo
+              tab for every board, for pinhole models only.
             </p>
 
             <h3 className="text-xl font-bold text-gray-900 mb-4">Algorithm Steps</h3>
@@ -977,7 +901,7 @@ methods:
             <h3 className="text-xl font-bold text-gray-900 mb-3">GUI Workflow</h3>
             <ol className="space-y-2 mb-6">
               {[
-                "Complete stereo calibration (Dotboard, ChArUco, or Stepped pinhole)",
+                "Complete stereo calibration on the Stereo tab",
                 "Open the Self-Calibration panel below the stereo model results",
                 "Select the PIV dataset (base path) providing the particle images",
                 "Preview the dewarp alignment (red-cyan overlay shows before/after)",
@@ -1023,14 +947,16 @@ methods:
           <Section title="CLI Usage" icon={<Terminal size={32} />} id="cli">
             <p className="text-gray-700 text-lg leading-relaxed mb-6">
               Stereo calibration uses two CLI steps: <strong>detect</strong> targets to generate
-              a stereo model, then <strong>apply-stereo</strong> to reconstruct 3D velocities.
+              a stereo model, then <strong>apply-stereo</strong> to reconstruct 3D velocities. The
+              board comes from the source&apos;s settings.yaml; there is no board flag.
             </p>
 
             <h3 className="text-xl font-bold text-gray-900 mb-3">Step 1: Generate Stereo Model</h3>
             <CodeBlock
               title="Detection Commands"
-              code={`# Stereo ChArUco detection (CLI detection is ChArUco-only --
-# dotboard and stepped need interactive clicks, so they are GUI-only)
+              code={`# Stereo detection on the board in settings.yaml (ChArUco or a flat
+# preset). Camera 1's datum clicks saved by the GUI, else the typed
+# origin, place the frame. A stepped board is refused: use the GUI.
 pivtools-cli detect-stereo
 
 # Specify the camera pair explicitly
@@ -1040,17 +966,17 @@ pivtools-cli detect-stereo --camera-pair 1,2`}
             <h3 className="text-xl font-bold text-gray-900 mb-3">Step 2: Reconstruct 3D Velocity</h3>
             <CodeBlock
               title="Apply Stereo Calibration"
-              code={`# Reconstruct using the ChArUco stereo model
-pivtools-cli apply-stereo --board charuco --all-paths
+              code={`# Reconstruct every configured path (like the GUI)
+pivtools-cli apply-stereo --all-paths
 
 # Specify the camera pair explicitly
-pivtools-cli apply-stereo --board charuco --camera-pair 1,2 --all-paths
-
-# Process every configured path (like the GUI)
-pivtools-cli apply-stereo --board charuco --all-paths
+pivtools-cli apply-stereo --camera-pair 1,2 --all-paths
 
 # Choose the resample kernel
-pivtools-cli apply-stereo --board charuco --interpolator lanczos --all-paths`}
+pivtools-cli apply-stereo --interpolator lanczos --all-paths
+
+# The same through apply-calibration
+pivtools-cli apply-calibration --method stereo --all-paths`}
             />
 
             <h3 className="text-xl font-bold text-gray-900 mb-3">Step 3: Self-Calibration (Optional)</h3>
@@ -1058,7 +984,7 @@ pivtools-cli apply-stereo --board charuco --interpolator lanczos --all-paths`}
               title="Self-Calibration Command"
               code={`# Run self-calibration to correct laser-sheet misalignment
 # (--base-path-idx selects the PIV dataset providing particle images)
-pivtools-cli self-calibrate --board dotboard --camera-pair 1,2 \\
+pivtools-cli self-calibrate --camera-pair 1,2 \\
   --base-path-idx 0 --n-images 20 --window-size 64 --overlap 50`}
             />
 
@@ -1074,12 +1000,13 @@ pivtools-cli self-calibrate --board dotboard --camera-pair 1,2 \\
                 </thead>
                 <tbody className="divide-y divide-gray-100">
                   {[
-                    { flag: "--board", desc: "Stereo board: charuco, dotboard, or stepped", def: "Board of calibration.active (must be set)" },
-                    { flag: "--camera-pair", desc: "Camera pair as \"1,2\"", def: "From config" },
-                    { flag: "--dt", desc: "Time between frames (seconds)", def: "From model / config" },
+                    { flag: "--source", desc: "Calibration source dir (where the models live)", def: "From config" },
+                    { flag: "--camera-pair", desc: "Camera pair as \"1,2\"", def: "rig.camera_pair in settings.yaml" },
+                    { flag: "--dt", desc: "Time between frames (seconds)", def: "From model / settings" },
                     { flag: "--all-paths", desc: "Derive every base_path from config (like the GUI)", def: "off" },
                     { flag: "--type-name", desc: "PIV result type for --all-paths: instantaneous or ensemble", def: "rig.piv_type in settings.yaml" },
                     { flag: "--interpolator", desc: "Resample kernel: linear, cubic or lanczos", def: "rig.interpolator in settings.yaml" },
+                    { flag: "--z-world, --tilt-x, --tilt-y", desc: "Light-sheet plane Z (mm) and tilts (rad)", def: "0 (the board plane)" },
                     { flag: "--model-type", desc: "Which stereo record to load when several exist in the model dir", def: "pinhole" },
                   ].map((row, idx) => (
                     <tr key={idx} className={idx % 2 === 0 ? "bg-white" : "bg-gray-50"}>
@@ -1105,7 +1032,7 @@ pivtools-cli self-calibrate --board dotboard --camera-pair 1,2 \\
                 D:\data\calib\calibration\settings.yaml). Open this source in the GUI Calibration tab (which seeds and
                 saves settings) or run &apos;pivtools-cli init-settings --source &quot;D:\data\calib&quot;&apos; and fill in
                 the required fields.&quot;{' '}
-                <code className="bg-yellow-100 px-1 rounded">apply-calibration --all-paths</code> with a stereo active method
+                <code className="bg-yellow-100 px-1 rounded">apply-calibration --all-paths</code> with the stereo method
                 is refused the same way, with &quot;apply-calibration:&quot; in front.
               </p>
             </div>
@@ -1113,14 +1040,14 @@ pivtools-cli self-calibrate --board dotboard --camera-pair 1,2 \\
             <h3 className="text-xl font-bold text-gray-900 mb-3">Complete Workflow</h3>
             <CodeBlock
               title="Full Stereo PIV Workflow"
-              code={`# 1. Generate stereo calibration model (ChArUco; dotboard/stepped via GUI)
+              code={`# 1. Generate the stereo model (board from settings.yaml; stepped via GUI)
 pivtools-cli detect-stereo
 
 # 2. Run PIV processing for both cameras
 pivtools-cli instantaneous
 
 # 3. Reconstruct 3D velocities
-pivtools-cli apply-stereo --board charuco --camera-pair 1,2 --all-paths
+pivtools-cli apply-stereo --camera-pair 1,2 --all-paths
 
 # 4. Compute statistics on stereo data
 pivtools-cli statistics --source-endpoint stereo`}
@@ -1140,12 +1067,13 @@ calibration:
   calibration_sources:
     - /data/experiment/calibration
   source_idx: 0
-  active: stereo_dotboard   # stereo_dotboard | stereo_charuco | stereo_stepped
+  active: stereo                # planar | stereo | scale_factor
 
 # ============================================================
 # <source>/calibration/settings.yaml
 # Seed it with: pivtools-cli init-settings --source <dir>
-# Excerpt: a file is refused unless it holds every key init-settings writes.
+# Excerpt: a file is refused unless it holds every key init-settings
+# writes, and a file made by an older PIVTOOLs is refused (recalibrate).
 # ============================================================
 image:
   image_format: calib_%03d.tif  # must be set before reading images
@@ -1165,38 +1093,26 @@ rig:
 fit:
   distortion_model: standard
   fix_aspect_ratio: true        # forces fx == fy
+  fix_k2: true                  # applies to 1 or 2 views only
+  use_release_object: false     # calibrateCameraRO per camera
   self_cal_n_images: 20
 
-# One block per physical board, shared by that board's mono and stereo
-# flows. The mono/stereo distinction lives in calibration.active.
+# One board per source, shared by the Planar and Stereo tabs.
+# null until picked: a preset, a custom dot board or a ChArUco board.
+board:
+  kind: preset
+  preset: lavision-309-15-3
+  geometry: { ... }             # the copied plate drawing
+
 methods:
-  dotboard:
-    dot_spacing_mm: null        # must be set before generating a model
-    k_neighbors: 9
-    model_type: pinhole
+  stereo:
+    stereo_config: auto         # stepped boards: auto | same_side | transmission
   charuco:
-    squares_h: null             # must be set before generating a model
-    squares_v: null             # must be set before generating a model
-    square_size: null           # must be set before generating a model; metres
-    marker_ratio: 0.5
-    aruco_dict: DICT_4X4_1000
     min_corners: 6
-    model_type: pinhole
-  stepped:
-    dot_spacing_mm: null
-    step_height_mm: null
-    board_thickness_mm: null
-    level_offset_mm: null       # null derives dot_spacing_mm / 2
-  stepped_stereo:
-    stereo_config: auto         # auto | same_side | transmission
-    model_type: pinhole
 
-# fix_k2 and use_release_object are deliberately not templated: their
-# defaults depend on context, so a stored value would override both.
-# Set either explicitly only if you mean to.
-
-# World-frame clicks, detections, and self-calibration results are in
-# neither file -- they live in the model record + inputs.mat sidecar.`}
+# Clicks, skipped views, the typed origin, detections and
+# self-calibration results are in neither file -- they live in the
+# model record + inputs.mat sidecar.`}
             />
 
             <div className="mt-8">
@@ -1212,20 +1128,15 @@ methods:
                   </thead>
                   <tbody className="divide-y divide-gray-100">
                     {[
-                      { gui: "Active Method", yaml: "config.yaml -> calibration.active", values: "stereo_dotboard, stereo_charuco, or stereo_stepped; required (missing or unknown stops with an error)" },
-                      { gui: "Camera 1", yaml: "settings.yaml -> rig.camera_pair[0]", values: "Integer (1-based)" },
+                      { gui: "Set as Active", yaml: "config.yaml -> calibration.active", values: "stereo; required (missing or unknown stops with an error)" },
+                      { gui: "Camera 1", yaml: "settings.yaml -> rig.camera_pair[0]", values: "Integer (1-based); sets the world frame" },
                       { gui: "Camera 2", yaml: "settings.yaml -> rig.camera_pair[1]", values: "Integer (1-based)" },
-                      { gui: "dt", yaml: "settings.yaml -> rig.dt", values: "Float (seconds); required, never defaulted" },
-                      { gui: "Datum Frame", yaml: "settings.yaml -> rig.datum_frame", values: "Integer (1-based), 1 or more" },
-                      { gui: "Dot Spacing (mm)", yaml: "settings.yaml -> methods.dotboard.dot_spacing_mm", values: "Float (mm); required. A blank box leaves it unset" },
-                      { gui: "Fix radial k2 = 0", yaml: "settings.yaml -> methods.<board>.fix_k2", values: "Boolean. Not templated: absent means false, and it only appears in the GUI below 3 usable poses" },
-                      { gui: "Squares H", yaml: "settings.yaml -> methods.charuco.squares_h", values: "Integer; required" },
-                      { gui: "Squares V", yaml: "settings.yaml -> methods.charuco.squares_v", values: "Integer; required" },
-                      { gui: "Square Size", yaml: "settings.yaml -> methods.charuco.square_size", values: "Float (metres); required" },
-                      { gui: "ArUco Dictionary", yaml: "settings.yaml -> methods.charuco.aruco_dict", values: "DICT_{4,5,6}X{4,5,6}_{50,100,250,1000} (same N twice, e.g. DICT_5X5_100)" },
-                      { gui: "Step Height (mm)", yaml: "settings.yaml -> methods.stepped.step_height_mm", values: "Float (mm); required" },
-                      { gui: "Board Thickness (mm)", yaml: "settings.yaml -> methods.stepped.board_thickness_mm", values: "Float (mm)" },
-                      { gui: "Stereo Geometry", yaml: "settings.yaml -> methods.stepped_stereo.stereo_config", values: "auto, same_side, or transmission" },
+                      { gui: "Δt (seconds)", yaml: "settings.yaml -> rig.dt", values: "Float (seconds); required, never defaulted" },
+                      { gui: "Datum view", yaml: "settings.yaml -> rig.datum_frame", values: "Integer (1-based), 1 or more" },
+                      { gui: "Calibration board", yaml: "settings.yaml -> board", values: "A preset, a custom dot board or a ChArUco board (see Boards on the Planar page)" },
+                      { gui: "Minimum corners", yaml: "settings.yaml -> methods.charuco.min_corners", values: "Integer; default 6" },
+                      { gui: "Fix radial k2 = 0", yaml: "settings.yaml -> fit.fix_k2", values: "Boolean, default true; applies and is shown only below 3 views" },
+                      { gui: "Stereo arrangement", yaml: "settings.yaml -> methods.stereo.stereo_config", values: "auto, same_side, or transmission (stepped boards)" },
                     ].map((row, index) => (
                       <tr key={index} className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
                         <td className="px-6 py-4 text-sm text-gray-900">{row.gui}</td>
