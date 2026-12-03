@@ -312,7 +312,7 @@ pivtools-cli detect-joint --cameras 1,2,3 \\
                   {[
                     { flag: "--cameras", desc: "Cameras to include in the joint solve", def: "—" },
                     { flag: "--source", desc: "Calibration source; the board comes from its settings.yaml", def: "—" },
-                    { flag: "--model-type", desc: "pinhole | polynomial", def: "pinhole" },
+                    { flag: "--model-type", desc: "pinhole | polynomial", def: "methods.planar.model_type in the source's settings.yaml (polynomial in a new file)" },
                     { flag: "--board-release", desc: "full3d | z_only | none -- how much of the board geometry is freed", def: "full3d" },
                     { flag: "--datum-camera", desc: "Camera whose datum view pins the world frame. It must be the rig's first camera; any other is refused", def: "saved GUI choice, else first camera" },
                     { flag: "--datum-view", desc: "0-based view whose board plane is world z = 0. The GUI saves its Datum Frame here on Generate, so a CLI re-run anchors on the same view", def: "saved GUI choice, else 0" },
