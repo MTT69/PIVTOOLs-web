@@ -148,7 +148,7 @@ export default function StereoCalibrationPage() {
             </div>
             <ol className="space-y-2 text-gray-700">
               <li className="flex gap-3"><span className="font-bold text-soton-gold flex-shrink-0 w-5">1.</span><span>Note your configuration: <strong>same-side</strong> (both cameras on one side of the light sheet) or <strong>transmission</strong> (on opposite sides). If your setup is high-magnification or fragile at single-plane calibration, consider the <Link href="/manual/stepped-calibration" className="text-soton-blue font-semibold hover:underline">stepped board</Link> instead.</span></li>
-              <li className="flex gap-3"><span className="font-bold text-soton-gold flex-shrink-0 w-5">2.</span><span>Open the <strong>Stereo</strong> tab, configure images for both cameras, and pick the <strong>Calibration board</strong> (shared with the Planar tab). Detect, and click or skip the views that ask for it. Both cameras must be labelled by the board&apos;s fiducials (or ChArUco markers) at the views they pair.</span></li>
+              <li className="flex gap-3"><span className="font-bold text-soton-gold flex-shrink-0 w-5">2.</span><span>Open the <strong>Stereo</strong> tab, configure images for both cameras, and pick the <strong>Calibration board</strong> (shared with the Planar tab). Shoot 5 or more tilted views for a good calibration. Detect, and click or skip the views that ask for it. Both cameras must be labelled by the board&apos;s fiducials (or ChArUco markers) at the views they pair.</span></li>
               <li className="flex gap-3"><span className="font-bold text-soton-gold flex-shrink-0 w-5">3.</span><span>Click <strong>Generate stereo model</strong>. Screening targets: stereo RMS &lt; 0.5 px, relative angle 30&ndash;60&deg;. RMS tells you the fit matched the corners, not that the parameters are determined, so verify the baseline against your physical setup (<Link href="/manual/calibration-quality#judging" className="underline">Calibration Quality</Link>).</span></li>
               <li className="flex gap-3"><span className="font-bold text-soton-gold flex-shrink-0 w-5">4.</span><span>Run PIV on <em>both cameras</em> first (<code className="bg-white/60 px-1.5 py-0.5 rounded text-sm">pivtools-cli instantaneous</code> or <code className="bg-white/60 px-1.5 py-0.5 rounded text-sm">ensemble</code>).</span></li>
               <li className="flex gap-3"><span className="font-bold text-soton-gold flex-shrink-0 w-5">5.</span><span>Click <strong>Reconstruct 3D vectors</strong> (GUI) or run <code className="bg-white/60 px-1.5 py-0.5 rounded text-sm">pivtools-cli apply-stereo</code> to produce <code className="bg-white/60 px-1.5 py-0.5 rounded text-sm">ux</code>, <code className="bg-white/60 px-1.5 py-0.5 rounded text-sm">uy</code>, <code className="bg-white/60 px-1.5 py-0.5 rounded text-sm">uz</code>.</span></li>
@@ -177,8 +177,8 @@ export default function StereoCalibrationPage() {
                 with <code className="bg-yellow-100 px-1 rounded">pivtools-cli init-settings --source &lt;dir&gt;</code>{' '}
                 or by filling in the calibration tab. The image format is required when the settings are read and{' '}
                 <code className="bg-yellow-100 px-1 rounded">rig.dt</code> when a model is generated (it must be greater than zero), so a missing
-                value stops the run instead of quietly defaulting. A settings.yaml or calibration model made by an older PIVTOOLs is
-                refused, so recalibrate after upgrading.
+                value stops the run instead of quietly defaulting. We recommend recalibrating after upgrading PIVTOOLs (a
+                settings.yaml or model made by an older PIVTOOLs is refused with a message asking you to recalibrate).
               </p>
             </div>
 
@@ -225,7 +225,8 @@ export default function StereoCalibrationPage() {
               <p className="text-blue-700 text-sm">
                 The Stereo tab offers no polynomial camera model. A single-plane polynomial has no
                 out-of-plane sensitivity, so it cannot recover the W component. The Camera model
-                dropdown of the Planar tab is absent here. With 1 or 2 views,{' '}
+                dropdown of the Planar tab is absent here. Shoot 5 or more tilted views for a good
+                calibration. With 1 or 2 views,{' '}
                 <code className="bg-blue-100 px-1 rounded">fit.fix_k2</code> pins the r^4 radial term (ticked
                 by default; untick it to fit k2), as on the Planar tab.
               </p>
@@ -441,7 +442,15 @@ image:
               default (see <a href="/manual/planar-calibration#world-frame" className="underline">World
               Frame</a>). +Z points toward camera 1. Camera 2 sets no frame: it is placed in camera
               1&apos;s frame by its own labels. When the datum view has no clicks, type the
-              origin&apos;s world X, Y in mm in the Frame section; blank is (0, 0).
+              origin&apos;s world X, Y in mm in the Frame section; blank is (0, 0). After
+              generating, the Frame section draws +X and +Y on the model&apos;s own datum view, the
+              camera and view the world frame was set on.
+            </p>
+            <p className="text-gray-700 mb-4">
+              Click +X along the image&apos;s horizontal. A frame turned about a quarter turn in
+              camera 1&apos;s image (+X running up or down it) is refused by name when the vectors are
+              reconstructed, with &quot;world +X runs along camera 1&apos;s vertical; click the frame with
+              +X along the image&apos;s horizontal&quot;.
             </p>
 
             <h3 className="text-xl font-bold text-gray-900 mb-3">Model Fitting (flat boards)</h3>
@@ -518,10 +527,11 @@ image:
             </div>
             <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-4">
               <p className="text-yellow-700 text-sm">
-                <strong>Stale calibration files are refused.</strong> An <code className="bg-yellow-100 px-1 rounded">inputs.mat</code> sidecar
-                or model record that lacks a field current builds always write is refused with a message naming the file and the
-                field. Sidecars written before 2026-10-18 are affected. Delete the file and re-detect or regenerate. A ChArUco
-                calibration made with OpenCV older than 4.14 is refused too: recalibrate.
+                <strong>We recommend recalibrating after upgrading PIVTOOLs.</strong> A model made by an
+                older PIVTOOLs is refused with a message asking you to regenerate it, and an{' '}
+                <code className="bg-yellow-100 px-1 rounded">inputs.mat</code> made by one is replaced by
+                the next detection, without its stored clicks. A ChArUco calibration made with OpenCV
+                older than 4.14 is refused too.
               </p>
             </div>
             <div className="bg-blue-50 rounded-lg p-4 border-l-4 border-blue-400 mb-4">

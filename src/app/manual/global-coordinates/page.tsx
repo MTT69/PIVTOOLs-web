@@ -270,6 +270,9 @@ export default function GlobalCoordinatesPage() {
                 you press <strong>Detect Dots</strong> (ChArUco: <strong>Detect Markers</strong>),{' '}
                 <strong>Preview Image &amp; Grid</strong> or <strong>Re-detect</strong>, after the
                 board is picked -- the viewer bar shows a hint for whichever step is pending.
+                Preview refuses an inputs.mat made by an older PIVTOOLs or damaged, so{' '}
+                <strong>Re-detect</strong> also shows after a failed Preview. It detects again and
+                replaces that file.
               </p>
             </div>
 
@@ -313,6 +316,7 @@ pivtools-cli detect-joint --cameras 1,2,3 \\
                     { flag: "--board-release", desc: "full3d | z_only | none -- how much of the board geometry is freed", def: "full3d" },
                     { flag: "--datum-camera", desc: "Camera whose datum view pins the world frame. It must be the rig's first camera; any other is refused", def: "saved GUI choice, else first camera" },
                     { flag: "--datum-view", desc: "0-based view whose board plane is world z = 0. The GUI saves its Datum Frame here on Generate, so a CLI re-run anchors on the same view", def: "saved GUI choice, else 0" },
+                    { flag: "--force", desc: "Replace an inputs.mat made by an older PIVTOOLs or damaged, which is otherwise refused. Its stored clicks and origin are not used", def: "Off" },
                   ].map((row, idx) => (
                     <tr key={idx} className={idx % 2 === 0 ? "bg-white" : "bg-gray-50"}>
                       <td className="px-4 py-4 text-sm font-mono text-soton-blue">{row.flag}</td>
@@ -463,8 +467,10 @@ pivtools-cli detect-joint --cameras 1,2,3 \\
                 <strong>ChArUco joint needs no wizard.</strong> Corner ids resolve the global grid
                 with zero clicks. The frame is the ChArUco image default on the first camera&apos;s datum
                 view: +X along the board axis nearest image-right, +Y along the one nearest image-up,
-                origin at the board&apos;s bottom-left corner. Type that origin&apos;s world X, Y in the{' '}
-                <strong>Origin (mm)</strong> boxes and press <strong>Save origin</strong>; blank is (0, 0).
+                origin at the board&apos;s bottom-left corner as seen in the datum view. Type that
+                origin&apos;s world X, Y in the boxes labelled <strong>Origin (mm), at the board&apos;s
+                bottom-left corner as seen in the image</strong> and press <strong>Save origin</strong>;
+                blank is (0, 0). The boxes stay disabled until the stored origin has loaded.
               </p>
             </div>
           </Section>

@@ -243,9 +243,9 @@ export default function SteppedCalibrationPage() {
               </table>
             </div>
             <p className="text-gray-700 mb-4">
-              A custom stepped board also takes the dot diameter and a <strong>Level offset (mm)</strong>,
-              the in-plane shift of the far level&apos;s dots from the near level&apos;s; blank is half
-              the dot spacing.
+              A custom stepped board also needs the dot diameter and a <strong>Level offset (mm)</strong>,
+              the in-plane shift of the far level&apos;s dots from the near level&apos;s. Both are
+              required. Nothing is guessed from the dot spacing, so measure the offset on the plate.
             </p>
             <div className="bg-blue-50 rounded-lg p-4 border-l-4 border-blue-400 mb-4">
               <div className="flex items-center gap-2 mb-2">
@@ -281,7 +281,7 @@ board:
   dot_diameter_mm: 1.0
   stepped: true
   step_mm: 3.0
-  level_offset_mm: null         # null is half the pitch
+  level_offset_mm: 2.5          # required: shift of the far level's dots
   thickness_mm: 14.8            # only for a camera behind the board
 methods:
   stereo:
@@ -490,8 +490,8 @@ pivtools-cli apply-calibration --method planar --all-paths`}
                 board, the rig <code className="bg-yellow-100 px-1 rounded">dt</code>, and the image
                 settings all live in a per-source sidecar at <code className="bg-yellow-100 px-1 rounded">&lt;source&gt;/calibration/settings.yaml</code>.
                 Create one with <code className="bg-yellow-100 px-1 rounded">pivtools-cli init-settings --source &lt;dir&gt;</code> or
-                by filling in the calibration tab in the GUI. A settings.yaml or calibration model made by an older PIVTOOLs is refused,
-                so recalibrate after upgrading.
+                by filling in the calibration tab in the GUI. We recommend recalibrating after upgrading PIVTOOLs (a settings.yaml
+                or model made by an older PIVTOOLs is refused with a message asking you to recalibrate).
               </p>
             </div>
             <YamlDropdown

@@ -194,8 +194,8 @@ export default function PlanarCalibrationPage() {
                 with <code className="bg-yellow-100 px-1 rounded">pivtools-cli init-settings --source &lt;dir&gt;</code>{' '}
                 or by filling in the calibration tab. The image format is required when the settings are read and{' '}
                 <code className="bg-yellow-100 px-1 rounded">rig.dt</code> when a model is generated (it must be greater than zero), so a missing
-                value stops the run instead of quietly defaulting. A settings.yaml or calibration model made by an older PIVTOOLs is
-                refused, so recalibrate after upgrading.
+                value stops the run instead of quietly defaulting. We recommend recalibrating after upgrading PIVTOOLs (a
+                settings.yaml or model made by an older PIVTOOLs is refused with a message asking you to recalibrate).
               </p>
             </div>
 
@@ -503,7 +503,7 @@ image:
                   </tr>
                   <tr className="bg-gray-50">
                     <td className="px-6 py-4 text-sm font-mono text-soton-blue">Axes</td>
-                    <td className="px-6 py-4 text-sm text-gray-600">The image directions of world +X and +Y, one of four right-handed pairs: (right, up), (left, down), (up, left), (down, right). +Z = +X × +Y points toward the camera. The mirrored pairs are not offered, and a mirrored camera is handled here, not by a velocity flip</td>
+                    <td className="px-6 py-4 text-sm text-gray-600">The image directions of world +X and +Y, one of four right-handed pairs: (right, up), (left, down), (up, left), (down, right). +Z = +X × +Y points toward the camera. The mirrored pairs are not offered, and a mirrored camera is handled here, not by a velocity flip. Stored in the source&apos;s settings.yaml as methods.scale_factor.x_dir and y_dir</td>
                     <td className="px-6 py-4 text-sm text-gray-600">+X right, +Y up</td>
                   </tr>
                 </tbody>
@@ -513,10 +513,10 @@ image:
             <h3 className="text-xl font-bold text-gray-900 mb-3">GUI Workflow</h3>
             <ol className="space-y-2 mb-6">
               {[
-                "Set the Calibration Images Location (one reference image is enough); its image settings fill from the files as on the other tabs. With no images on disk, switch \"Use calibration images\" off and set the Calibration Folder instead (a folder box, with no fill) -- the model is saved there and the origin is typed in px",
+                "Set the Calibration Images Location (one reference image is enough); its image settings fill from the files as on the other tabs. The px_per_mm, dt and Axes fields stay blank, and the Use calibration images switch stays disabled, until the source's settings load. With no images on disk, switch \"Use calibration images\" off and set the Calibration Folder instead (a folder box, with no fill) -- the model is saved there and the origin is typed in px. No image is read, so the model stores no datum view (no frame the origin was picked on) and its origin is drawn on no image",
                 "Enter dt (seconds) and px_per_mm -- the two-point measure helper can fill px_per_mm from a known distance",
                 "Click \"Pick Origin\" and click the world origin on the image (or type Origin X/Y in px); optionally type the origin's world position in mm",
-                "Pick the Axes, one of the four right-handed pairs (default +X right, +Y up)",
+                "Pick the Axes, one of the four right-handed pairs (default +X right, +Y up). The pick is saved to the source's settings.yaml, and the CLI scale-factor command uses the same pair",
                 "Click \"Generate Model\" -- the model and a proof figure are saved into the calibration source folder (no proof figure with images off). A saved model that carries no dt shows \"dt missing — regenerate\" in its results card",
                 "Click \"Calibrate Vectors\" to apply (instantaneous or ensemble)",
                 "Click \"Set as Active\" to make this the active method",
@@ -552,8 +552,11 @@ methods:
   scale_factor:
     px_per_mm: 3.41
     use_images: true
-# The picked origin (px + mm) and the axes are stored in the
-# model .mat record in the calibration source folder, not in either file.`}
+    x_dir: right          # image direction of world +X
+    y_dir: up             # image direction of world +Y
+# x_dir/y_dir is one of the right-handed pairs right/up (the default),
+# left/down, up/left or down/right. The picked origin (px + mm) is
+# stored in the model .mat record in the calibration source folder.`}
             />
           </Section>
 
@@ -596,8 +599,9 @@ methods:
             <p className="text-gray-700 mb-4">
               Picking a preset copies its drawing into settings.yaml, so a calibration keeps the
               drawing it was made with. A custom board starts with its sizes blank, and detection
-              waits until they are set. On a stepped custom board, a blank level offset means half the
-              dot spacing, and the plate thickness is used only for a camera that sees the board from
+              waits until they are set. Every custom dot board needs its dot diameter, and a stepped
+              one also needs its step height and level offset. Nothing is guessed from the dot
+              spacing. The plate thickness is used only for a camera that sees the board from
               behind. Every default the tab shows (marker ratio 0.5, dictionary DICT_4X4_1000, at
               least 6 ChArUco corners per view) is the value a new settings.yaml is written with; a
               control stays blank until the settings load.
@@ -651,8 +655,8 @@ board:
   pitch_mm: 5.0                  # dot spacing; must be set before detecting
   dot_diameter_mm: 1.0           # must be set before detecting
   stepped: false                 # true for a two-level board
-  step_mm: null                  # stepped only: height between the levels
-  level_offset_mm: null          # stepped only: null is half the pitch
+  step_mm: null                  # stepped only, required: height between the levels
+  level_offset_mm: null          # stepped only, required: shift of the far level's dots
   thickness_mm: null             # stepped only: for a camera behind the board
 
 # A ChArUco board
@@ -707,7 +711,15 @@ methods:
               Click only the views that need it. A skipped view is left out of the fit with its
               reason shown, and <strong>Undo skip</strong> brings it back. Calibrate waits until every
               view that needs clicks is clicked or skipped. <strong>Remove clicks</strong> clears a
-              view&apos;s stored clicks.
+              view&apos;s stored clicks. A removal that is refused, for example because the
+              view&apos;s image cannot be read, leaves the clicks in place and the row reads
+              &quot;clicks not removed:&quot; with the reason.
+            </p>
+            <p className="text-gray-700 mb-4">
+              A detection reads the clicks stored in the model folder&apos;s inputs.mat. When that file
+              was made by an older PIVTOOLs or is damaged, the detection runs without its clicks,
+              replaces the file, and a note above the views says &quot;The stored clicks were not
+              used, because …&quot; with the reason. Click those views again.
             </p>
 
             <h3 className="text-xl font-bold text-gray-900 mb-3">The three clicks</h3>
@@ -780,8 +792,9 @@ methods:
             <FeatureList items={[
               "Every frame is right-handed, and +Z = +X × +Y points toward camera 1",
               "When the datum view has no clicks, type the origin's world X, Y in the Origin (mm) boxes of the Calibrate section; blank is (0, 0). The value is stored with the model's inputs. With datum clicks, the clicks carry the origin",
-              "After calibrating, the Frame section says where the frame came from and draws the origin, +X (red) and +Y (blue) on the datum view",
+              "After calibrating, the Frame section says where the frame came from and draws the origin, +X (red) and +Y (blue) on the model's own datum view. That is the camera and view the world frame was set on, as the model records them, even if the Datum view box has changed since",
               "Saved arrays put row 0 at the top, laid out as camera 1 sees its image. Uncalibrated vectors keep the image's own layout",
+              "Click +X along the image's horizontal. A frame turned about a quarter turn in camera 1's image (+X running up or down it) is refused by name when the vectors of several cameras are merged or a stereo pair is reconstructed, with \"world +X runs along camera 1's vertical; click the frame with +X along the image's horizontal\"",
             ]} />
 
             <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-6">
@@ -824,7 +837,8 @@ methods:
               <p className="text-blue-700 text-sm">
                 <strong>Pin k2 on one or two views.</strong> With one or two views of a plane the
                 r^4 radial term is unconstrained and runs away, dragging the focal length with it. A
-                pinhole fit of 1 or 2 views shows the <strong>Pin k2</strong> switch, ticked by default
+                pinhole fit of 1 or 2 views shows the <strong>Pin k2</strong> switch once a detection, or
+                the saved detections restored on opening the tab, says how many views enter the fit. It is ticked by default
                 (<code className="bg-blue-100 px-1 rounded">fit.fix_k2: true</code>); untick it to fit
                 k2 anyway. From 3 views on, k2 is always fitted and the switch is hidden. The one
                 stored value serves the Planar and Stereo pinhole fits alike.
@@ -1058,19 +1072,20 @@ methods:
             </div>
             <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-6">
               <p className="text-yellow-700 text-sm">
-                <strong>A damaged inputs.mat is reported, never overwritten.</strong> If the file
-                exists but cannot be read, the tab shows &quot;Could not read saved detections: …&quot;
-                with the file path, and Detect dots and Calibrate refuse to replace it. Delete the file,
-                then press <strong>Detect dots</strong> to rebuild it.
+                <strong>Only a detection replaces a damaged inputs.mat.</strong> If the file exists
+                but cannot be read, the tab shows &quot;Could not read saved detections: …&quot; with the
+                file path, and Calibrate refuses it. Press <strong>Detect dots</strong>, which runs
+                without the stored clicks and replaces the file. A file the disk will not give
+                up is never replaced.
               </p>
             </div>
             <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-6">
               <p className="text-yellow-700 text-sm">
-                <strong>Stale calibration files are refused.</strong> An <code className="bg-yellow-100 px-1 rounded">inputs.mat</code> sidecar
-                or model record that lacks a field current builds always write is refused with a message naming the file and the
-                field. Sidecars written before 2026-10-18 and joint models written before 2026-08-26 are affected. Delete the
-                file and re-detect or regenerate. A settings.yaml or model made by an older PIVTOOLs, and a ChArUco calibration made
-                with OpenCV older than 4.14, are refused the same way: recalibrate.
+                <strong>We recommend recalibrating after upgrading PIVTOOLs.</strong> A settings.yaml
+                or model made by an older PIVTOOLs is refused with a message asking you to recalibrate
+                or regenerate it, and an <code className="bg-yellow-100 px-1 rounded">inputs.mat</code> made
+                by one is replaced by the next detection. A ChArUco calibration made with OpenCV older
+                than 4.14 is refused the same way.
               </p>
             </div>
 
@@ -1278,6 +1293,9 @@ methods:
   scale_factor:
     px_per_mm: null           # must be set before generating a model
     use_images: true
+    x_dir: right              # image direction of world +X
+    y_dir: up                 # image direction of world +Y; a right-handed pair:
+                              # right/up, left/down, up/left or down/right
 
 # Multi-camera global frame (scale-factor path -- see Global Coordinates)
 global_coordinates:
