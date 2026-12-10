@@ -461,7 +461,7 @@ pivtools-cli detect-joint --cameras 1,2,3 \\
               "The viewer auto-navigates to the awaited camera and frame; if you browse elsewhere mid-walk, picking pauses with a hint until you return -- a click is never attributed to the wrong image",
               "Markers are persistent and colour-coded: the origin is green, shared dots are coloured by pick order with the same colour in both cameras (dot 1 in camera 1 matches dot 1 in camera 2)",
               "Bridges walk outward from the datum camera to each adjacent camera (2 from 1, 3 from 2, ...), matching a linear rig's real overlap chain",
-              "Skip a step if a dot is not visible in a view; re-running the wizard skips views that are already anchored",
+              "Skip a step if a dot is not visible in a view. Re-running the wizard walks every detected view again, anchored or not, and each new pick replaces the saved one; views with no detected dots are listed as skipped",
             ]} />
 
             <div className="bg-blue-50 rounded-lg p-4 border-l-4 border-blue-400">
