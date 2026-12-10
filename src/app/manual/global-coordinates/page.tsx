@@ -317,7 +317,7 @@ pivtools-cli detect-joint --cameras 1,2,3 \\
                     { flag: "--model-type", desc: "pinhole | polynomial", def: "methods.planar.model_type in the source's settings.yaml (polynomial in a new file)" },
                     { flag: "--board-release", desc: "full3d | z_only | none -- how much of the board geometry is freed", def: "full3d" },
                     { flag: "--datum-camera", desc: "Camera whose datum view pins the world frame. It must be the rig's first camera; any other is refused", def: "saved GUI choice, else first camera" },
-                    { flag: "--datum-view", desc: "0-based view whose board plane is world z = 0. The GUI saves its Datum Frame here on Generate, so a CLI re-run anchors on the same view", def: "saved GUI choice, else 0" },
+                    { flag: "--datum-view", desc: "0-based view whose board plane is world z = 0. The GUI saves it with the global coordinates (on a dot board the wizard's datum view, saved with its clicks; on ChArUco the Datum Frame setting, saved on Generate), so a CLI re-run anchors on the same view", def: "saved GUI choice, else 0" },
                     { flag: "--force", desc: "Replace an inputs.mat made by an older PIVTOOLs or damaged, which is otherwise refused. Its stored clicks and origin are not used", def: "Off" },
                   ].map((row, idx) => (
                     <tr key={idx} className={idx % 2 === 0 ? "bg-white" : "bg-gray-50"}>
@@ -461,7 +461,7 @@ pivtools-cli detect-joint --cameras 1,2,3 \\
               "The viewer auto-navigates to the awaited camera and frame; if you browse elsewhere mid-walk, picking pauses with a hint until you return -- a click is never attributed to the wrong image",
               "Markers are persistent and colour-coded: the origin is green, shared dots are coloured by pick order with the same colour in both cameras (dot 1 in camera 1 matches dot 1 in camera 2)",
               "Bridges walk outward from the datum camera to each adjacent camera (2 from 1, 3 from 2, ...), matching a linear rig's real overlap chain",
-              "Skip a step if a dot is not visible in a view; re-running the wizard skips views that are already anchored",
+              "Skip a step if a dot is not visible in a view. Re-running the wizard walks every detected view again, anchored or not, and each new pick replaces the saved one; views with no detected dots are listed as skipped",
             ]} />
 
             <div className="bg-blue-50 rounded-lg p-4 border-l-4 border-blue-400">
