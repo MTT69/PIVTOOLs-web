@@ -1069,7 +1069,7 @@ methods:
             <p className="text-gray-700 mb-6">
               The <strong>browser</strong> keeps the frames it has displayed. As soon as an image
               source validates, the first few frames of <em>every</em> camera are fetched in the
-              background — the camera you are looking at first — so opening the viewer and
+              background -- the camera you are looking at first -- so opening the viewer and
               switching camera are both immediate rather than a fresh round trip. Changing the
               source path, image format, image type or camera subfolders replaces that cache,
               because those settings change what a frame contains.

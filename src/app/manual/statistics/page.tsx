@@ -186,7 +186,7 @@ export default function StatisticsPage() {
                     { stat: 'mean_divergence', fields: 'divergence', desc: 'Mean velocity divergence (du/dx + dv/dy)' },
                     { stat: 'mean_tke', fields: 'tke', desc: "Turbulent kinetic energy: 0.5*(u'u' + v'v')" },
                     { stat: 'mean_stresses', fields: 'uu, vv, uv', desc: 'Reynolds stress tensor (+ww, uw, vw for stereo)' },
-                    { stat: 'correlation_quality', fields: 'nan_pct, peak_ratio_median, peak_mag_mean', desc: 'Correlation diagnostics. Uncalibrated data only -- see below' },
+                    { stat: 'correlation_quality', fields: 'nan_pct, peak_ratio_median, peak_mag_mean', desc: 'Correlation diagnostics, per camera (not merged or stereo) -- see below' },
                   ].map((row, index) => (
                     <tr key={index} className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
                       <td className="px-4 py-3 font-mono text-soton-blue text-sm">{row.stat}</td>
@@ -218,11 +218,15 @@ export default function StatisticsPage() {
 
             <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-6">
               <p className="text-yellow-800 text-sm">
-                <strong>Uncalibrated data only.</strong> The quality channels are written by the PIV pass and dropped
-                when calibration is applied, which keeps only <code className="bg-yellow-100 px-1 rounded">ux</code>,
-                <code className="bg-yellow-100 px-1 rounded">uy</code> and <code className="bg-yellow-100 px-1 rounded">b_mask</code>.
-                Point the viewer at an uncalibrated source, or set
-                <code className="bg-yellow-100 px-1 rounded">statistics.process_uncalibrated: true</code> for a CLI run.
+                <strong>Per camera.</strong> The quality channels live only in the uncalibrated vector files. A calibrated
+                single-camera run reads them from that camera&apos;s uncalibrated files, which must still exist, and lays the
+                maps out like its calibrated grid, following any later flips and rotations. A calibrated run applied by an
+                older PIVTOOLs must be re-applied first. Merged and stereo results are refused, because their grid is
+                resampled from several cameras. The Results Viewer offers the diagnostics on an uncalibrated source only.
+                For a calibrated camera run, set
+                <code className="bg-yellow-100 px-1 rounded">enabled_methods.correlation_quality: true</code> in config.yaml
+                and run <code className="bg-yellow-100 px-1 rounded">pivtools-cli statistics</code>; for the uncalibrated
+                runs from the CLI, set <code className="bg-yellow-100 px-1 rounded">statistics.process_uncalibrated: true</code>.
               </p>
             </div>
 
@@ -349,7 +353,7 @@ export default function StatisticsPage() {
                 </thead>
                 <tbody className="divide-y divide-gray-100">
                   {[
-                    { step: "1", action: "Open the Results Viewer and select instantaneous or merged data. Calibrated sources give the full statistic set; uncalibrated sources give the correlation diagnostics only." },
+                    { step: "1", action: "Open the Results Viewer and select instantaneous or merged data. Calibrated sources give the flow statistics; uncalibrated sources give the correlation diagnostics only." },
                     { step: "2", action: "Expand the Statistics panel and check the statistics to compute." },
                     { step: "3", action: "Adjust gamma_radius if computing gamma criteria (default: 5)." },
                     { step: "4", action: "Choose data source: per-camera, merged, or both." },
@@ -443,7 +447,7 @@ pivtools-cli statistics -p 0,1`}
     mean_divergence: true       # Mean divergence
     mean_tke: true              # Turbulent kinetic energy
     mean_stresses: true         # Reynolds stresses (uu, vv, uv; +ww, uw, vw)
-    correlation_quality: false  # Correlation diagnostics (uncalibrated only)
+    correlation_quality: false  # Correlation diagnostics (per camera; not merged/stereo)
 
     # Instantaneous (per-frame)
     inst_velocity: true         # Per-frame ux, uy in inst stats output

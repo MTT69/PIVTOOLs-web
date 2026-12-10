@@ -200,9 +200,10 @@ export default function ResultsViewerPage() {
                 </div>
                 <p className="text-yellow-700 text-sm">
                   Transforms and merging require calibrated data with physical coordinates. Statistics are not
-                  view-only here though: uncalibrated instantaneous data is the <em>only</em> source that can run the
-                  correlation-quality diagnostics, because the quality channels are dropped when calibration is
-                  applied. On an uncalibrated source the Statistics button reads <strong>Calculate Diagnostics</strong>.
+                  view-only here though: on an uncalibrated instantaneous source the Statistics button reads
+                  <strong> Calculate Diagnostics</strong> and runs the correlation-quality diagnostics. The viewer offers
+                  them nowhere else; a calibrated camera run computes them from config.yaml and the CLI (see{' '}
+                  <Link href="/manual/statistics#diagnostics" className="underline hover:text-yellow-900">Correlation Diagnostics</Link>).
                 </p>
               </div>
 
@@ -273,7 +274,7 @@ export default function ResultsViewerPage() {
                   {[
                     { tool: "Magnifier", desc: "Circular 2.5x zoom lens that follows the cursor. Toggle on/off with the magnifier button. Useful for inspecting individual vectors and fine details." },
                     { tool: "Box Zoom", desc: "Drag a rectangle over the field to zoom to it. Toggle off to return to normal cursor behaviour." },
-                    { tool: "Hover Info", desc: "Displays the coordinates as the plot draws its axes (mm when calibrated, px when uncalibrated, column and row from the bottom when the run has no coordinates file, y+ in the wall-units view) and velocity components (ux, uy, uz if stereo) at the cursor position. Over a NaN vector it also decodes why that vector was rejected. Updates in real time as you move the mouse." },
+                    { tool: "Hover Info", desc: "Displays the coordinates as the plot draws its axes (mm when calibrated, px when uncalibrated, y+ in the wall-units view) and velocity components (ux, uy, uz if stereo) at the cursor position. Over a NaN vector it also decodes why that vector was rejected. Updates in real time as you move the mouse. A result folder without coordinates.mat is refused as damaged or incomplete, since every run writes it before correlating." },
                     { tool: "NaN Reason Legend", desc: "Colours each rejected vector by the reason it failed and lists those reasons beside the field. The instantaneous and ensemble pipelines use different code tables, so the legend switches to match the data you are viewing. An unrecognised code is rendered loudly rather than silently ignored." },
                     { tool: "Wall Units", desc: "Enter a friction velocity and kinematic viscosity to redraw the axes in wall units (y+ and u+). Both are needed. This affects the display only and never modifies the stored data. Calibrated sources only." },
                     { tool: "Download Image", desc: "Saves the current vector field view as a PNG image file." },
