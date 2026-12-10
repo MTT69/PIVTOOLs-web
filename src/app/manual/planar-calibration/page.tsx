@@ -734,7 +734,9 @@ methods:
           <Section title="World Frame" icon={<Target size={32} />} id="world-frame">
             <p className="text-gray-700 text-lg leading-relaxed mb-6">
               The world frame is read from camera 1&apos;s datum view (the <strong>Datum view</strong>{' '}
-              box in the Detect section). The first source that applies wins:
+              box in the Detect section). A joint dot-board solve hides that box: its datum view is the
+              one saved with the global coordinates, or the first view when none are saved. The first
+              source that applies wins:
             </p>
             <ol className="space-y-2 mb-6">
               {[

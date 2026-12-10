@@ -317,7 +317,7 @@ pivtools-cli detect-joint --cameras 1,2,3 \\
                     { flag: "--model-type", desc: "pinhole | polynomial", def: "methods.planar.model_type in the source's settings.yaml (polynomial in a new file)" },
                     { flag: "--board-release", desc: "full3d | z_only | none -- how much of the board geometry is freed", def: "full3d" },
                     { flag: "--datum-camera", desc: "Camera whose datum view pins the world frame. It must be the rig's first camera; any other is refused", def: "saved GUI choice, else first camera" },
-                    { flag: "--datum-view", desc: "0-based view whose board plane is world z = 0. The GUI saves its Datum Frame here on Generate, so a CLI re-run anchors on the same view", def: "saved GUI choice, else 0" },
+                    { flag: "--datum-view", desc: "0-based view whose board plane is world z = 0. The GUI saves it with the global coordinates (on a dot board the wizard's datum view, saved with its clicks; on ChArUco the Datum Frame setting, saved on Generate), so a CLI re-run anchors on the same view", def: "saved GUI choice, else 0" },
                     { flag: "--force", desc: "Replace an inputs.mat made by an older PIVTOOLs or damaged, which is otherwise refused. Its stored clicks and origin are not used", def: "Off" },
                   ].map((row, idx) => (
                     <tr key={idx} className={idx % 2 === 0 ? "bg-white" : "bg-gray-50"}>
