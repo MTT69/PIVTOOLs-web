@@ -824,7 +824,7 @@ ensemble_piv:
               </div>
               <div className="bg-purple-50 rounded-lg p-4">
                 <h5 className="font-semibold text-gray-900 mb-2">Ensemble feedback</h5>
-                <p className="text-gray-600 text-sm">Status indicator + console logs only. No preview until all pairs are accumulated.</p>
+                <p className="text-gray-600 text-sm">Status indicator + console logs only. Ensemble runs have no live preview. The result is saved after each pass and opens in the Results tab once the whole run is complete.</p>
               </div>
             </div>
 
