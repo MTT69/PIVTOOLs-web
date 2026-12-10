@@ -442,7 +442,8 @@ export default function CalibrationQualityPage() {
                 <code className="bg-red-100 px-1 rounded">C = -R&apos; * t</code>; it is not{' '}
                 <code className="bg-red-100 px-1 rounded">t</code>. The stereo pose maps camera 1 to
                 camera 2: <code className="bg-red-100 px-1 rounded">X_cam2 = R_stereo * X_cam1 + T_stereo</code>.
-                The world frame is right-handed, with +Z = +X × +Y pointing toward camera 1.
+                The world frame is right-handed, with +Z = +X × +Y leaving the board&apos;s front face as
+                in DaVis (away from camera 1 when it sees the back face of a two-sided preset).
                 Pixels are 0-based, origin top-left, +y down. Lengths are mm; self-calibration
                 tilts are radians. The one exception:{' '}
                 <code className="bg-red-100 px-1 rounded">coordinates.mat</code> stores 1-based pixel

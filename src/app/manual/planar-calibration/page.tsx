@@ -399,43 +399,6 @@ export default function PlanarCalibrationPage() {
               </p>
             </div>
 
-            <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-4" id="frame-match">
-              <div className="flex items-center gap-2 mb-1">
-                <Info className="text-yellow-700" size={18} />
-                <strong className="text-yellow-800">Calibration must see the PIV images&apos; pixels</strong>
-              </div>
-              <p className="text-yellow-800 text-sm mb-2">
-                A calibration maps pixels to the world, so it holds only for PIV images in the same pixel frame,
-                with the same rotation and the same dark handling. Applying a calibration, and stereo self-calibration,
-                check this before any job starts. A refusal names the camera, the image, the field and both values.
-                The CLI prints it as <code className="bg-yellow-100 px-1 rounded">error: ...</code> and exits 1; the
-                GUI shows it and starts no job.
-              </p>
-              <ul className="text-yellow-800 text-sm space-y-1">
-                <li>-- <strong>DaVis against DaVis:</strong> a .set calibration against .set PIV images compares each
-                  camera&apos;s geometry (rotation or mirroring). When both recordings carry camera labels, camera k of
-                  the calibration must be the same camera (<code className="bg-yellow-100 px-1 rounded">Acq.Camera.ID</code>)
-                  as camera k of the PIV recording, so swapped cameras are refused. When either has no labels, camera k
-                  is taken as camera k, with a warning saying so.</li>
-                <li>-- <strong>Plain against plain</strong> (images that record nothing, such as TIFF or .im7) applies
-                  as before.</li>
-                <li>-- <strong>DaVis against plain, either way</strong> (DaVis&apos;s own Properties/Calibration .im7
-                  images with .set PIV images, for example) applies with the warning <em>The calibration (&lt;kind&gt;)
-                  and the PIV images (&lt;kind&gt;) carry no shared record of rotation or dark, so their pixel frames
-                  could not be compared.</em></li>
-                <li>-- <strong>A model made without calibration images</strong> (a scale factor with the image toggle
-                  off) applies to plain images as before. Against a DaVis recording, it applies with the same <em>could not be compared</em> warning.</li>
-                <li>-- <strong>Every other pairing</strong> is refused.</li>
-              </ul>
-              <p className="text-yellow-800 text-sm mt-2">
-                A .set calibration recording without camera labels is split into cameras with the PIV config&apos;s
-                camera count, and the apply warns <em>The calibration recording &lt;name&gt;.set carries no camera
-                labels, so it was split into cameras with the PIV config&apos;s camera count (&lt;N&gt;).</em> The CLI
-                prints each warning as <code className="bg-yellow-100 px-1 rounded">[calibration] WARNING: ...</code>,
-                and the GUI shows it beside the result.
-              </p>
-            </div>
-
             <div className="bg-green-50 border-l-4 border-green-400 p-4">
               <div className="flex items-center gap-2 mb-1">
                 <Info className="text-green-600" size={18} />
@@ -584,7 +547,7 @@ methods:
                     { board: "Preset: LaVision Type 11", set: "Nothing. Two-level plate, 10 mm spacing, 2 mm step", label: "From the plate drawing and its fiducial marks" },
                     { board: "Preset: QR7-560-21.2", set: "Nothing. Flat plate, 21.2 mm spacing", label: "From its three open-circle fiducials" },
                     { board: "Custom dot board", set: "Dot spacing and dot diameter (mm). With Two levels on: step height, level offset and plate thickness (mm)", label: "It has no fiducials, so each view needs 3 clicks" },
-                    { board: "Custom ChArUco board", set: "Squares across and down, square size (m), marker ratio, ArUco dictionary", label: "From the marker ids; no clicks" },
+                    { board: "Custom ChArUco board", set: "Squares across and down, square size (m), marker ratio, ArUco dictionary", label: "From the marker ids. Clicks on camera 1's datum view set the world frame only" },
                   ].map((row, idx) => (
                     <tr key={idx} className={idx % 2 === 0 ? "bg-white" : "bg-gray-50"}>
                       <td className="px-6 py-4 text-sm font-medium text-gray-900">{row.board}</td>
@@ -725,17 +688,18 @@ methods:
             <h3 className="text-xl font-bold text-gray-900 mb-3">The three clicks</h3>
             <p className="text-gray-700 mb-4">
               Press <strong>Click</strong> on a view&apos;s row, then click the <strong>origin</strong>,{' '}
-              <strong>+X</strong> and <strong>+Y</strong> dots, with +Y up the board&apos;s front face.
-              Each click snaps to its dot; a click more than half the dot spacing from any dot is
+              <strong>+X</strong> and <strong>+Y</strong> dots, with +Y up the board&apos;s front face:
+              counter-clockwise from +X on the screen when the camera sees the front face, clockwise
+              when it sees the back face. Each click snaps to its dot; a click more than half the dot spacing from any dot is
               refused. On a stepped board, say which level the origin dot is on (near or far). Type
               the origin&apos;s world X, Y in mm, or leave them blank to put the world origin on that
               dot. Then press <strong>Save clicks</strong>.
             </p>
             <ul className="text-gray-700 space-y-2 mb-6 list-disc pl-6">
-              <li>A mirrored set of clicks (one that would put +Z into the board) is refused with the reason on the view&apos;s row.</li>
+              <li>A mirrored set of clicks, or one whose turn on the screen disagrees with the face the camera sees, is refused with the reason on the view&apos;s row.</li>
               <li>The clicks are stored with the label of the dot each one snapped to. If a later detection would give a clicked pixel a different dot, it is refused, naming the click, rather than moving your frame.</li>
               <li>On camera 1&apos;s datum view, the clicks also set the world frame (see <a href="#world-frame" className="underline">World Frame</a>). That view can be clicked even when it is labelled.</li>
-              <li>ChArUco views take no clicks: the marker ids label every corner.</li>
+              <li>On a ChArUco board the marker ids label every corner, so only camera 1&apos;s datum view takes clicks. Click the origin, +X and +Y corners, each snapped to a detected corner, to set the world frame in place of the image-anchored default; <strong>Remove clicks</strong> returns to the default.</li>
             </ul>
 
             <div className="bg-blue-50 rounded-lg p-4 border-l-4 border-blue-400 mb-6">
@@ -770,13 +734,12 @@ methods:
           <Section title="World Frame" icon={<Target size={32} />} id="world-frame">
             <p className="text-gray-700 text-lg leading-relaxed mb-6">
               The world frame is read from camera 1&apos;s datum view (the <strong>Datum view</strong>{' '}
-              box in the Detect section; Z = 0 on the board&apos;s front face). The first source that
-              applies wins:
+              box in the Detect section). The first source that applies wins:
             </p>
             <ol className="space-y-2 mb-6">
               {[
-                "Your 3 clicks on camera 1's datum view, when it has them",
-                "A preset's fiducials: the plate's own frame, as DaVis defines it",
+                "Your 3 clicks on camera 1's datum view, when it has them, on any board including ChArUco",
+                "A preset's fiducials: the plate's own frame, as DaVis defines it, from either face",
                 "ChArUco: +X is the board axis nearest image-right, +Y the axis nearest image-up, and the origin is the board's bottom-left corner, read from the corner ids so a partial view keeps it",
                 "Otherwise (a custom dot board) the view needs clicks",
               ].map((step, idx) => (
@@ -790,21 +753,14 @@ methods:
             </ol>
 
             <FeatureList items={[
-              "Every frame is right-handed, and +Z = +X × +Y points toward camera 1",
+              "Every frame is right-handed. +Z = +X × +Y leaves the board's front face, as in DaVis: toward camera 1 when it sees the front face, away from it when it sees the back face of a two-sided preset",
+              "Z = 0 is the origin's plane: the clicked origin dot's level, the board face on ChArUco, and on a preset without clicks the plate's own origin level on its front face, even when camera 1 sees the back. Seen from the back, the levels camera 1 sees sit at Z = -14.8 and -11.8 mm on the 309-15-3 and -11.8 and -9.8 mm on the Type 11, so set the light-sheet Z (--z-world when applying) to the face your sheet is on",
               "When the datum view has no clicks, type the origin's world X, Y in the Origin (mm) boxes of the Calibrate section; blank is (0, 0). The value is stored with the model's inputs. With datum clicks, the clicks carry the origin",
+              "The joint multi-camera ChArUco solve takes no datum clicks: its frame is the image-anchored ChArUco default on the datum view, with the board's bottom-left corner at the world X, Y you type",
               "After calibrating, the Frame section says where the frame came from and draws the origin, +X (red) and +Y (blue) on the model's own datum view. That is the camera and view the world frame was set on, as the model records them, even if the Datum view box has changed since",
-              "Saved arrays put row 0 at the top, laid out as camera 1 sees its image. Uncalibrated vectors keep the image's own layout",
-              "Click +X along the image's horizontal. A frame turned about a quarter turn in camera 1's image (+X running up or down it) is refused by name when the vectors of several cameras are merged or a stereo pair is reconstructed, with \"world +X runs along camera 1's vertical; click the frame with +X along the image's horizontal\"",
+              "Saved arrays are laid out as camera 1 sees its image (row 0 at the top) while world +X runs within 45° of camera 1's horizontal. When +X runs nearer its vertical, they are laid out by the world axes instead (x ascending along the columns, row 0 at the largest y), so a plot shows the camera picture turned 90°. At exactly 45° the image layout is kept. A mono run of another camera judges this in its own image",
+              "Uncalibrated vectors keep the image's own layout, so a mono output laid out by the world axes is no longer index-for-index with its uncalibrated arrays",
             ]} />
-
-            <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-6">
-              <p className="text-yellow-700 text-sm">
-                <strong>Camera 1 behind a two-sided plate.</strong> When camera 1 sees the back face
-                of a preset (309-15-3 or Type 11), the plate&apos;s own frame would put +Z away from
-                it, so the datum view asks for 3 clicks instead. This is an interim choice and may
-                change.
-              </p>
-            </div>
           </Section>
 
           {/* Camera model */}
@@ -1201,7 +1157,7 @@ pivtools-cli apply-calibration --camera 1 --uncalibrated-dir <dir> --calibrated-
                     { flag: "--type-name", desc: "PIV result type --all-paths calibrates: instantaneous or ensemble", def: "rig.piv_type in settings.yaml" },
                     { flag: "--model-type", desc: "Which record to load when several exist: pinhole, polynomial, polynomial3d, scale_factor", def: "From model" },
                     { flag: "--dt", desc: "Time between frames (seconds)", def: "dt stamped in the model" },
-                    { flag: "--z-world, --tilt-x, --tilt-y", desc: "Light-sheet plane Z (mm) and tilts (rad)", def: "0 (the board plane)" },
+                    { flag: "--z-world, --tilt-x, --tilt-y", desc: "Light-sheet plane Z (mm) and tilts (rad)", def: "0 (the world Z = 0 plane)" },
                     { flag: "--all-paths", desc: "Apply to all source paths", def: "Off" },
                   ].map((row, idx) => (
                     <tr key={idx} className={idx % 2 === 0 ? "bg-white" : "bg-gray-50"}>

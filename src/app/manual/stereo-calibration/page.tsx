@@ -303,9 +303,8 @@ export default function StereoCalibrationPage() {
           <Section title="Calibration Image Setup" icon={<Camera size={32} />} id="image-setup">
             <p className="text-gray-700 text-lg leading-relaxed mb-6">
               Stereo calibration requires synchronised images from both cameras at each target position.
-              Image settings are shared with planar calibration. Applying a stereo calibration, and stereo
-              self-calibration, first check that the calibration images and the PIV images share a pixel frame
-              (see <a href="/manual/planar-calibration#frame-match" className="underline">planar calibration</a>).
+              Image settings are shared with planar calibration. The calibration holds only for PIV images
+              in the same pixel frame (same camera, rotation and dark handling); PIVTOOLs does not compare them.
             </p>
             <p className="text-gray-700 leading-relaxed mb-6">
               The Calibration images location box works as on the Planar tab: pick the images and the tab fills its
@@ -418,39 +417,32 @@ image:
 
             <h3 className="text-xl font-bold text-gray-900 mb-3">Both cameras must number the dots the same way</h3>
             <p className="text-gray-700 mb-4">
-              A stereo pair matches camera 1&apos;s dots to camera 2&apos;s by their labels, so both
-              cameras must be labelled by the board itself at every view they pair: a preset&apos;s
-              fiducials, or ChArUco marker ids. Two pairings are refused by name before the solve:
+              A stereo pair matches camera 1&apos;s dots to camera 2&apos;s by their labels. When the board
+              labels both cameras (a preset&apos;s fiducials, or ChArUco marker ids), there is nothing to
+              click. On a custom dot board, or when only one camera reads the fiducials, click the same
+              three physical dots (origin, +X and +Y) in both cameras at every paired view: every view
+              both cameras detect on a flat board, the datum view on a stepped board. Camera 1&apos;s
+              datum clicks also set the world frame. Refused by name before the solve:
             </p>
-            <ul className="text-gray-700 space-y-2 mb-4 list-disc pl-6">
-              <li>A <strong>mixed pair</strong>: one camera labelled by its fiducials and the other by clicks, so the two number the same dot differently.</li>
-              <li><strong>Both cameras labelled by clicks</strong>: nothing shows that the two clicked origins are the same dot.</li>
+            <ul className="text-gray-700 space-y-2 mb-6 list-disc pl-6">
+              <li>A paired view where one camera is labelled by its clicks and the other has no clicks there.</li>
+              <li>Two click sets that cannot be the same three dots: another level, another number of pitches from the origin, opposite turns, or other board labels.</li>
+              <li>A pair whose cameras see opposite faces of the board: no dot is seen by both, so clicks cannot tie them.</li>
             </ul>
-            <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-6">
-              <p className="text-yellow-700 text-sm">
-                <strong>Stereo needs a board with fiducials or markers.</strong> A custom dot board has
-                no fiducials, so every view needs clicks on both cameras and the pair is refused. Use
-                a preset or a ChArUco board for stereo. Click camera 1&apos;s datum view only to place
-                the world frame.
-              </p>
-            </div>
 
             <h3 className="text-xl font-bold text-gray-900 mb-3">World Frame</h3>
             <p className="text-gray-700 mb-4">
               The world frame is resolved on camera 1&apos;s datum view, by the same precedence as the
               Planar tab: camera 1&apos;s clicks, then a preset&apos;s fiducials, then the ChArUco image
               default (see <a href="/manual/planar-calibration#world-frame" className="underline">World
-              Frame</a>). +Z points toward camera 1. Camera 2 sets no frame: it is placed in camera
+              Frame</a>). On a ChArUco board only camera 1&apos;s datum view takes clicks, and they
+              replace the image default. +Z leaves the board&apos;s front face, as in DaVis, so it points
+              away from camera 1 when camera 1 sees the back face of a two-sided preset, and Z = 0 is
+              then on the front face. Camera 2 sets no frame: it is placed in camera
               1&apos;s frame by its own labels. When the datum view has no clicks, type the
               origin&apos;s world X, Y in mm in the Frame section; blank is (0, 0). After
               generating, the Frame section draws +X and +Y on the model&apos;s own datum view, the
               camera and view the world frame was set on.
-            </p>
-            <p className="text-gray-700 mb-4">
-              Click +X along the image&apos;s horizontal. A frame turned about a quarter turn in
-              camera 1&apos;s image (+X running up or down it) is refused by name when the vectors are
-              reconstructed, with &quot;world +X runs along camera 1&apos;s vertical; click the frame with
-              +X along the image&apos;s horizontal&quot;.
             </p>
 
             <h3 className="text-xl font-bold text-gray-900 mb-3">Model Fitting (flat boards)</h3>
@@ -550,7 +542,8 @@ image:
             <p className="text-gray-700 mb-4">
               ArUco markers identify which corners are visible, so detection works with partial
               occlusion and oblique viewing angles, and corners are matched across cameras by their
-              global corner ids. ChArUco views take no clicks. A frame that fails detection names the
+              global corner ids. Only camera 1&apos;s datum view takes clicks, to set the world frame;
+              clicks on camera 2 are refused. A frame that fails detection names the
               likely cause: the dictionary the markers were actually printed with, a squares count too
               small for the marker ids seen, or no ArUco markers at all. ChArUco needs OpenCV 4.14 or
               newer, and 16-bit images are stretched to 8 bits by their 0.1st and 99.9th percentiles
@@ -746,13 +739,17 @@ methods:
               </li>
               <li>
                 <strong>Row 0 is the top of camera 1&apos;s image</strong> and column 0 its left edge,
-                laid out as camera 1 sees its image, matching every other calibrated product. Whether y
-                falls or rises down the rows follows the world frame. It falls when world +Y points up
-                the image and rises when +Y points down it.
+                laid out as camera 1 sees its image, matching every other calibrated product, while world
+                +X runs within 45° of camera 1&apos;s horizontal. Whether y falls or rises down the rows
+                follows the world frame. It falls when world +Y points up the image and rises when +Y
+                points down it. When +X runs nearer camera 1&apos;s vertical, the field is laid out by the
+                world axes instead (x ascending along the columns, row 0 at the largest y), so it plots
+                as camera 1&apos;s picture turned 90°. At exactly 45° the image layout is kept.
               </li>
               <li>
-                The frame is <strong>right-handed with +Z = +X x +Y</strong>, pointing toward
-                camera 1, so W shares its axis with the world z coordinate. The legacy &quot;+w toward cameras&quot; flip
+                The frame is <strong>right-handed with +Z = +X x +Y</strong>, leaving the board&apos;s
+                front face, so W shares its axis with the world z coordinate: toward camera 1, or away
+                from it when camera 1 sees the back face of a two-sided preset. The legacy &quot;+w toward cameras&quot; flip
                 (z_toward_cameras) has been removed.
               </li>
               <li>
@@ -1018,7 +1015,7 @@ pivtools-cli self-calibrate --camera-pair 1,2 \\
                     { flag: "--all-paths", desc: "Derive every base_path from config (like the GUI)", def: "off" },
                     { flag: "--type-name", desc: "PIV result type for --all-paths: instantaneous or ensemble", def: "rig.piv_type in settings.yaml" },
                     { flag: "--interpolator", desc: "Resample kernel: linear, cubic or lanczos", def: "rig.interpolator in settings.yaml" },
-                    { flag: "--z-world, --tilt-x, --tilt-y", desc: "Light-sheet plane Z (mm) and tilts (rad)", def: "0 (the board plane)" },
+                    { flag: "--z-world, --tilt-x, --tilt-y", desc: "Light-sheet plane Z (mm) and tilts (rad)", def: "The stored self-calibration, else 0 (the world Z = 0 plane)" },
                     { flag: "--model-type", desc: "Which stereo record to load when several exist in the model dir", def: "pinhole" },
                   ].map((row, idx) => (
                     <tr key={idx} className={idx % 2 === 0 ? "bg-white" : "bg-gray-50"}>
