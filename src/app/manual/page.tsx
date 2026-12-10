@@ -184,7 +184,7 @@ export default function ManualOverviewPage() {
       href: "/manual/global-coordinates",
       icon: <Crosshair size={20} />,
       description: "Align multi-camera coordinate systems.",
-      capabilities: ["Joint multi-camera model", "Guided setup wizard", "Datum + overlap (scale factor)"],
+      capabilities: ["Joint multi-camera model", "Tie or place each image", "Datum + overlap (scale factor)"],
     },
     {
       title: "Calibration Quality",

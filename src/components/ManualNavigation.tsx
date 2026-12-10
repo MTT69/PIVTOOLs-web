@@ -116,6 +116,7 @@ const manualSections: ManualSection[] = [
       { title: 'Scale Factor Method', href: '/manual/planar-calibration#scale-factor' },
       { title: 'Boards', href: '/manual/planar-calibration#boards' },
       { title: 'Detection and Clicks', href: '/manual/planar-calibration#detection' },
+      { title: 'Two or More Cameras', href: '/manual/planar-calibration#multi-camera' },
       { title: 'World Frame', href: '/manual/planar-calibration#world-frame' },
       { title: 'Camera Model', href: '/manual/planar-calibration#model' },
       { title: 'Polynomial', href: '/manual/planar-calibration#polynomial' },
@@ -162,7 +163,7 @@ const manualSections: ManualSection[] = [
     subsections: [
       { title: 'Overview', href: '/manual/global-coordinates#overview' },
       { title: 'Joint Multi-Camera Model', href: '/manual/global-coordinates#joint' },
-      { title: 'Guided Wizard', href: '/manual/global-coordinates#wizard' },
+      { title: 'Judging the Joint Solve', href: '/manual/global-coordinates#quality' },
       { title: 'Global Frame (Scale Factor)', href: '/manual/global-coordinates#global-frame' },
       { title: 'YAML Configuration', href: '/manual/global-coordinates#yaml' },
       { title: 'CLI Usage', href: '/manual/global-coordinates#cli' },

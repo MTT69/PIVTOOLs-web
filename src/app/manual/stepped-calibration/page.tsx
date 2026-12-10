@@ -156,7 +156,7 @@ export default function SteppedCalibrationPage() {
                   <tr className="bg-white">
                     <td className="px-6 py-4 text-sm font-medium text-gray-900">Planar</td>
                     <td className="px-6 py-4 text-sm font-mono text-soton-blue">planar</td>
-                    <td className="px-6 py-4 text-sm text-gray-600">One camera at a time, 2C vectors</td>
+                    <td className="px-6 py-4 text-sm text-gray-600">One camera, or a multi-camera rig solved jointly; 2C vectors</td>
                     <td className="px-6 py-4 text-sm text-gray-600">3D polynomial (default) or pinhole, per camera</td>
                   </tr>
                   <tr className="bg-gray-50">
@@ -420,10 +420,11 @@ methods:
           {/* Planar Workflow */}
           <Section title="Planar Workflow" icon={<Box size={32} />} id="planar-workflow">
             <p className="text-gray-700 text-lg leading-relaxed mb-6">
-              On the Planar tab a stepped board is calibrated one camera at a time, even on a
-              multi-camera rig: pick the camera in the Detect section. The default model is the
-              3D polynomial, fitted on the datum view&apos;s two levels (at least 20 labelled dots);
-              pinhole is the alternative, with 5 or more views suggested.
+              The steps below are for one camera. The default model is the 3D polynomial, fitted on the
+              datum view&apos;s two levels (at least 20 labelled dots); pinhole is the alternative, with
+              5 or more views suggested. With two or more cameras the Planar tab solves the rig jointly on
+              a stepped board too: see{' '}
+              <a href="/manual/planar-calibration#multi-camera" className="underline">Two or More Cameras</a>.
             </p>
             <ol className="space-y-2 mb-6">
               {[
