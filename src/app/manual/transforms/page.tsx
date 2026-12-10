@@ -279,7 +279,7 @@ export default function TransformsPage() {
                     { step: "1", action: "Select a calibrated instantaneous, ensemble, or merged data source." },
                     { step: "2", action: "Expand the Transforms panel and click operation buttons to build a queue." },
                     { step: "3", action: "The current frame preview updates immediately. Navigate frames to verify." },
-                    { step: "4", action: "Click \"Apply to All Frames\" to write transforms to all .mat files." },
+                    { step: "4", action: "Click \"Apply to All Frames\". The list on the frame on screen is applied once to every frame's original data, so transforms clicked on other frames are replaced rather than added, and config.yaml's list for that camera is set to the same list." },
                     { step: "5", action: "Use \"Clear Transforms\" to restore the original data and empty the pending queue." },
                   ].map((row, index) => (
                     <tr key={index} className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
@@ -327,12 +327,24 @@ pivtools-cli transform -o flip_ud,rotate_90_cw
 # Transform specific camera
 pivtools-cli transform --camera 1
 
-# Transform merged data
+# Transform merged data (one list for the whole Merged tree)
 pivtools-cli transform --source-endpoint merged -o flip_lr
 
 # Process specific paths only
 pivtools-cli transform -p 0,1`}
             />
+
+            <div className="bg-blue-50 rounded-lg p-4 border-l-4 border-blue-400 mb-6">
+              <p className="text-blue-700 text-sm">
+                <strong>The Merged tree takes one list.</strong> It is one tree for all cameras, so{' '}
+                <code className="bg-blue-100 px-1 rounded">--source-endpoint merged</code> applies the one list the
+                cameras share in config.yaml. When the cameras hold different lists it is refused, naming each
+                camera&apos;s list; give the list with <code className="bg-blue-100 px-1 rounded">-o</code> instead.{' '}
+                <code className="bg-blue-100 px-1 rounded">--camera</code> does not combine with the merged source
+                and is refused. A source of <code className="bg-blue-100 px-1 rounded">stereo</code> is refused:
+                stereo transforms are not supported yet.
+              </p>
+            </div>
 
             <div className="bg-yellow-50 rounded-lg p-4 border-l-4 border-yellow-400">
               <div className="flex items-center gap-2 mb-2">
@@ -359,6 +371,7 @@ pivtools-cli transform -p 0,1`}
   base_path_idx: 0          # Which base_path (GUI only)
   type_name: instantaneous  # "instantaneous" or "ensemble"
   source_endpoint: regular  # "regular" or "merged" ("stereo" is refused)
+  rules_version: 2          # written by PIVTOOLs with every list; do not edit
   cameras:
     1:
       operations:
@@ -385,6 +398,7 @@ pivtools-cli transform -p 0,1`}
                     { param: 'base_path_idx', type: 'int', desc: 'Index into base_paths (0-indexed, GUI only)' },
                     { param: 'type_name', type: 'string', desc: '"instantaneous" or "ensemble"' },
                     { param: 'source_endpoint', type: 'string', desc: '"regular" (per-camera) or "merged". "stereo" is refused: stereo transforms are not supported yet' },
+                    { param: 'rules_version', type: 'int', desc: 'The transform rules the lists were saved under, written whenever a list is saved. Lists without it, or with an older value, were saved by an older PIVTOOLs and are refused' },
                     { param: 'cameras.N.operations', type: 'list', desc: 'Ordered list of transforms for camera N' },
                   ].map((row, index) => (
                     <tr key={index} className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
@@ -396,6 +410,18 @@ pivtools-cli transform -p 0,1`}
                 </tbody>
               </table>
             </div>
+
+            <div className="bg-yellow-50 rounded-lg p-4 border-l-4 border-yellow-400 mt-6">
+              <p className="text-yellow-700 text-sm">
+                <strong>Lists saved by an older PIVTOOLs are refused.</strong> Older versions flipped and rotated
+                only the arrays, so the same names now transform differently. A non-empty camera list in a
+                config.yaml without <code className="bg-yellow-100 px-1 rounded">transforms.rules_version</code>, or
+                with an older one, is refused by the viewer and the CLI, naming each list. Clear the list and set
+                the transforms again; saving a list then records the current rules.
+              </p>
+            </div>
+            <CodeBlock title="pivtools-cli transform" code={`config.yaml was refused: 1 problem.
+  transforms.cameras.1.operations: this transform list was saved by an older PIVTOOLs, whose flips and rotations moved only the arrays: clear it and set the transforms again`} />
           </Section>
 
           {/* Next Steps */}

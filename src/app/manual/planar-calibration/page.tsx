@@ -165,10 +165,10 @@ export default function PlanarCalibrationPage() {
             <ol className="space-y-2 text-gray-700">
               <li className="flex gap-3"><span className="font-bold text-soton-gold flex-shrink-0 w-5">1.</span><span>Point <code className="bg-white/60 px-1.5 py-0.5 rounded text-sm">calibration_sources</code> at the folder holding your calibration images. With several cameras, each camera&apos;s images live in <code className="bg-white/60 px-1.5 py-0.5 rounded text-sm">Cam&lt;N&gt;/</code> under that folder. Seed the settings sidecar with <code className="bg-white/60 px-1.5 py-0.5 rounded text-sm">pivtools-cli init-settings</code> or fill in the calibration tab.</span></li>
               <li className="flex gap-3"><span className="font-bold text-soton-gold flex-shrink-0 w-5">2.</span><span>Open the <strong>Planar</strong> tab (or <strong>Scale factor</strong> if you only have a known px/mm). Pick the <strong>Calibration board</strong>: a preset (LaVision 309-15-3, Type 11 or QR7), a <strong>Custom dot board</strong> or a <strong>Custom ChArUco board</strong>. A preset needs nothing typed. Set <strong>Δt</strong> (<code className="bg-white/60 px-1.5 py-0.5 rounded text-sm">rig.dt</code>), the time between laser pulses in seconds. It is required before a model can be calibrated and is never defaulted.</span></li>
-              <li className="flex gap-3"><span className="font-bold text-soton-gold flex-shrink-0 w-5">3.</span><span>Click <strong>Detect dots</strong> (<strong>Detect markers</strong> on ChArUco). Every view gets a status: labelled, needs 3 clicks, or refused, each with its reason. Click the origin, +X and +Y dots only on the views that ask for it, or skip them.</span></li>
+              <li className="flex gap-3"><span className="font-bold text-soton-gold flex-shrink-0 w-5">3.</span><span>Click <strong>Detect dots</strong> (<strong>Detect markers</strong> on ChArUco). Every view gets a status: labelled, needs 3 clicks, or refused, each with its reason. Click the origin, +X and +Y dots only on the views that ask for it, or skip them. With two or more cameras, tie, place or skip them instead (see <a href="#multi-camera" className="underline">Two or More Cameras</a>).</span></li>
               <li className="flex gap-3"><span className="font-bold text-soton-gold flex-shrink-0 w-5">4.</span><span>Keep the default <strong>Polynomial</strong> model, or choose <strong>Pinhole</strong> and shoot 5 or more tilted views for it.</span></li>
               <li className="flex gap-3"><span className="font-bold text-soton-gold flex-shrink-0 w-5">5.</span><span>Click <strong>Calibrate camera N</strong>. Screen on RMS reprojection error below <strong>0.5 px</strong>; a higher value means something is wrong, a lower one does not prove the parameters are determined (see <a href="/manual/calibration-quality#judging" className="underline">Calibration Quality</a>).</span></li>
-              <li className="flex gap-3"><span className="font-bold text-soton-gold flex-shrink-0 w-5">6.</span><span>Click <strong>Calibrate Vectors</strong> then <strong>Set as Active</strong>. Set as Active is the only thing that changes the active method -- opening or editing a tab never does; the tab list marks the active one. A running Calibrate Vectors job keeps going if you switch tab and can be cancelled from its progress bar (frames already written stay on disk). The completed card shows the dt used, where it came from, and the output folders. A cancelled job names the folders holding partial frames. If stamping the calibration provenance onto the vectors fails, the job shows a warning and the vectors are kept. On a multi-camera planar rig the button reads &quot;Apply to this dataset (all N cameras)&quot; or &quot;Apply to all M datasets (all N cameras)&quot;, and the apply is refused, naming the camera, if any configured camera has no model. Multi-camera setups with shared features also need Global Coordinates -- see the bottom of this page.</span></li>
+              <li className="flex gap-3"><span className="font-bold text-soton-gold flex-shrink-0 w-5">6.</span><span>Click <strong>Calibrate Vectors</strong> then <strong>Set as Active</strong>. Set as Active is the only thing that changes the active method -- opening or editing a tab never does; the tab list marks the active one. A running Calibrate Vectors job keeps going if you switch tab and can be cancelled from its progress bar (frames already written stay on disk). The completed card shows the dt used, where it came from, and the output folders. A cancelled job names the folders holding partial frames. If stamping the calibration provenance onto the vectors fails, the job shows a warning and the vectors are kept. On a multi-camera planar rig the button reads &quot;Apply to this dataset (all N cameras)&quot; or &quot;Apply to all M datasets (all N cameras)&quot;, and the apply is refused, naming the camera, if any configured camera has no model. The joint solve already puts every camera in one world frame; only the Scale factor tab needs <a href="/manual/global-coordinates#global-frame" className="underline">Global Coordinates</a>.</span></li>
             </ol>
           </motion.div>
 
@@ -253,12 +253,13 @@ export default function PlanarCalibrationPage() {
 
             <div className="bg-blue-50 rounded-lg p-4 border-l-4 border-blue-400">
               <p className="text-blue-700 text-sm">
-                <strong>Multi-camera is automatic.</strong> With two or more cameras configured and a
-                flat dot board or ChArUco board, the Planar tab runs a joint multi-camera solve --
-                there is no toggle. A single camera is a mono solve in the same tab. A stepped board
-                is calibrated one camera at a time: pick the camera in the Detect section. See the{' '}
-                <a href="/manual/global-coordinates" className="underline font-medium">Global
-                Coordinates</a> page for the joint solve and the guided wizard.
+                <strong>Multi-camera is automatic.</strong> With two or more cameras configured, the
+                Planar tab runs a joint multi-camera solve on any board -- there is no toggle. A single
+                camera is a mono solve in the same tab. See{' '}
+                <a href="#multi-camera" className="underline font-medium">Two or More Cameras</a> below
+                for labelling the rig, and the{' '}
+                <a href="/manual/global-coordinates#joint" className="underline font-medium">Global
+                Coordinates</a> page for the joint model.
               </p>
             </div>
           </Section>
@@ -702,17 +703,10 @@ methods:
               <li>On a ChArUco board the marker ids label every corner, so only camera 1&apos;s datum view takes clicks. Click the origin, +X and +Y corners, each snapped to a detected corner, to set the world frame in place of the image-anchored default; <strong>Remove clicks</strong> returns to the default.</li>
             </ul>
 
-            <div className="bg-blue-50 rounded-lg p-4 border-l-4 border-blue-400 mb-6">
-              <p className="text-blue-700 text-sm">
-                <strong>Two or more cameras = joint solve.</strong> With a flat dot board or a ChArUco
-                board, the tab runs the joint multi-camera calibration -- one shared board, one shared
-                world frame, no toggle. The datum and cross-camera ties are picked through the guided
-                &quot;Set Global Coordinates&quot; wizard -- see the{' '}
-                <a href="/manual/global-coordinates" className="underline font-medium">Global
-                Coordinates</a> page. A single camera is a mono solve in the same tab. The joint panel has its own{' '}
-                <strong>Set as Active</strong> button, and its <strong>Calibrate Vectors</strong> data type is saved.
-              </p>
-            </div>
+            <p className="text-gray-700 mb-6">
+              With two or more cameras the views are labelled across the rig instead: see{' '}
+              <a href="#multi-camera" className="underline">Two or More Cameras</a>.
+            </p>
 
             <h3 className="text-xl font-bold text-gray-900 mb-3">Output Directory</h3>
             <p className="text-gray-700 mb-2">
@@ -730,12 +724,150 @@ methods:
             </div>
           </Section>
 
+          {/* Two or more cameras */}
+          <Section title="Two or More Cameras" icon={<Camera size={32} />} id="multi-camera">
+            <p className="text-gray-700 text-lg leading-relaxed mb-6">
+              With two or more cameras configured, the Planar tab solves the whole rig jointly: one shared
+              board, one shared world frame, no toggle. It works with every board -- a preset, a custom dot
+              board, flat or stepped, and ChArUco. The tab has the single-camera sections: Detect lists every
+              camera&apos;s views, the <strong>Datum view</strong> box sits beside <strong>Detect dots on every
+              camera</strong>, the Frame section holds the typed origin, and{' '}
+              <strong>Calibrate cameras 1, 2, 3</strong> runs the solve. The model itself is described on the{' '}
+              <a href="/manual/global-coordinates#joint" className="underline">Global Coordinates</a> page.
+            </p>
+
+            <h3 className="text-xl font-bold text-gray-900 mb-3">The datum view</h3>
+            <p className="text-gray-700 mb-4">
+              The <strong>Datum view</strong> box names the board position that holds the world frame, on camera
+              1. Only camera 1 must see the board there: the other cameras join through the images they share
+              with it, directly or along a chain. Camera 1&apos;s datum image must be labelled, by the
+              board&apos;s fiducials or by your clicks, and it cannot be skipped. Press <strong>Click</strong> on
+              camera 1&apos;s datum row and click the origin, +X and +Y dots to set the frame yourself; a custom
+              dot board always needs this. Without clicks the frame is the board&apos;s own (a preset&apos;s
+              drawing, the ChArUco image default), and the world X, Y of its origin is typed in the{' '}
+              <strong>Origin (mm)</strong> boxes of the Frame section and stored with{' '}
+              <strong>Save origin</strong>; blank is (0, 0).
+            </p>
+            <p className="text-gray-700 mb-6">
+              Datum clicks belong to the image they were made on. If the Datum view box is changed afterwards,
+              the clicks are not moved: the datum row says &quot;The datum clicks were made on image 1, the
+              Datum view is now 3: clear them or click again.&quot; and Calibrate waits. Press{' '}
+              <strong>Clear the datum clicks</strong>, or set the box back.
+            </p>
+
+            <h3 className="text-xl font-bold text-gray-900 mb-3">Labelling every image</h3>
+            <p className="text-gray-700 mb-4">
+              Every image the board&apos;s fiducials label is placed from the drawing with no clicks. Every
+              other image reads &quot;not labelled yet&quot; and takes one of three actions on its row:
+            </p>
+            <div className="overflow-x-auto mb-6">
+              <table className="min-w-full bg-white rounded-lg overflow-hidden shadow-sm">
+                <thead className="bg-gray-100">
+                  <tr>
+                    <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Action</th>
+                    <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">What you do</th>
+                    <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Use it when</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-100">
+                  {[
+                    { action: "Tie", what: "Pick a partner from the list of labelled images, from any camera and any board position. The image and its partner show side by side; click the same origin, +X and +Y dots in both, then Save tie", when: "You can find the same three dots in a labelled image" },
+                    { action: "Place", what: "Click the origin, +X and +Y dots on this image alone, then type the clicked origin dot's Column (along +X) and Row (along +Y): whole dot spacings counted from the world origin dot, negative before it. On a stepped board, count within that dot's own level lattice. Then Save placement", when: "You know where the clicked dot sits on the board, but no labelled image shares it" },
+                    { action: "Skip", what: "Leave the image out of the solve; Undo skip brings it back", when: "The image is not worth labelling" },
+                  ].map((row, idx) => (
+                    <tr key={idx} className={idx % 2 === 0 ? "bg-white" : "bg-gray-50"}>
+                      <td className="px-6 py-4 text-sm font-medium text-gray-900">{row.action}</td>
+                      <td className="px-6 py-4 text-sm text-gray-600">{row.what}</td>
+                      <td className="px-6 py-4 text-sm text-gray-600">{row.when}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="text-gray-700 mb-6">
+              A tied or placed image counts as labelled at once, so it can be the partner of the next tie. The
+              order is yours. <strong>Saved ties and placements</strong> lists each one with{' '}
+              <strong>Remove</strong>. Calibrate waits until every image is labelled or skipped, naming the
+              rest (&quot;Tie, place or skip camera 2 image 3 first&quot;). A tie whose clicks cannot be the
+              same three dots (another level, opposite turns, off the lattice) is refused by name.
+            </p>
+
+            <h3 className="text-xl font-bold text-gray-900 mb-3">Two kinds of tie</h3>
+            <ul className="text-gray-700 space-y-2 mb-4 list-disc pl-6">
+              <li><strong>Another camera, the same board position.</strong> Both images show the board where it stood at that moment, so the three dots must be seen by both cameras: their fields of view must overlap.</li>
+              <li><strong>The same camera, another board position</strong> (marked <strong>moved board</strong>). The board moved between the two images, so you must recognise the same three physical dots in both, for example by counting from a board edge.</li>
+            </ul>
+            <p className="text-gray-700 mb-6">
+              Side-by-side rigs whose cameras share no dots cannot use the first kind. Tie each camera along its
+              own images with moved-board ties, or Place them.
+            </p>
+
+            <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-6">
+              <p className="text-yellow-700 text-sm">
+                <strong>Check your picks.</strong> A tie to the wrong dots at the same board position shows as a
+                large RMS on every image in the results, not only on the image you clicked. The RMS is not a
+                check on a moved-board tie: a wrong one can leave it unchanged, so count carefully.
+              </p>
+            </div>
+
+            <h3 className="text-xl font-bold text-gray-900 mb-3">Boards</h3>
+            <ul className="text-gray-700 space-y-2 mb-6 list-disc pl-6">
+              <li><strong>Preset dot boards:</strong> images the fiducials label need nothing; the rest are tied, placed or skipped.</li>
+              <li><strong>Custom dot boards:</strong> they have no fiducials, so camera 1&apos;s datum image is clicked and every other image is tied or placed.</li>
+              <li><strong>ChArUco:</strong> the corner ids label every image, so there is nothing to tie or place.</li>
+              <li><strong>Stepped boards:</strong> supported with two or more cameras. A placement counts within the clicked dot&apos;s level.</li>
+              <li><strong>Flat boards need at least 3 images per camera.</strong> A camera with fewer is refused by name. On a stepped board a camera with one or two images is accepted, with k2 pinned (see <a href="#model" className="underline">Camera Model</a>).</li>
+            </ul>
+
+            <h3 className="text-xl font-bold text-gray-900 mb-3">Results</h3>
+            <p className="text-gray-700 mb-4">
+              After Calibrate, the results card and the saved record carry a <strong>Per image</strong> table,
+              one row per camera and image:
+            </p>
+            <div className="overflow-x-auto mb-6">
+              <table className="min-w-full bg-white rounded-lg overflow-hidden shadow-sm">
+                <thead className="bg-gray-100">
+                  <tr>
+                    <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Column</th>
+                    <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Shows</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-100">
+                  {[
+                    { col: "Camera, Image", shows: "Which image" },
+                    { col: "Labelled by", shows: "fiducials, datum clicks, tied to camera c image f, placed at column i, row j, or skipped. A moved board badge marks a tie to the same camera at another board position" },
+                    { col: "Dots", shows: "Dots (corners on ChArUco) the image gave the solve" },
+                    { col: "RMS", shows: "The image's reprojection RMS in px (pinhole), or the in-plane fit RMS in mm (polynomial)" },
+                    { col: "Left out because", shows: "Why an image is not in the solve, blank when it is" },
+                  ].map((row, idx) => (
+                    <tr key={idx} className={idx % 2 === 0 ? "bg-white" : "bg-gray-50"}>
+                      <td className="px-6 py-4 text-sm font-medium text-gray-900">{row.col}</td>
+                      <td className="px-6 py-4 text-sm text-gray-600">{row.shows}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="text-gray-700 mb-6">
+              The joint panel has its own <strong>Set as Active</strong> button, and its{' '}
+              <strong>Calibrate Vectors</strong> data type is saved.
+            </p>
+
+            <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-6">
+              <p className="text-yellow-700 text-sm">
+                <strong>A folder calibrated by an older PIVTOOLs must be clicked again.</strong> Its joint{' '}
+                <code className="bg-yellow-100 px-1 rounded">inputs.mat</code> is refused: &quot;… was made by an
+                older PIVTOOLs, please click the views again; a Detect, or a Clear of the datum clicks, replaces
+                it&quot;. Detect, then click, tie or place the images again.
+              </p>
+            </div>
+          </Section>
+
           {/* World frame */}
           <Section title="World Frame" icon={<Target size={32} />} id="world-frame">
             <p className="text-gray-700 text-lg leading-relaxed mb-6">
               The world frame is read from camera 1&apos;s datum view (the <strong>Datum view</strong>{' '}
-              box in the Detect section). A joint dot-board solve hides that box: its datum view is the
-              one saved with the global coordinates, or the first view when none are saved. The first
+              box in the Detect section), with one camera or several and on every board. The first
               source that applies wins:
             </p>
             <ol className="space-y-2 mb-6">
@@ -757,8 +889,7 @@ methods:
             <FeatureList items={[
               "Every frame is right-handed. +Z = +X × +Y leaves the board's front face, as in DaVis: toward camera 1 when it sees the front face, away from it when it sees the back face of a two-sided preset",
               "Z = 0 is the origin's plane: the clicked origin dot's level, the board face on ChArUco, and on a preset without clicks the plate's own origin level on its front face, even when camera 1 sees the back. Seen from the back, the levels camera 1 sees sit at Z = -14.8 and -11.8 mm on the 309-15-3 and -11.8 and -9.8 mm on the Type 11, so set the light-sheet Z (--z-world when applying) to the face your sheet is on",
-              "When the datum view has no clicks, type the origin's world X, Y in the Origin (mm) boxes of the Calibrate section; blank is (0, 0). The value is stored with the model's inputs. With datum clicks, the clicks carry the origin",
-              "The joint multi-camera ChArUco solve takes no datum clicks: its frame is the image-anchored ChArUco default on the datum view, with the board's bottom-left corner at the world X, Y you type",
+              "When the datum view has no clicks, type the origin's world X, Y in the Origin (mm) boxes of the Calibrate section (the Frame section with two or more cameras); blank is (0, 0). The value is stored with the model's inputs. With datum clicks, the clicks carry the origin",
               "After calibrating, the Frame section says where the frame came from and draws the origin, +X (red) and +Y (blue) on the model's own datum view. That is the camera and view the world frame was set on, as the model records them, even if the Datum view box has changed since",
               "Saved arrays are laid out as camera 1 sees its image (row 0 at the top) while world +X runs within 45° of camera 1's horizontal. When +X runs nearer its vertical, they are laid out by the world axes instead (x ascending along the columns, row 0 at the largest y), so a plot shows the camera picture turned 90°. At exactly 45° the image layout is kept. A mono run of another camera judges this in its own image",
               "Uncalibrated vectors keep the image's own layout, so a mono output laid out by the world axes is no longer index-for-index with its uncalibrated arrays",
@@ -794,11 +925,14 @@ methods:
             <div className="bg-blue-50 rounded-lg p-4 border-l-4 border-blue-400 mb-6">
               <p className="text-blue-700 text-sm">
                 <strong>Pin k2 on one or two views.</strong> With one or two views of a plane the
-                r^4 radial term is unconstrained and runs away, dragging the focal length with it. A
-                pinhole fit of 1 or 2 views shows the <strong>Pin k2</strong> switch once a detection, or
-                the saved detections restored on opening the tab, says how many views enter the fit. It is ticked by default
+                r^4 radial term is unconstrained and runs away, dragging the focal length with it. So k2
+                is pinned by default for any camera whose pinhole fit has 2 or fewer views: a single
+                camera, either camera of a stereo pair, and a camera of a multi-camera rig on a stepped
+                board. The <strong>Pin k2</strong> switch shows once a detection, or the saved detections
+                restored on opening the tab, says how many views enter the fit. It is ticked by default
                 (<code className="bg-blue-100 px-1 rounded">fit.fix_k2: true</code>); untick it to fit
-                k2 anyway. From 3 views on, k2 is always fitted and the switch is hidden. The one
+                k2 anyway. From 3 views on, k2 is always fitted and the switch is hidden. A multi-camera
+                rig on a flat board refuses a camera with fewer than 3 images instead. The one
                 stored value serves the Planar and Stereo pinhole fits alike.
               </p>
             </div>
@@ -1116,8 +1250,8 @@ pivtools-cli detect-charuco --camera 1
 pivtools-cli detect-charuco --model-type polynomial
 pivtools-cli detect-charuco --model-type pinhole --distortion rational
 
-# Joint multi-camera solve (ChArUco headless; a dot board uses the
-# wizard's saved clicks)
+# Joint multi-camera solve from what the GUI saved (datum clicks, ties,
+# placements, skips) and the Datum view in settings.yaml
 pivtools-cli detect-joint --cameras 1,2,3
 
 # A stepped board is refused: calibrate it in the GUI.

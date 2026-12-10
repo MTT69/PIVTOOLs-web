@@ -249,7 +249,7 @@ export default function CLIReferencePage() {
     },
     {
       command: 'pivtools-cli detect-joint',
-      description: "Joint multi-camera shared-board solve (DaVis-equivalent) on the board in the source's settings.yaml: ChArUco, or a flat dot board with the wizard's clicks saved by the GUI",
+      description: "Joint multi-camera shared-board solve (DaVis-equivalent) on the board in the source's settings.yaml. It labels the images from what the GUI saved in the joint inputs.mat: camera 1's datum clicks, the ties, the placements and the skipped images, with the world frame on the Datum view (rig.datum_frame in settings.yaml). A ChArUco board, or a preset whose fiducials label every image, needs nothing saved",
       options: [
         { flag: '--cameras', description: 'Comma-separated cameras, e.g. "1,2,3" (default: from config)' },
         { flag: '--source', description: 'Calibration source directory' },
@@ -257,9 +257,7 @@ export default function CLIReferencePage() {
         { flag: '--distortion', description: 'standard (the pinhole joint solve is DaVis pinhole only)' },
         { flag: '--n-views', description: 'Number of calibration views to use' },
         { flag: '--board-release', description: 'Released-board DOF: full3d | z_only | none (default: full3d)' },
-        { flag: '--datum-camera', description: "Camera whose datum view pins the world frame (default: the saved wizard choice, else the first camera). It must be the rig's first camera; any other is refused" },
-        { flag: '--datum-view', description: '0-based view whose board plane is world z = 0 (default: the saved choice, else 0)' },
-        { flag: '--force', description: 'Replace an inputs.mat made by an older PIVTOOLs or damaged, which is otherwise refused. Its stored clicks and origin are not used. Every view is always detected' },
+        { flag: '--force', description: 'Replace an inputs.mat made by an older PIVTOOLs or damaged, which is otherwise refused. Its saved datum clicks, origin, ties and skips are not used. Every view is always detected' },
       ],
       examples: [
         'pivtools-cli detect-joint',
@@ -375,10 +373,10 @@ export default function CLIReferencePage() {
       command: 'pivtools-cli transform',
       description: 'Apply geometric transforms to vector fields',
       options: [
-        { flag: '--camera', short: '-c', description: 'Camera number (default: all)' },
+        { flag: '--camera', short: '-c', description: 'Camera number (default: all). Refused with the merged source, which is one tree for all cameras' },
         { flag: '--type-name', short: '-t', description: 'instantaneous | ensemble' },
         { flag: '--operations', short: '-o', description: 'Comma-separated transforms (see Transform Operations)' },
-        { flag: '--source-endpoint', short: '-s', description: 'regular | merged | stereo' },
+        { flag: '--source-endpoint', short: '-s', description: "regular | merged. Merged applies the one list the cameras share in config.yaml and is refused, naming each, when they differ: give the list with -o. Stereo transforms are not supported yet" },
         { flag: '--active-paths', short: '-p', description: 'Comma-separated path indices' },
       ],
       examples: [
@@ -608,7 +606,11 @@ pivtools-cli apply-calibration --method planar --all-paths`}</CodeBlock>
           <Section title="Transform Operations" icon={<RotateCw size={28} />} id="transforms">
             <p className="text-gray-700 mb-4">
               Available for <code className="text-green-700 bg-green-50 px-2 py-0.5 rounded">pivtools-cli transform -o</code>.
-              Comma-separate multiple operations.
+              Comma-separate multiple operations. Every flip and rotation moves the positions, the velocities and
+              the Reynolds stresses together; the{' '}
+              <a href="/manual/transforms#operations" className="underline">Transforms</a> page tabulates what each
+              operation does to each. Lists saved in config.yaml by an older PIVTOOLs are refused until cleared
+              and set again (<code className="text-green-700 bg-green-50 px-2 py-0.5 rounded">transforms.rules_version</code>).
             </p>
             <div className="overflow-x-auto">
               <table className="min-w-full bg-white rounded-lg overflow-hidden shadow-sm border border-gray-200">

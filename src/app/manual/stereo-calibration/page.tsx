@@ -419,10 +419,14 @@ image:
             <p className="text-gray-700 mb-4">
               A stereo pair matches camera 1&apos;s dots to camera 2&apos;s by their labels. When the board
               labels both cameras (a preset&apos;s fiducials, or ChArUco marker ids), there is nothing to
-              click. On a custom dot board, or when only one camera reads the fiducials, click the same
-              three physical dots (origin, +X and +Y) in both cameras at every paired view: every view
-              both cameras detect on a flat board, the datum view on a stepped board. Camera 1&apos;s
-              datum clicks also set the world frame. Refused by name before the solve:
+              click. Where either camera&apos;s view needs clicks (a custom dot board, or a preset whose
+              fiducials one camera misses), both cameras are clicked at that view, on the same three
+              physical dots (origin, +X and +Y): at every view both cameras detect on a flat board, at the
+              datum view on a stepped board. <strong>Click</strong> on either camera&apos;s row opens the two
+              images side by side; click the dots in both, then <strong>Save clicks</strong> saves the pair
+              together. Camera 2 is asked for clicks only where a view needs them: clicks camera 1 makes on a
+              labelled datum view set the world frame only and ask nothing of camera 2. Refused by name
+              before the solve:
             </p>
             <ul className="text-gray-700 space-y-2 mb-6 list-disc pl-6">
               <li>A paired view where one camera is labelled by its clicks and the other has no clicks there.</li>
@@ -495,7 +499,7 @@ image:
                 "Pick the base path and the two cameras (camera 1 sets the world frame)",
                 "Configure calibration images (location, format, number of views)",
                 "Pick the board, and set the datum view",
-                "Detect both cameras; each camera's views get a status row. Click or skip the views that ask for it",
+                "Detect both cameras; each camera's views get a status row. Click or skip the views that ask for it: both cameras are clicked side by side at that view",
                 "Optionally click camera 1's datum view to place the frame, or type the origin in mm",
                 "Set Δt and click \"Generate stereo model\"; a refused pair shows the reason",
                 "Review stereo RMS error, shared-view count, relative angle, and baseline distance",
