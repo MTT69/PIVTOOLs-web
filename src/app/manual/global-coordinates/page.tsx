@@ -251,7 +251,9 @@ export default function GlobalCoordinatesPage() {
             </p>
             <p className="text-gray-700 mb-4">
               The datum view must be on the rig&apos;s first camera, because that camera sets the world
-              frame and the layout every saved grid follows; a datum on another camera is refused. When the datum view has no clicks
+              frame and the layout every saved grid follows; a datum on another camera is refused. On a dot
+              board the datum view must also be one where the board was detected from its fiducials: a
+              datum view that needs clicks is refused, so pick another datum view. When the datum view has no clicks
               (always on ChArUco), type the world X, Y of the frame&apos;s origin in mm and save it; blank
               is (0, 0). The typed origin is stored in{' '}
               <code className="bg-gray-100 px-1 rounded text-sm">inputs.mat</code> and every later joint
