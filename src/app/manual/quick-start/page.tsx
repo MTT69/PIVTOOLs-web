@@ -164,7 +164,7 @@ export default function QuickStartPage() {
           {/* Step 2: Launch */}
           <Step number="2" title="Launch" id="gui">
             <p className="text-gray-600 mb-4 text-lg">
-              Start with the GUI, the CLI, or both — they are two front ends to the same tool.
+              Start with the GUI, the CLI, or both -- they are two front ends to the same tool.
             </p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
               <div className="bg-white rounded-xl p-6 border border-gray-100 shadow-sm">
@@ -202,7 +202,7 @@ export default function QuickStartPage() {
               <p className="text-green-700">
                 Either way, a default{' '}
                 <code className="bg-green-100 px-2 py-1 rounded text-sm">config.yaml</code> is
-                created in the current directory. The GUI and CLI share this file — configure
+                created in the current directory. The GUI and CLI share this file -- configure
                 visually, run from the terminal, or the other way round. Every read checks the
                 whole file, and a file with an unknown, missing or mistyped key is refused with one
                 line per problem (<a href="/manual/cli-reference#config-refused" className="underline font-medium">Config Refused</a>).
@@ -250,7 +250,7 @@ export default function QuickStartPage() {
             </div>
             <div className="bg-blue-50 rounded-lg p-6 border-l-4 border-blue-400">
               <p className="text-blue-700">
-                Every command, flag, and workflow — including calibration — is in the{' '}
+                Every command, flag, and workflow -- including calibration -- is in the{' '}
                 <a href="/manual/cli-reference" className="underline font-medium">
                   CLI Reference
                 </a>
