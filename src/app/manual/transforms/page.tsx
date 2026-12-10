@@ -168,8 +168,9 @@ export default function TransformsPage() {
               <div className="bg-white rounded-xl p-6 border border-gray-100 shadow-sm">
                 <h4 className="text-lg font-semibold text-gray-900 mb-3">Key Behaviours</h4>
                 <FeatureList items={[
+                  "Positions, velocities and Reynolds stresses move together, so the field is the same flow seen turned or mirrored",
+                  "A rotation keeps the vorticity; a flip reverses its sign",
                   "Coordinates file updated alongside vector data",
-                  "Ensemble stresses (UU, VV, UV) handled correctly",
                   "Redundant operations automatically simplified",
                 ]} />
               </div>
@@ -189,33 +190,44 @@ export default function TransformsPage() {
 
           {/* Operations */}
           <Section title="Operations" icon={<Move size={32} />} id="operations">
+            <p className="text-gray-700 text-lg leading-relaxed mb-6">
+              A flip or rotation turns or mirrors the whole field about the coordinate origin (x = 0, y = 0). Every
+              grid point moves to its new position, and the velocity at that point turns or mirrors with it, so the
+              arrows on screen keep pointing along the flow. The Reynolds stresses follow the velocity: a quarter turn
+              swaps UU and VV, and any flip or quarter turn changes the sign of UV. A half turn is exactly a vertical
+              flip followed by a horizontal one.
+            </p>
             <div className="overflow-x-auto mb-8">
               <table className="min-w-full bg-white rounded-lg overflow-hidden shadow-sm border border-gray-200">
                 <thead className="bg-gray-100">
                   <tr>
                     <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Operation</th>
                     <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Description</th>
-                    <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Effect</th>
+                    <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Positions</th>
+                    <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Velocity</th>
+                    <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Stresses</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100">
                   {[
-                    { op: 'flip_ud', desc: 'Flip vertically', effect: 'Spatial flip of all fields' },
-                    { op: 'flip_lr', desc: 'Flip horizontally', effect: 'Spatial flip of all fields' },
-                    { op: 'rotate_90_cw', desc: 'Rotate 90 degrees clockwise', effect: 'Spatial + coordinate rotation' },
-                    { op: 'rotate_90_ccw', desc: 'Rotate 90 degrees counter-clockwise', effect: 'Spatial + coordinate rotation' },
-                    { op: 'rotate_180', desc: 'Rotate 180 degrees', effect: 'Equivalent to flip_ud + flip_lr' },
-                    { op: 'swap_ux_uy', desc: 'Swap ux and uy components', effect: 'UU_stress <-> VV_stress for ensemble' },
-                    { op: 'invert_ux_uy', desc: 'Negate ux and uy', effect: 'Stresses unchanged (variance is sign-invariant)' },
-                    { op: 'invert_ux', desc: 'Negate ux only', effect: 'UV_stress sign flips; UU, VV unchanged' },
-                    { op: 'invert_uy', desc: 'Negate uy only', effect: 'UV_stress sign flips; UU, VV unchanged' },
-                    { op: 'scale_velocity:<factor>', desc: 'Multiply velocities by factor', effect: 'Stresses scaled by factor squared' },
-                    { op: 'scale_coords:<factor>', desc: 'Multiply coordinates by factor', effect: 'Only x, y grids affected' },
+                    { op: 'flip_ud', desc: 'Mirror up-down', pos: '(x, y) becomes (x, -y)', vel: '(ux, uy) becomes (ux, -uy)', stress: 'UV changes sign' },
+                    { op: 'flip_lr', desc: 'Mirror left-right', pos: '(x, y) becomes (-x, y)', vel: '(ux, uy) becomes (-ux, uy)', stress: 'UV changes sign' },
+                    { op: 'rotate_90_cw', desc: 'Turn 90 degrees clockwise', pos: '(x, y) becomes (y, -x)', vel: '(ux, uy) becomes (uy, -ux)', stress: 'UU and VV swap; UV changes sign' },
+                    { op: 'rotate_90_ccw', desc: 'Turn 90 degrees anticlockwise', pos: '(x, y) becomes (-y, x)', vel: '(ux, uy) becomes (-uy, ux)', stress: 'UU and VV swap; UV changes sign' },
+                    { op: 'rotate_180', desc: 'Turn 180 degrees, the same as flip_ud then flip_lr', pos: '(x, y) becomes (-x, -y)', vel: '(ux, uy) becomes (-ux, -uy)', stress: 'Unchanged' },
+                    { op: 'swap_ux_uy', desc: 'Swap the ux and uy components', pos: 'Unchanged', vel: '(ux, uy) becomes (uy, ux)', stress: 'UU and VV swap' },
+                    { op: 'invert_ux_uy', desc: 'Negate ux and uy', pos: 'Unchanged', vel: '(ux, uy) becomes (-ux, -uy)', stress: 'Unchanged' },
+                    { op: 'invert_ux', desc: 'Negate ux only', pos: 'Unchanged', vel: '(ux, uy) becomes (-ux, uy)', stress: 'UV changes sign' },
+                    { op: 'invert_uy', desc: 'Negate uy only', pos: 'Unchanged', vel: '(ux, uy) becomes (ux, -uy)', stress: 'UV changes sign' },
+                    { op: 'scale_velocity:<factor>', desc: 'Multiply velocities by factor', pos: 'Unchanged', vel: 'Multiplied by factor', stress: 'Multiplied by factor squared' },
+                    { op: 'scale_coords:<factor>', desc: 'Multiply coordinates by factor', pos: 'Multiplied by factor', vel: 'Unchanged', stress: 'Unchanged' },
                   ].map((row, index) => (
                     <tr key={index} className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
                       <td className="px-4 py-3 font-mono text-soton-blue text-sm">{row.op}</td>
                       <td className="px-4 py-3 text-gray-700 text-sm">{row.desc}</td>
-                      <td className="px-4 py-3 text-gray-600 text-sm">{row.effect}</td>
+                      <td className="px-4 py-3 text-gray-600 text-sm">{row.pos}</td>
+                      <td className="px-4 py-3 text-gray-600 text-sm">{row.vel}</td>
+                      <td className="px-4 py-3 text-gray-600 text-sm">{row.stress}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -235,6 +247,7 @@ export default function TransformsPage() {
                 {[
                   { from: "flip_ud + flip_ud", to: "(no operation)" },
                   { from: "rotate_90_cw x 4", to: "(no operation)" },
+                  { from: "flip_ud + flip_lr", to: "rotate_180" },
                   { from: "scale_velocity:1000 + scale_velocity:0.5", to: "scale_velocity:500" },
                 ].map((item, i) => (
                   <div key={i} className="bg-white rounded-lg p-3">
@@ -285,6 +298,15 @@ export default function TransformsPage() {
               Clear Transforms on that frame, then build the queue and apply it again.
             </p>
             <CodeBlock title="Results Viewer" code={`C:\\data\\experiment\\calibrated_piv\\1000\\Cam1\\instantaneous\\00001.mat: pending_transformations is saved as a text array, which pads the shorter names with spaces, so the transformations applied to this frame cannot be read exactly. Press Clear Transforms on this frame in the vector viewer, then apply the transformations again.`} />
+            <p className="text-gray-700 mt-6 mb-4">
+              Runs transformed by an older version must be cleared and transformed again. Older versions moved the
+              grid of a flip or rotation without turning the velocities and stresses with it, so the arrows did not
+              follow the flow. A frame or coordinates file still holding transforms from an older version is refused,
+              by the viewer and by the CLI, until you press Clear Transforms; then apply the transforms again. A run
+              an older version already applied to all frames keeps no record of it: re-apply the calibration to
+              rebuild the calibrated run, then transform it again.
+            </p>
+            <CodeBlock title="Results Viewer" code={`C:\\data\\experiment\\calibrated_piv\\1000\\Cam1\\instantaneous\\00001.mat: transformed by an older PIVTOOLs: clear the transforms and apply them again.`} />
           </Section>
 
           {/* CLI Usage */}
