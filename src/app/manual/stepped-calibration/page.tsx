@@ -263,9 +263,10 @@ export default function SteppedCalibrationPage() {
               The detector puts every dot on the <strong>near level</strong> (nearer the camera) or
               the <strong>far level</strong>, read from the board drawing; nothing is labelled by
               hand. World Z comes from the drawing: the world origin sits on a dot, Z = 0 is that
-              dot&apos;s level, and the other level is one step away. +Z points toward camera 1. On a
-              preset with no clicks the origin is the plate&apos;s own origin dot on its front level,
-              as in DaVis; with clicks it is the clicked origin dot. In a <strong>transmission</strong>{' '}
+              dot&apos;s level, and the other level is one step away. +Z leaves the board&apos;s front face,
+              as in DaVis. On a preset with no clicks the origin is the plate&apos;s own origin dot on its
+              front level, even when camera 1 sees the back face; with clicks it is the clicked origin
+              dot. In a <strong>transmission</strong>{' '}
               rig camera 2 views the back face, so its levels are placed through the plate
               thickness.
             </p>
@@ -311,7 +312,7 @@ methods:
               <div className="bg-purple-50 rounded-lg p-4 text-center border border-purple-200">
                 <div className="text-2xl font-bold text-purple-600 mb-1">3</div>
                 <h5 className="font-semibold text-gray-900 mb-1">+Y</h5>
-                <p className="text-gray-600 text-sm">A dot up the board&apos;s front face along the other grid line, on the origin&apos;s level</p>
+                <p className="text-gray-600 text-sm">A dot up the board&apos;s front face along the other grid line, on the origin&apos;s level: counter-clockwise from +X on the screen when the camera sees the front face, clockwise when it sees the back face</p>
               </div>
             </div>
             <p className="text-gray-700 mb-4">
@@ -328,17 +329,19 @@ methods:
               </div>
               <p className="text-yellow-700 text-sm">
                 A +X or +Y click on the other level; +X and +Y along the same grid line; a mirrored
-                set (+X × +Y pointing away from the camera); and a set whose handedness disagrees with
-                the face the camera sees. Each is refused with the reason on the view&apos;s row, so
+                set (+X × +Y pointing into the board&apos;s front face); and a set whose turn on the
+                screen disagrees with the face the camera sees. Each is refused with the reason on the view&apos;s row, so
                 click again.
               </p>
             </div>
             <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-6">
               <p className="text-yellow-700 text-sm">
-                <strong>Camera 1 behind a two-sided preset.</strong> When camera 1 sees the back face,
-                the plate&apos;s own frame would put +Z away from it, so its datum view asks for 3 clicks
-                instead. This is an interim choice and may change. A custom stepped board seen from
-                behind is refused, because only its front is drawn.
+                <strong>Camera 1 behind a two-sided preset.</strong> Without clicks the datum view takes
+                the plate&apos;s own frame, as DaVis does: +Z leaves the front face, so it points away
+                from camera 1, and Z = 0 is the front face&apos;s origin level. The levels camera 1 sees
+                sit at Z = -14.8 and -11.8 mm on the 309-15-3 and -11.8 and -9.8 mm on the Type 11, so
+                set the light-sheet Z (--z-world when applying) to the face your sheet is on. A custom stepped board seen from behind is refused, because only
+                its front is drawn.
               </p>
             </div>
             <h3 className="text-xl font-bold text-gray-900 mb-3">Detection Overlay</h3>
@@ -355,9 +358,10 @@ methods:
               Stepped stereo calibration builds a complete stereo model from two cameras viewing a
               stepped board at one or more poses, on the Stereo tab. It works with both{' '}
               <strong>same-side</strong> (cameras on the same side) and <strong>transmission</strong>{' '}
-              (cameras on opposite sides) setups. Both cameras must be labelled by the plate&apos;s
-              fiducials at the views they pair; a pair labelled by clicks on either camera is refused
-              (see <a href="/manual/stereo-calibration#stereo-tab" className="underline">The Stereo Tab</a>).
+              (cameras on opposite sides) setups. The two cameras are tied at the datum view. Where
+              either camera needs clicks there, click the same three physical dots (origin, +X and +Y)
+              in both cameras. A transmission pair sees opposite faces, so it can be tied only by the
+              plate&apos;s fiducials (see <a href="/manual/stereo-calibration#stereo-tab" className="underline">The Stereo Tab</a>).
             </p>
             <h3 className="text-xl font-bold text-gray-900 mb-4">GUI Workflow</h3>
             <ol className="space-y-2 mb-6">
@@ -561,7 +565,7 @@ methods:
                 },
                 {
                   problem: "The stereo pair is refused for its labelling",
-                  solution: "Both cameras must be labelled by the plate's fiducials at the views they pair. Make sure the fiducials are visible to both cameras in those views; a pair where either camera was labelled by clicks is refused."
+                  solution: "At the datum view both cameras must name the same dots: by the plate's fiducials, or by clicks on the same three dots (origin, +X and +Y) in both cameras. The refusal names the view and the reason. Cameras that see opposite faces can be tied only by the fiducials."
                 },
                 {
                   problem: "The stated stereo arrangement is refused",

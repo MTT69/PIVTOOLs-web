@@ -210,7 +210,7 @@ export default function CLIReferencePage() {
     },
     {
       command: 'pivtools-cli detect-charuco',
-      description: "Detect the board in the source's settings.yaml (ChArUco or a flat dot board; the name is historic) and generate a mono camera model. A dot board uses the clicks the GUI saved. A stepped board is refused: calibrate it in the GUI",
+      description: "Detect the board in the source's settings.yaml (ChArUco or a flat dot board; the name is historic) and generate a mono camera model. It uses the clicks the GUI saved: a dot board's, and on either board the clicks on the camera's datum view, which set the world frame. A stepped board is refused: calibrate it in the GUI",
       options: [
         { flag: '--camera', description: "Camera number (default: rig.camera in the source's settings.yaml)" },
         { flag: '--source', description: 'Calibration source directory (model saved here)' },
@@ -231,7 +231,7 @@ export default function CLIReferencePage() {
     },
     {
       command: 'pivtools-cli detect-stereo',
-      description: "Detect the board in the source's settings.yaml across a stereo pair and generate a stereo model. Camera 1's datum clicks saved by the GUI, else the typed origin, place the frame. A stepped board is refused: calibrate it in the GUI",
+      description: "Detect the board in the source's settings.yaml across a stereo pair and generate a stereo model. The same-dot clicks the GUI saved in both cameras tie the views that need them. Camera 1's datum clicks, else the typed origin, place the frame. A stepped board is refused: calibrate it in the GUI",
       options: [
         { flag: '--camera-pair', description: 'Camera pair as "1,2" (default: from config)' },
         { flag: '--source', description: 'Calibration source directory' },
@@ -300,7 +300,7 @@ export default function CLIReferencePage() {
         { flag: '--camera', description: "Camera whose model an explicit --uncalibrated-dir run applies (default: rig.camera in the source's settings.yaml). --all-paths applies every configured camera, so it takes no --camera" },
         { flag: '--source', description: 'Calibration source directory' },
         { flag: '--dt', description: 'Time between frames (s)' },
-        { flag: '--z-world', description: 'Light-sheet plane Z in mm (default 0.0, which is the calibration-board plane)' },
+        { flag: '--z-world', description: 'Light-sheet plane Z in mm (default 0.0, the world Z = 0 plane)' },
         { flag: '--tilt-x / --tilt-y', description: 'Sheet tilt in radians, not degrees. The plane is Z = z_world + X*tan(tilt_y) + Y*tan(tilt_x)' },
         { flag: '--uncalibrated-dir / --calibrated-dir', description: 'Explicit input/output vector directories (instead of --all-paths)' },
         { flag: '--all-paths', description: 'Derive every base_path x camera from config (like the GUI). With the stereo method this applies the stereo model. For explicit directories use apply-stereo' },

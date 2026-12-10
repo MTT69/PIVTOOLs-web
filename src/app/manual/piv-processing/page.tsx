@@ -820,7 +820,7 @@ ensemble_piv:
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
               <div className="bg-blue-50 rounded-lg p-4">
                 <h5 className="font-semibold text-gray-900 mb-2">Instantaneous feedback</h5>
-                <p className="text-gray-600 text-sm">Progress bar across all selected datasets with a <em>Dataset n of N</em> counter, live vector field preview of the dataset being written (variable selector, colormap), console logs.</p>
+                <p className="text-gray-600 text-sm">Progress bar across all selected datasets with a <em>Dataset n of N</em> counter, live vector field preview of the dataset being written (variable selector, colormap, lower and upper colour limits), console logs.</p>
               </div>
               <div className="bg-purple-50 rounded-lg p-4">
                 <h5 className="font-semibold text-gray-900 mb-2">Ensemble feedback</h5>
