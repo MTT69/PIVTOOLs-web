@@ -209,7 +209,7 @@ export default function StereoCalibrationPage() {
                     <td className="px-6 py-4 text-sm text-gray-600">ChArUco board, multiple positions</td>
                   </tr>
                   <tr className="bg-white">
-                    <td className="px-6 py-4 text-sm font-medium text-gray-900">Stepped board (preset 309-15-3 or Type 11)</td>
+                    <td className="px-6 py-4 text-sm font-medium text-gray-900">Stepped board (preset 309-15-3, Type 11 or Type 7)</td>
                     <td className="px-6 py-4 text-sm text-gray-600">Transmission rigs where cameras image different board faces</td>
                     <td className="px-6 py-4 text-sm text-gray-600">Dual-level (stepped) dot board, 1+ positions (3+ recommended)</td>
                   </tr>

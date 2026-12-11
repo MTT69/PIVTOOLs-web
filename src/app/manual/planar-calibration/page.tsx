@@ -164,7 +164,7 @@ export default function PlanarCalibrationPage() {
             </div>
             <ol className="space-y-2 text-gray-700">
               <li className="flex gap-3"><span className="font-bold text-soton-gold flex-shrink-0 w-5">1.</span><span>Point <code className="bg-white/60 px-1.5 py-0.5 rounded text-sm">calibration_sources</code> at the folder holding your calibration images. With several cameras, each camera&apos;s images live in <code className="bg-white/60 px-1.5 py-0.5 rounded text-sm">Cam&lt;N&gt;/</code> under that folder. Seed the settings sidecar with <code className="bg-white/60 px-1.5 py-0.5 rounded text-sm">pivtools-cli init-settings</code> or fill in the calibration tab.</span></li>
-              <li className="flex gap-3"><span className="font-bold text-soton-gold flex-shrink-0 w-5">2.</span><span>Open the <strong>Planar</strong> tab (or <strong>Scale factor</strong> if you only have a known px/mm). Pick the <strong>Calibration board</strong>: a preset (LaVision 309-15-3, Type 11 or QR7), a <strong>Custom dot board</strong> or a <strong>Custom ChArUco board</strong>. A preset needs nothing typed. Set <strong>Δt</strong> (<code className="bg-white/60 px-1.5 py-0.5 rounded text-sm">rig.dt</code>), the time between laser pulses in seconds. It is required before a model can be calibrated and is never defaulted.</span></li>
+              <li className="flex gap-3"><span className="font-bold text-soton-gold flex-shrink-0 w-5">2.</span><span>Open the <strong>Planar</strong> tab (or <strong>Scale factor</strong> if you only have a known px/mm). Pick the <strong>Calibration board</strong>: a preset (LaVision 309-15-3, Type 11, Type 7 or QR7), a <strong>Custom dot board</strong> or a <strong>Custom ChArUco board</strong>. A preset needs nothing typed. Set <strong>Δt</strong> (<code className="bg-white/60 px-1.5 py-0.5 rounded text-sm">rig.dt</code>), the time between laser pulses in seconds. It is required before a model can be calibrated and is never defaulted.</span></li>
               <li className="flex gap-3"><span className="font-bold text-soton-gold flex-shrink-0 w-5">3.</span><span>Click <strong>Detect dots</strong> (<strong>Detect markers</strong> on ChArUco). Every view gets a status: labelled, needs 3 clicks, or refused, each with its reason. Click the origin, +X and +Y dots only on the views that ask for it, or skip them. With two or more cameras, tie, place or skip them instead (see <a href="#multi-camera" className="underline">Two or More Cameras</a>).</span></li>
               <li className="flex gap-3"><span className="font-bold text-soton-gold flex-shrink-0 w-5">4.</span><span>Keep the default <strong>Polynomial</strong> model, or choose <strong>Pinhole</strong> and shoot 5 or more tilted views for it.</span></li>
               <li className="flex gap-3"><span className="font-bold text-soton-gold flex-shrink-0 w-5">5.</span><span>Click <strong>Calibrate camera N</strong>. Screen on RMS reprojection error below <strong>0.5 px</strong>; a higher value means something is wrong, a lower one does not prove the parameters are determined (see <a href="/manual/calibration-quality#judging" className="underline">Calibration Quality</a>).</span></li>
@@ -219,7 +219,7 @@ export default function PlanarCalibrationPage() {
                 <tbody className="divide-y divide-gray-100">
                   {[
                     { method: "Scale factor", type: "Uniform", best: "Telecentric lenses, quick analysis", target: "Known px/mm ratio, no board" },
-                    { method: "Planar, preset dot board", type: "Spatially-varying", best: "LaVision 309-15-3, Type 11 or QR7 plates", target: "Nothing typed: the plate's fiducial marks label the dots" },
+                    { method: "Planar, preset dot board", type: "Spatially-varying", best: "LaVision 309-15-3, Type 11, Type 7 or QR7 plates", target: "Nothing typed: the plate's fiducial marks label the dots" },
                     { method: "Planar, custom dot board", type: "Spatially-varying", best: "Any other dot board, flat or stepped", target: "Spacing and dot diameter, and 3 clicks per view" },
                     { method: "Planar, ChArUco", type: "Spatially-varying", best: "Partial occlusion, oblique angles", target: "Squares, square size, marker ratio, dictionary" },
                   ].map((row, idx) => (
@@ -545,7 +545,8 @@ methods:
                 <tbody className="divide-y divide-gray-100">
                   {[
                     { board: "Preset: LaVision 309-15-3", set: "Nothing. Two-level plate, 15 mm spacing, 3 mm step", label: "From the plate drawing and its fiducial marks" },
-                    { board: "Preset: LaVision Type 11", set: "Nothing. Two-level plate, 10 mm spacing, 2 mm step", label: "From the plate drawing and its fiducial marks" },
+                    { board: "Preset: LaVision Type 11", set: "Nothing. Two-level plate, 10 mm spacing, 2 mm step", label: "From the triangle and the square near its centre; both must be in view" },
+                    { board: "Preset: LaVision Type 7", set: "Nothing. Two-level plate, 5 mm spacing, 1 mm step. It looks like a half-size Type 11: check the name printed on the plate, because the wrong one of the two scales every distance by two", label: "From the triangle and the square near its centre; both must be in view" },
                     { board: "Preset: QR7-560-21.2", set: "Nothing. Flat plate, 21.2 mm spacing", label: "From its three open-circle fiducials" },
                     { board: "Custom dot board", set: "Dot spacing and dot diameter (mm). With Two levels on: step height, level offset and plate thickness (mm)", label: "It has no fiducials, so each view needs 3 clicks" },
                     { board: "Custom ChArUco board", set: "Squares across and down, square size (m), marker ratio, ArUco dictionary", label: "From the marker ids. Clicks on the datum view (on a rig, the frame camera's) set the world frame only" },
@@ -610,7 +611,7 @@ methods:
 # A preset: picked in the GUI, which copies the whole plate drawing
 board:
   kind: preset
-  preset: lavision-309-15-3      # | lavision-type-11 | lavision-qr7-560-21.2
+  preset: lavision-309-15-3      # | lavision-type-11 | lavision-type-7 | lavision-qr7-560-21.2
   geometry: { ... }              # the copied drawing; do not edit
 
 # A custom dot board

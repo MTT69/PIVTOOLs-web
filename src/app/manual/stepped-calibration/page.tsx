@@ -230,6 +230,7 @@ export default function SteppedCalibrationPage() {
                   {[
                     { board: "LaVision 309-15-3 (preset)", pitch: "15 mm", step: "3 mm", thick: "14.8 mm" },
                     { board: "LaVision Type 11 (preset)", pitch: "10 mm", step: "2 mm", thick: "11.8 mm" },
+                    { board: "LaVision Type 7 (preset)", pitch: "5 mm", step: "1 mm", thick: "5.8 mm" },
                     { board: "Custom dot board, Two levels on", pitch: "Dot spacing (mm)", step: "Step height (mm)", thick: "Plate thickness (mm), only for a camera behind the board" },
                   ].map((row, idx) => (
                     <tr key={idx} className={idx % 2 === 0 ? "bg-white" : "bg-gray-50"}>
@@ -339,7 +340,7 @@ methods:
                 <strong>Camera 1 behind a two-sided preset.</strong> Without clicks the datum view takes
                 the plate&apos;s own frame, as DaVis does: +Z leaves the front face, so it points away
                 from camera 1, and Z = 0 is the front face&apos;s origin level. The levels camera 1 sees
-                sit at Z = -14.8 and -11.8 mm on the 309-15-3 and -11.8 and -9.8 mm on the Type 11, so
+                sit at Z = -14.8 and -11.8 mm on the 309-15-3, -11.8 and -9.8 mm on the Type 11, and -5.8 and -4.8 mm on the Type 7, so
                 set the light-sheet Z (--z-world when applying) to the face your sheet is on. A custom stepped board seen from behind is refused, because only
                 its front is drawn.
               </p>
@@ -524,7 +525,7 @@ rig:
   interpolator: lanczos
 board:
   kind: preset
-  preset: lavision-309-15-3     # or lavision-type-11, or a custom_dot board
+  preset: lavision-309-15-3     # or lavision-type-11, lavision-type-7, or a custom_dot board
   geometry: { ... }             # the copied plate drawing
 methods:
   planar:
