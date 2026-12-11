@@ -739,8 +739,11 @@ methods:
             <h3 className="text-xl font-bold text-gray-900 mb-3">The datum view</h3>
             <p className="text-gray-700 mb-4">
               The <strong>Datum view</strong> box names the board position that holds the world frame, on camera
-              1. Only camera 1 must see the board there: the other cameras join through the images they share
-              with it, directly or along a chain. Camera 1&apos;s datum image must be labelled, by the
+              1. With the pinhole model only camera 1 must see the board there: the other cameras join through
+              the images they share with it, directly or along a chain. The polynomial model fits each camera on
+              its own image at the Datum view and on no other, so every camera must see the board there and that
+              image must be labelled (by the fiducials, a tie or a placement); a camera without one is refused.
+              Camera 1&apos;s datum image must be labelled, by the
               board&apos;s fiducials or by your clicks, and it cannot be skipped. Press <strong>Click</strong> on
               camera 1&apos;s datum row and click the origin, +X and +Y dots to set the frame yourself; a custom
               dot board always needs this. Without clicks the frame is the board&apos;s own (a preset&apos;s
@@ -788,9 +791,30 @@ methods:
               A tied or placed image counts as labelled at once, so it can be the partner of the next tie. The
               order is yours. <strong>Saved ties and placements</strong> lists each one with{' '}
               <strong>Remove</strong>. Calibrate waits until every image is labelled or skipped, naming the
-              rest (&quot;Tie, place or skip camera 2 image 3 first&quot;). A tie whose clicks cannot be the
-              same three dots (another level, opposite turns, off the lattice) is refused by name.
+              rest (&quot;Tie, place or skip camera 2 image 3 first&quot;). Removing a placement also removes the
+              ties that labelled an image only through it.
             </p>
+            <p className="text-gray-700 mb-4">
+              A tie is refused, saying why, when the clicks in the two images cannot be the same three dots:
+            </p>
+            <ul className="text-gray-700 space-y-2 mb-6 list-disc pl-6">
+              <li>the two images see opposite faces of the board;</li>
+              <li>the origin is on a different level in the two images (stepped boards);</li>
+              <li>the +X and +Y dots are not along a row and a column from the origin, or are a different number of dot spacings out in the two images;</li>
+              <li>the clicks turn opposite ways on the board;</li>
+              <li>both images are already labelled and the clicks land on dots with different labels;</li>
+              <li>the clicked image&apos;s dots fall off the board once its labels are laid on the partner&apos;s;</li>
+              <li>either image has no labelled dots.</li>
+            </ul>
+            <p className="text-gray-700 mb-4">A placement is refused, saying why, when:</p>
+            <ul className="text-gray-700 space-y-2 mb-6 list-disc pl-6">
+              <li>the board&apos;s fiducials label the image already;</li>
+              <li>the image is camera 1&apos;s datum image and has datum clicks, which set the frame its index would count from;</li>
+              <li>a tie also labels the image from an image labelled without it, so two things would label it;</li>
+              <li>the +X and +Y dots are not along a row and a column, or turn the other way from the world&apos;s +X and +Y;</li>
+              <li>the world origin is on no dot of the face the image sees;</li>
+              <li>the index puts the image&apos;s dots off the board.</li>
+            </ul>
 
             <h3 className="text-xl font-bold text-gray-900 mb-3">Two kinds of tie</h3>
             <ul className="text-gray-700 space-y-2 mb-4 list-disc pl-6">
@@ -805,8 +829,10 @@ methods:
             <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-6">
               <p className="text-yellow-700 text-sm">
                 <strong>Check your picks.</strong> A tie to the wrong dots at the same board position shows as a
-                large RMS on every image in the results, not only on the image you clicked. The RMS is not a
-                check on a moved-board tie: a wrong one can leave it unchanged, so count carefully.
+                large RMS on every image in the results, not only on the image you clicked. A wrong Place index
+                shows as a rise in every image&apos;s RMS, not on the placed image alone, so the RMS does not say
+                which placement is wrong. The RMS is not a check on a moved-board tie: a wrong one can leave it
+                unchanged, so count carefully.
               </p>
             </div>
 
@@ -815,8 +841,8 @@ methods:
               <li><strong>Preset dot boards:</strong> images the fiducials label need nothing; the rest are tied, placed or skipped.</li>
               <li><strong>Custom dot boards:</strong> they have no fiducials, so camera 1&apos;s datum image is clicked and every other image is tied or placed.</li>
               <li><strong>ChArUco:</strong> the corner ids label every image, so there is nothing to tie or place.</li>
-              <li><strong>Stepped boards:</strong> supported with two or more cameras. A placement counts within the clicked dot&apos;s level.</li>
-              <li><strong>Flat boards need at least 3 images per camera.</strong> A camera with fewer is refused by name. On a stepped board a camera with one or two images is accepted, with k2 pinned (see <a href="#model" className="underline">Camera Model</a>).</li>
+              <li><strong>Stepped boards:</strong> supported with two or more cameras, with the pinhole model only. The Model section offers only Pinhole, because the multi-camera polynomial maps one plane per camera and a stepped board&apos;s dots lie on two levels; with the polynomial stored it says so, and Calibrate waits until Pinhole is chosen. Every origin click, for the datum, a tie or a placement, says which level its dot is on (<strong>Origin dot is on the</strong> near level or far level). A placement counts within the clicked dot&apos;s level. The labelled dots are drawn in their level&apos;s colour, <strong>blue near</strong> and <strong>red far</strong>, with each level&apos;s grid drawn on its own. The CLI&apos;s <code className="bg-gray-100 px-1 rounded text-sm">detect-joint</code> refuses a stepped board: solve the rig in the GUI.</li>
+              <li><strong>Flat boards need at least 3 images per camera.</strong> A camera with fewer is refused by name. On a stepped board a camera with one or two labelled images is accepted, with k2 held at 0 by default (see <a href="#model" className="underline">Camera Model</a>).</li>
             </ul>
 
             <h3 className="text-xl font-bold text-gray-900 mb-3">Results</h3>
@@ -848,6 +874,11 @@ methods:
                 </tbody>
               </table>
             </div>
+            <p className="text-gray-700 mb-4">
+              A pinhole solve that held k2 names the cameras (&quot;Radial k2 held fixed, not fitted, for camera
+              2: too few labelled images to fit it (the fix-k2 setting).&quot;), and their distortion reads
+              &quot;(k2 fixed)&quot;.
+            </p>
             <p className="text-gray-700 mb-6">
               The joint panel has its own <strong>Set as Active</strong> button, and its{' '}
               <strong>Calibrate Vectors</strong> data type is saved.
@@ -926,14 +957,16 @@ methods:
               <p className="text-blue-700 text-sm">
                 <strong>Pin k2 on one or two views.</strong> With one or two views of a plane the
                 r^4 radial term is unconstrained and runs away, dragging the focal length with it. So k2
-                is pinned by default for any camera whose pinhole fit has 2 or fewer views: a single
-                camera, either camera of a stereo pair, and a camera of a multi-camera rig on a stepped
-                board. The <strong>Pin k2</strong> switch shows once a detection, or the saved detections
-                restored on opening the tab, says how many views enter the fit. It is ticked by default
-                (<code className="bg-blue-100 px-1 rounded">fit.fix_k2: true</code>); untick it to fit
-                k2 anyway. From 3 views on, k2 is always fitted and the switch is hidden. A multi-camera
-                rig on a flat board refuses a camera with fewer than 3 images instead. The one
-                stored value serves the Planar and Stereo pinhole fits alike.
+                is held at 0 by default for any camera whose pinhole fit has 2 or fewer views: a single
+                camera, either camera of a stereo pair, and a camera with 1 or 2 labelled images on a
+                multi-camera rig with a stepped board. The <strong>Pin k2 (the r⁴ radial distortion
+                term)</strong> switch in the Model section (<strong>Fix radial k2 = 0</strong> on the Stereo
+                tab) shows once a detection, or the saved detections restored on opening the tab, says how
+                many views enter the fit; on a multi-camera rig, once some camera has 1 or 2 labelled
+                images. It is ticked by default (<code className="bg-blue-100 px-1 rounded">fit.fix_k2:
+                true</code>); untick it to fit k2 anyway. From 3 views on, k2 is always fitted and the
+                switch is hidden. A multi-camera rig on a flat board refuses a camera with fewer than 3
+                images instead. The one stored value serves the Planar and Stereo pinhole fits alike.
               </p>
             </div>
 
@@ -979,7 +1012,7 @@ rig:
   dt: 0.0057553          # must be set before calibrating; shared by every tab on this source
   datum_frame: 1
 fit:
-  fix_k2: true           # pinhole fits of 1 or 2 views only
+  fix_k2: true           # pinhole fits of 1 or 2 views (images, multi-camera) only
 methods:
   planar:
     model_type: polynomial  # polynomial | pinhole
@@ -1076,8 +1109,11 @@ methods:
                 <h4 className="font-semibold text-purple-800 mb-2">CLI, Multi-Camera (joint)</h4>
                 <p className="text-purple-700 text-sm">
                   Run <code className="bg-purple-100 px-1 rounded">detect-joint --model-type polynomial</code>.
-                  Fits every camera&apos;s datum view in the shared global frame, producing
-                  per-camera polynomial records that are mutually consistent.
+                  Fits each camera on its own image at the Datum view, and on no other image, with
+                  the targets read from the shared world grid, producing per-camera polynomial
+                  records in one frame. So every camera must see the board at the Datum view, with
+                  that image labelled by the fiducials, a tie or a placement; a camera without one is
+                  refused. Only the pinhole model lets a camera miss the Datum view.
                 </p>
               </div>
             </div>
@@ -1254,7 +1290,8 @@ pivtools-cli detect-charuco --model-type pinhole --distortion rational
 # placements, skips) and the Datum view in settings.yaml
 pivtools-cli detect-joint --cameras 1,2,3
 
-# A stepped board is refused: calibrate it in the GUI.
+# Every detect command, detect-joint included, refuses a stepped
+# board: calibrate it in the GUI, one camera or a multi-camera rig.
 # Detect commands always re-solve; --force also re-detects.`}
             />
 
@@ -1364,7 +1401,7 @@ rig:
 fit:
   distortion_model: standard
   fix_aspect_ratio: true      # forces fx == fy
-  fix_k2: true                # pinhole fits of 1 or 2 views only
+  fix_k2: true                # pinhole fits of 1 or 2 views (images, multi-camera) only
   use_release_object: false
   self_cal_n_images: 20
 
