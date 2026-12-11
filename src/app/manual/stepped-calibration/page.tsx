@@ -425,7 +425,7 @@ methods:
               5 or more views suggested. With two or more cameras the Planar tab solves the rig jointly on
               a stepped board too, with the pinhole model only (the multi-camera polynomial maps one plane per
               camera), and a camera with 1 or 2 labelled images holds k2 at 0 unless you untick{' '}
-              <strong>Pin k2</strong>: see{' '}
+              <strong>Hold k2 at 0 (the r⁴ radial distortion term)</strong>: see{' '}
               <a href="/manual/planar-calibration#multi-camera" className="underline">Two or More Cameras</a>.
             </p>
             <ol className="space-y-2 mb-6">
