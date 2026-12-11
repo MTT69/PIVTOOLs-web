@@ -297,7 +297,9 @@ methods:
               A preset&apos;s fiducial marks label every view the detector can see them in; those
               views need no clicks. A view where they are not seen, and every view of a custom board
               (which has no fiducials), shows <strong>needs 3 clicks</strong> in its status row.
-              Click only those views, or skip them.
+              Click only those views, or skip them. On the Type 11 and Type 7 plates the marks are a
+              triangle and a square side by side near the middle: keep both in view and in focus,
+              with at least 45 pixels between neighbouring dots of a row.
             </p>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
               <div className="bg-blue-50 rounded-lg p-4 text-center border border-blue-200">
