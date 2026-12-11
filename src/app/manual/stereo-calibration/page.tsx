@@ -148,7 +148,7 @@ export default function StereoCalibrationPage() {
             </div>
             <ol className="space-y-2 text-gray-700">
               <li className="flex gap-3"><span className="font-bold text-soton-gold flex-shrink-0 w-5">1.</span><span>Note your configuration: <strong>same-side</strong> (both cameras on one side of the light sheet) or <strong>transmission</strong> (on opposite sides). If your setup is high-magnification or fragile at single-plane calibration, consider the <Link href="/manual/stepped-calibration" className="text-soton-blue font-semibold hover:underline">stepped board</Link> instead.</span></li>
-              <li className="flex gap-3"><span className="font-bold text-soton-gold flex-shrink-0 w-5">2.</span><span>Open the <strong>Stereo</strong> tab, configure images for both cameras, and pick the <strong>Calibration board</strong> (shared with the Planar tab). Shoot 5 or more tilted views for a good calibration. Detect, and click or skip the views that ask for it. Both cameras must be labelled by the board&apos;s fiducials (or ChArUco markers) at the views they pair.</span></li>
+              <li className="flex gap-3"><span className="font-bold text-soton-gold flex-shrink-0 w-5">2.</span><span>Open the <strong>Stereo</strong> tab, configure images for both cameras, and pick the <strong>Calibration board</strong> (shared with the Planar tab). Shoot 5 or more tilted views for a good calibration. Detect, and click or skip the views that ask for it. Both cameras must be labelled by the board&apos;s fiducials (or ChArUco markers) at the views they pair, or by clicks on the same three dots in both cameras.</span></li>
               <li className="flex gap-3"><span className="font-bold text-soton-gold flex-shrink-0 w-5">3.</span><span>Click <strong>Generate stereo model</strong>. Screening targets: stereo RMS &lt; 0.5 px, relative angle 30&ndash;60&deg;. RMS tells you the fit matched the corners, not that the parameters are determined, so verify the baseline against your physical setup (<Link href="/manual/calibration-quality#judging" className="underline">Calibration Quality</Link>).</span></li>
               <li className="flex gap-3"><span className="font-bold text-soton-gold flex-shrink-0 w-5">4.</span><span>Run PIV on <em>both cameras</em> first (<code className="bg-white/60 px-1.5 py-0.5 rounded text-sm">pivtools-cli instantaneous</code> or <code className="bg-white/60 px-1.5 py-0.5 rounded text-sm">ensemble</code>).</span></li>
               <li className="flex gap-3"><span className="font-bold text-soton-gold flex-shrink-0 w-5">5.</span><span>Click <strong>Reconstruct 3D vectors</strong> (GUI) or run <code className="bg-white/60 px-1.5 py-0.5 rounded text-sm">pivtools-cli apply-stereo</code> to produce <code className="bg-white/60 px-1.5 py-0.5 rounded text-sm">ux</code>, <code className="bg-white/60 px-1.5 py-0.5 rounded text-sm">uy</code>, <code className="bg-white/60 px-1.5 py-0.5 rounded text-sm">uz</code>.</span></li>
@@ -604,8 +604,8 @@ methods:
             </div>
             <p className="text-gray-700 mb-4">
               Because composition has no joint reprojection step, there is no stereo RMS for this
-              board -- the results card shows the two per-camera RMS values plus the self-calibration
-              residual disparity. A stepped board is strictly a two-camera pair; there is no
+              board -- the model card shows the two per-camera RMS values, and the Self-Calibration panel
+              shows the residual disparity. A stepped board is strictly a two-camera pair; there is no
               multi-camera stitching. The camera model is pinhole only.
             </p>
 
@@ -917,7 +917,6 @@ methods:
                 "Complete stereo calibration on the Stereo tab",
                 "Open the Self-Calibration panel below the stereo model results",
                 "Select the PIV dataset (base path) providing the particle images",
-                "Preview the dewarp alignment (red-cyan overlay shows before/after)",
                 "Set number of images, window size, and overlap",
                 "Click \"Run Self-Calibration\" to start the iterative process",
                 "Review convergence history, final RMS disparity, and the diagnostic figures",
@@ -961,15 +960,27 @@ methods:
             <p className="text-gray-700 text-lg leading-relaxed mb-6">
               Stereo calibration uses two CLI steps: <strong>detect</strong> targets to generate
               a stereo model, then <strong>apply-stereo</strong> to reconstruct 3D velocities. The
-              board comes from the source&apos;s settings.yaml; there is no board flag.
+              board kind comes from the source&apos;s settings.yaml; there is no board flag.{' '}
+              <code className="bg-gray-100 px-1 rounded text-sm">detect-stereo</code> also takes{' '}
+              <code className="bg-gray-100 px-1 rounded text-sm">--image-format</code>,{' '}
+              <code className="bg-gray-100 px-1 rounded text-sm">--dt</code> and the ChArUco geometry overrides{' '}
+              <code className="bg-gray-100 px-1 rounded text-sm">--squares-h</code>,{' '}
+              <code className="bg-gray-100 px-1 rounded text-sm">--squares-v</code>,{' '}
+              <code className="bg-gray-100 px-1 rounded text-sm">--square-size</code> (metres),{' '}
+              <code className="bg-gray-100 px-1 rounded text-sm">--marker-ratio</code>,{' '}
+              <code className="bg-gray-100 px-1 rounded text-sm">--aruco-dict</code> and{' '}
+              <code className="bg-gray-100 px-1 rounded text-sm">--min-corners</code>, which are refused on a
+              dot board (see the <a href="/manual/cli-reference" className="underline">CLI Reference</a>).
             </p>
 
             <h3 className="text-xl font-bold text-gray-900 mb-3">Step 1: Generate Stereo Model</h3>
             <CodeBlock
               title="Detection Commands"
-              code={`# Stereo detection on the board in settings.yaml (ChArUco or a flat
-# preset). Camera 1's datum clicks saved by the GUI, else the typed
-# origin, place the frame. A stepped board is refused: use the GUI.
+              code={`# Stereo detection on the board in settings.yaml: ChArUco, or a flat
+# dot board (a preset, or a custom board with the clicks saved by the
+# GUI). The datum clicks the GUI saved on the pair's first camera,
+# else the typed origin, place the frame. A stepped board is refused:
+# use the GUI.
 pivtools-cli detect-stereo
 
 # Specify the camera pair explicitly
@@ -1015,7 +1026,7 @@ pivtools-cli self-calibrate --camera-pair 1,2 \\
                   {[
                     { flag: "--source", desc: "Calibration source dir (where the models live)", def: "From config" },
                     { flag: "--camera-pair", desc: "Camera pair as \"1,2\"", def: "rig.camera_pair in settings.yaml" },
-                    { flag: "--dt", desc: "Time between frames (seconds)", def: "From model / settings" },
+                    { flag: "--dt", desc: "Time between frames (seconds)", def: "The dt stamped in the model" },
                     { flag: "--all-paths", desc: "Derive every base_path from config (like the GUI)", def: "off" },
                     { flag: "--type-name", desc: "PIV result type for --all-paths: instantaneous or ensemble", def: "rig.piv_type in settings.yaml" },
                     { flag: "--interpolator", desc: "Resample kernel: linear, cubic or lanczos", def: "rig.interpolator in settings.yaml" },
@@ -1039,8 +1050,8 @@ pivtools-cli self-calibrate --camera-pair 1,2 \\
                 The error says which.
               </p>
               <p className="text-yellow-700 text-sm mt-2">
-                Every apply reads the source&apos;s settings.yaml, which gives the interpolator, the camera pair, the
-                model type and the result type, so a source with no settings.yaml is refused whatever the flags:
+                Every apply reads the source&apos;s settings.yaml, which gives the interpolator, the camera pair and the
+                result type, so a source with no settings.yaml is refused whatever the flags:
                 &quot;apply-stereo: No calibration settings for source &apos;D:\data\calib&apos; (expected
                 D:\data\calib\calibration\settings.yaml). Open this source in the GUI Calibration tab (which seeds and
                 saves settings) or run &apos;pivtools-cli init-settings --source &quot;D:\data\calib&quot;&apos; and fill in
