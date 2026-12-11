@@ -252,12 +252,11 @@ export default function CLIReferencePage() {
     },
     {
       command: 'pivtools-cli detect-joint',
-      description: "Joint multi-camera shared-board solve (DaVis-equivalent) on the board in the source's settings.yaml. It labels the images from what the GUI saved in the joint inputs.mat: the datum clicks on the rig's lowest-numbered camera (camera 1 on most rigs), the ties, the placements and the skipped images, with the world frame on the Datum view (rig.datum_frame in settings.yaml). A ChArUco board, or a preset whose fiducials label every image, needs nothing saved. It lists the images it leaves out: refused images as not usable, and images that need clicks and have no tie or placement as not solved. A stepped board is refused: solve a stepped rig in the GUI",
+      description: "Joint multi-camera shared-board solve (DaVis-equivalent) on the board in the source's settings.yaml. It labels the images from what the GUI saved in the joint inputs.mat: the datum clicks on the rig's lowest-numbered camera (camera 1 on most rigs), the ties, the placements and the skipped images, with the world frame on the Datum view (rig.datum_frame in settings.yaml). A ChArUco board, or a preset whose fiducials label every image, needs nothing saved. It lists the images it leaves out: refused images as not usable, and images that need clicks and have no tie or placement as not solved. The pinhole solve always fits the standard lens model with a fixed aspect ratio (fx = fy), as the GUI multi-camera solve does, whatever the settings.yaml fit block says. A stepped board is refused: solve a stepped rig in the GUI",
       options: [
         { flag: '--cameras', description: 'Comma-separated cameras, e.g. "1,2,3" (default: from config)' },
         { flag: '--source', description: 'Calibration source directory' },
         { flag: '--model-type', description: 'pinhole (shared released board) or polynomial' },
-        { flag: '--distortion', description: 'standard only. The pinhole joint solve always uses the standard model with fx = fy, as the GUI multi-camera solve does, whatever the settings.yaml fit block says' },
         { flag: '--n-views', description: 'Number of calibration views to use' },
         { flag: '--image-format', description: 'Calibration image format override' },
         { flag: '--squares-h / --squares-v / --square-size / --marker-ratio / --aruco-dict / --min-corners', description: 'ChArUco geometry overrides (square size in metres). Refused on a dot board, whose geometry comes from settings.yaml only' },
