@@ -218,7 +218,7 @@ export default function CLIReferencePage() {
         { flag: '--distortion', description: 'standard | rational | tilted' },
         { flag: '--n-views', description: 'Number of calibration views to use' },
         { flag: '--image-format', description: 'Calibration image format override' },
-        { flag: '--squares-h / --squares-v / --square-size / --marker-ratio / --aruco-dict / --min-corners', description: 'ChArUco geometry overrides (square size in metres)' },
+        { flag: '--squares-h / --squares-v / --square-size / --marker-ratio / --aruco-dict / --min-corners', description: 'ChArUco geometry overrides (square size in metres). Refused on a dot board, whose geometry comes from settings.yaml only' },
         { flag: '--dt', description: 'Frame dt stamped into the model (default: rig.dt)' },
         { flag: '--no-figures', description: 'Skip the archival proof figures saved beside the model' },
         { flag: '--force', description: 'Re-detect even when the stored detections match. The model is always re-solved. An inputs.mat made by an older PIVTOOLs or damaged, otherwise refused, is replaced and its clicks are not used' },
@@ -231,13 +231,16 @@ export default function CLIReferencePage() {
     },
     {
       command: 'pivtools-cli detect-stereo',
-      description: "Detect the board in the source's settings.yaml across a stereo pair and generate a stereo model. The same-dot clicks the GUI saved in both cameras tie the views that need them. Camera 1's datum clicks, else the typed origin, place the frame. A stepped board is refused: calibrate it in the GUI",
+      description: "Detect the board in the source's settings.yaml across a stereo pair and generate a stereo model. The same-dot clicks the GUI saved in both cameras tie the views that need them. The datum clicks on the pair's first camera (camera 1 on most rigs), else the typed origin, place the frame. A stepped board is refused: calibrate it in the GUI",
       options: [
-        { flag: '--camera-pair', description: 'Camera pair as "1,2" (default: from config)' },
+        { flag: '--camera-pair', description: 'Camera pair as "1,2" (default: rig.camera_pair in the source\'s settings.yaml, else 1,2)' },
         { flag: '--source', description: 'Calibration source directory' },
         { flag: '--model-type', description: 'pinhole only. Any other value is refused' },
         { flag: '--distortion', description: 'standard | rational | tilted' },
         { flag: '--n-views', description: 'Number of calibration views to use' },
+        { flag: '--image-format', description: 'Calibration image format override' },
+        { flag: '--squares-h / --squares-v / --square-size / --marker-ratio / --aruco-dict / --min-corners', description: 'ChArUco geometry overrides (square size in metres). Refused on a dot board, whose geometry comes from settings.yaml only' },
+        { flag: '--dt', description: 'Frame dt stamped into the model (default: rig.dt)' },
         { flag: '--no-figures', description: 'Skip the archival proof figures' },
         { flag: '--force', description: 'Re-detect even when the stored detections match. The model is always re-solved. An inputs.mat made by an older PIVTOOLs or damaged, otherwise refused, is replaced and its clicks are not used' },
       ],
@@ -249,13 +252,16 @@ export default function CLIReferencePage() {
     },
     {
       command: 'pivtools-cli detect-joint',
-      description: "Joint multi-camera shared-board solve (DaVis-equivalent) on the board in the source's settings.yaml. It labels the images from what the GUI saved in the joint inputs.mat: camera 1's datum clicks, the ties, the placements and the skipped images, with the world frame on the Datum view (rig.datum_frame in settings.yaml). A ChArUco board, or a preset whose fiducials label every image, needs nothing saved. It lists the images it leaves out: refused images as not usable, and images that need clicks and have no tie or placement as not solved. A stepped board is refused: solve a stepped rig in the GUI",
+      description: "Joint multi-camera shared-board solve (DaVis-equivalent) on the board in the source's settings.yaml. It labels the images from what the GUI saved in the joint inputs.mat: the datum clicks on the rig's lowest-numbered camera (camera 1 on most rigs), the ties, the placements and the skipped images, with the world frame on the Datum view (rig.datum_frame in settings.yaml). A ChArUco board, or a preset whose fiducials label every image, needs nothing saved. It lists the images it leaves out: refused images as not usable, and images that need clicks and have no tie or placement as not solved. A stepped board is refused: solve a stepped rig in the GUI",
       options: [
         { flag: '--cameras', description: 'Comma-separated cameras, e.g. "1,2,3" (default: from config)' },
         { flag: '--source', description: 'Calibration source directory' },
         { flag: '--model-type', description: 'pinhole (shared released board) or polynomial' },
-        { flag: '--distortion', description: 'standard (the pinhole joint solve is DaVis pinhole only)' },
+        { flag: '--distortion', description: 'standard only. The pinhole joint solve always uses the standard model with fx = fy, as the GUI multi-camera solve does, whatever the settings.yaml fit block says' },
         { flag: '--n-views', description: 'Number of calibration views to use' },
+        { flag: '--image-format', description: 'Calibration image format override' },
+        { flag: '--squares-h / --squares-v / --square-size / --marker-ratio / --aruco-dict / --min-corners', description: 'ChArUco geometry overrides (square size in metres). Refused on a dot board, whose geometry comes from settings.yaml only' },
+        { flag: '--dt', description: 'Frame dt stamped into the model (default: rig.dt)' },
         { flag: '--board-release', description: 'Released-board DOF: full3d | z_only | none (default: full3d)' },
         { flag: '--force', description: 'Replace an inputs.mat made by an older PIVTOOLs or damaged, which is otherwise refused. Its saved datum clicks, origin, ties, placements and skips are not used. Every view is always detected' },
       ],
@@ -303,7 +309,7 @@ export default function CLIReferencePage() {
         { flag: '--uncalibrated-dir / --calibrated-dir', description: 'Explicit input/output vector directories (instead of --all-paths)' },
         { flag: '--all-paths', description: 'Derive every base_path x camera from config (like the GUI). With the stereo method this applies the stereo model. For explicit directories use apply-stereo' },
         { flag: '--type-name', description: "PIV result type --all-paths calibrates, instantaneous or ensemble (default: rig.piv_type in the source's settings.yaml)" },
-        { flag: '--model-type', description: 'pinhole | polynomial | polynomial3d | scale_factor' },
+        { flag: '--model-type', description: 'pinhole | polynomial | polynomial3d | scale_factor (default: methods.planar.model_type in settings.yaml, polynomial3d on a stepped board; for a scale factor the single record present, refused if there are several)' },
       ],
       examples: [
         'pivtools-cli apply-calibration --method planar --all-paths',
@@ -316,16 +322,16 @@ export default function CLIReferencePage() {
       command: 'pivtools-cli apply-stereo',
       description: "Stereo 3D reconstruction (ux, uy, uz). Reads the source's settings.yaml and is refused without one, whatever the flags",
       options: [
-        { flag: '--camera-pair', description: 'Camera pair as "1,2" (default: from config)' },
+        { flag: '--camera-pair', description: 'Camera pair as "1,2", which picks the stereo model applied (default: rig.camera_pair in the source\'s settings.yaml)' },
         { flag: '--source', description: "Calibration source directory; the board comes from its settings.yaml" },
-        { flag: '--dt', description: 'Time between frames (s)' },
-        { flag: '--interpolator', description: "Cam2 resample kernel: linear | cubic | lanczos (default: rig.interpolator in the source's settings.yaml, which apply-stereo always needs: it also gives the camera pair and the model type)" },
+        { flag: '--dt', description: 'Time between frames (s) (default: the dt stamped in the model)' },
+        { flag: '--interpolator', description: "Cam2 resample kernel: linear | cubic | lanczos (default: rig.interpolator in the source's settings.yaml, which apply-stereo always needs: it also gives the camera pair)" },
         { flag: '--uncalibrated-dir-cam1', description: 'Explicit camera-1 uncalibrated vector directory' },
         { flag: '--uncalibrated-dir-cam2', description: 'Explicit camera-2 uncalibrated vector directory' },
         { flag: '--calibrated-dir', description: 'Explicit calibrated vector directory (instead of --all-paths)' },
         { flag: '--all-paths', description: 'Derive every base_path from config (like the GUI)' },
         { flag: '--type-name', description: "PIV result type --all-paths calibrates, instantaneous or ensemble (default: rig.piv_type in the source's settings.yaml)" },
-        { flag: '--model-type', description: 'pinhole or polynomial3d' },
+        { flag: '--model-type', description: 'pinhole or polynomial3d (default: pinhole)' },
         { flag: '--z-world', description: 'Light-sheet plane Z in mm (default: the self-calibration value stored in the record, else 0.0)' },
         { flag: '--tilt-x', description: 'Sheet tilt about X in radians, not degrees' },
         { flag: '--tilt-y', description: 'Sheet tilt about Y in radians, not degrees' },
@@ -340,7 +346,7 @@ export default function CLIReferencePage() {
       command: 'pivtools-cli self-calibrate',
       description: 'Stereo self-calibration to correct laser-sheet misalignment (Wieneke disparity minimisation)',
       options: [
-        { flag: '--camera-pair', description: 'Camera pair as "1,2" (default: from config)' },
+        { flag: '--camera-pair', description: 'Camera pair as "1,2" (default: rig.camera_pair in the source\'s settings.yaml, else 1,2)' },
         { flag: '--source', description: "Calibration source directory (stereo model location). The board comes from its settings.yaml; a stepped board is refused" },
         { flag: '--base-path-idx', description: 'Index into config.base_paths for the particle images' },
         { flag: '--n-images', description: 'Number of frame pairs to correlate' },
@@ -362,7 +368,7 @@ export default function CLIReferencePage() {
       options: [
         { flag: '--method', description: 'planar | scale_factor (default: calibration.active, which must then be set); stereo is refused' },
         { flag: '--source', description: 'Calibration source directory (models live here)' },
-        { flag: '--model-type', description: 'pinhole | polynomial | polynomial3d | scale_factor' },
+        { flag: '--model-type', description: 'pinhole | polynomial | polynomial3d | scale_factor (default: methods.planar.model_type in settings.yaml, polynomial3d on a stepped board; for a scale factor the single record present, refused if there are several)' },
       ],
       examples: [
         'pivtools-cli global-frame --method scale_factor',
@@ -839,8 +845,12 @@ How to fix each kind of problem: https://www.piv.tools/manual/cli-reference#conf
                 Reset settings keeps the old file beside your models as{' '}
                 <code className="bg-yellow-100 px-1 rounded">settings.refused-&lt;date&gt;.yaml</code> and rebuilds the
                 form from the calibration models in the source that this version reads; the tab lists any it could not
-                read. The models and images are not touched. The image settings go back to their defaults, so
-                pick the calibration images again, check the board, then save. Show problems lists the lines below; Cancel leaves a
+                read. The models and images are not touched. The board, the camera model, dt, the Datum view, the
+                number of views and the cameras come back from the newest models (on ChArUco the minimum corner count
+                too). Everything else goes back to its default: the other image settings, the fit settings, the
+                interpolator, the data type and the Global Coordinates picks. Pick the calibration images again, check
+                the board (a preset comes back as a custom board of its geometry: pick the preset again), then save.
+                Show problems lists the lines below; Cancel leaves a
                 banner with Reset settings and Retry, for a file you fix by hand.
               </p>
               <p className="text-yellow-800 text-sm">

@@ -162,7 +162,7 @@ export default function GlobalCoordinatesPage() {
               <li className="flex gap-3"><span className="font-bold text-soton-gold flex-shrink-0 w-5">2.</span><span>On <strong>Camera 1</strong>: click <strong>Set Origin</strong> and click your physical (0,0) reference point. Enter the physical X/Y in mm if it&apos;s not literally at (0,0).</span></li>
               <li className="flex gap-3"><span className="font-bold text-soton-gold flex-shrink-0 w-5">3.</span><span>Still on Camera 1: click <strong>Pick F1</strong> and click a feature visible in both Camera 1 and Camera 2. Navigate to Camera 2 and click the same physical point with Pick F1.</span></li>
               <li className="flex gap-3"><span className="font-bold text-soton-gold flex-shrink-0 w-5">4.</span><span>For more cameras, each middle camera picks F1 (shared with the previous camera) and F2 (shared with the next). The last camera only needs F1.</span></li>
-              <li className="flex gap-3"><span className="font-bold text-soton-gold flex-shrink-0 w-5">5.</span><span>Click <strong>Compute + Save Global Frame</strong> to bake the shared offset into every camera model. Only then does <strong>Calibrate Vectors</strong> emit coordinates in the shared frame. There is no mirror or flip control here: the axis directions come from each camera&apos;s own calibration.</span></li>
+              <li className="flex gap-3"><span className="font-bold text-soton-gold flex-shrink-0 w-5">5.</span><span>Click <strong>Compute + Save Global Frame</strong> to bake the shared offset into every camera model. Only then does an <strong>Apply</strong> emit coordinates in the shared frame. There is no mirror or flip control here: the axis directions come from each camera&apos;s own calibration.</span></li>
             </ol>
           </motion.div>
 
@@ -251,10 +251,11 @@ export default function GlobalCoordinatesPage() {
               <code className="bg-gray-100 px-1 rounded text-sm">inputs.mat</code> beside the model.
             </p>
             <p className="text-gray-700 mb-4">
-              The world frame is set on camera 1 at the <strong>Datum view</strong> (the box in the Detect
-              section, <code className="bg-gray-100 px-1 rounded text-sm">rig.datum_frame</code> in
-              settings.yaml), on every board. Camera 1 sets the frame and the layout every saved grid
-              follows. With the pinhole model only camera 1 must see the board there; with the polynomial
+              The world frame is set on the rig&apos;s lowest-numbered camera (camera 1 on most rigs) at the{' '}
+              <strong>Datum view</strong> (the box in the Detect section,{' '}
+              <code className="bg-gray-100 px-1 rounded text-sm">rig.datum_frame</code> in settings.yaml), on every
+              board. That camera sets the frame and the layout every saved grid follows, and the datum clicks
+              belong to it. With the pinhole model only that camera must see the board there; with the polynomial
               every camera must, its image there labelled. Click its origin, +X and +Y dots (corners on
               ChArUco) on that row to set the frame yourself; otherwise the frame is the board&apos;s own and
               you type the world X, Y of its origin in mm in the Frame section and save it; blank is (0, 0).
@@ -263,7 +264,7 @@ export default function GlobalCoordinatesPage() {
               run, GUI or CLI, uses it. With datum clicks, the clicks carry the origin.
             </p>
             <p className="text-gray-700 mb-4">
-              On ChArUco the board&apos;s own frame is the image default on camera 1&apos;s datum view: +X
+              On ChArUco the board&apos;s own frame is the image default on that camera&apos;s datum view: +X
               along the board axis nearest image-right, +Y along the one nearest image-up, origin at the
               inner corner at the bottom left of the board as seen there. The corner ids label every image,
               so there is nothing to tie.
@@ -293,7 +294,8 @@ export default function GlobalCoordinatesPage() {
               <p className="text-yellow-700 text-sm">
                 <code className="bg-yellow-100 px-1 rounded">detect-joint</code> makes no clicks of its own.
                 It reads what the GUI saved in <code className="bg-yellow-100 px-1 rounded">inputs.mat</code>:
-                camera 1&apos;s datum clicks, the ties, the placements and the skipped images, with the Datum
+                the datum clicks on the rig&apos;s lowest-numbered camera (camera 1 on most rigs), the ties, the
+                placements and the skipped images, with the Datum
                 view from settings.yaml. A rig the board labels by itself (ChArUco, or a preset whose
                 fiducials label every image) needs nothing saved and runs headless from the start.
               </p>
