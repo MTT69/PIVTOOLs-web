@@ -119,8 +119,8 @@ const judgingRows = [
     note: "Screening only. High means something is wrong. Low proves nothing about the parameters.",
   },
   {
-    field: "per_camera_rms / cam_rms",
-    where: "joint, stereo, mono",
+    field: "camera_models.cam_rms / rms",
+    where: "joint (cam_rms), stereo and mono (rms)",
     meaning: "The same, per camera",
     note: "A camera well above the others has a detection or focus problem, or its rig pose moved between views.",
   },
@@ -190,8 +190,8 @@ const modelFileRows = {
     { field: "cameras, camera_models", meaning: "Camera numbers and one camera block per camera (the rig pose in the datum board frame)" },
     { field: "board_index, board_xyz", meaning: "Global grid index and released position of every board point, mm" },
     { field: "board_release, spacing_mm", meaning: "Which board coordinates were freed (full3d, z_only, none) and the nominal pitch" },
-    { field: "per_camera_rms, rms_px", meaning: "Reprojection RMS per camera and overall" },
-    { field: "pose_diversity", meaning: "The diagnostic block. Parallel arrays ordered by its own cameras field; empty when the record predates it" },
+    { field: "rms_px", meaning: "Reprojection RMS over the whole rig. Each camera's RMS is cam_rms inside its camera_models block" },
+    { field: "pose_diversity", meaning: "The diagnostic block, always present and complete. Parallel arrays ordered by its own cameras field. A file without it, or missing one of its fields, was made by an older PIVTOOLs and is refused: regenerate it" },
     { field: "world_frame, board_meta, contract_version", meaning: "The world frame (its origin, axes and where it came from: clicks, the board's fiducials or the ChArUco image default); the solve inputs plus converged, n_board_dots and cross_camera_board_agreement_mm; and the file-format version (2)" },
   ],
 };
@@ -416,9 +416,10 @@ export default function CalibrationQualityPage() {
                 <strong>Reported baselines changed in this release.</strong> Camera positions
                 and baselines from the joint solve are now constrained over every view rather
                 than read from one, so they are worth checking against the rig. Joint models
-                saved before this release used a free pose per view and must be re-run; the
-                stored file has no <code className="bg-blue-100 px-1 rounded">pose_diversity</code>{' '}
-                block, which is how you can tell.
+                saved before this release used a free pose per view and have no{' '}
+                <code className="bg-blue-100 px-1 rounded">pose_diversity</code> block, so they are
+                refused when read (&quot;missing field &apos;pose_diversity&apos; — written by an older
+                build; regenerate it&quot;): re-run the calibration.
               </p>
             </div>
           </Section>

@@ -405,7 +405,7 @@ pivtools-cli detect-joint --cameras 1,2,3 \\
                 <tbody className="divide-y divide-gray-100">
                   {[
                     { field: "rms_px", meaning: "Reprojection RMS over every corner, camera and view. Expect it above the rms after alternation (printed on the CLI stages line, not stored): the final bundle holds the cameras on one rigid rig, and a rigid rig cannot follow a camera that crept between views" },
-                    { field: "per_camera_rms / cam_rms", meaning: "The same per camera. One camera well above the others has a detection, focus, or rig-motion problem" },
+                    { field: "camera_models.cam_rms", meaning: "The same per camera, inside each camera's block. One camera well above the others has a detection, focus, or rig-motion problem" },
                     { field: "board_meta.converged", meaning: "The pose / board-release alternation met its tolerance. Always 0 under board_release: none, because nothing alternates; that is not a failure" },
                     { field: "board_meta.n_board_dots", meaning: "Size of the shared board (every point any camera detected), not the released count; the CLI prints released rows out of this total" },
                     { field: "board_meta.cross_camera_board_agreement_mm", meaning: "Exactly 0.0 by construction. Not a check" },
