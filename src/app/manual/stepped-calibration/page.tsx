@@ -157,7 +157,7 @@ export default function SteppedCalibrationPage() {
                     <td className="px-6 py-4 text-sm font-medium text-gray-900">Planar</td>
                     <td className="px-6 py-4 text-sm font-mono text-soton-blue">planar</td>
                     <td className="px-6 py-4 text-sm text-gray-600">One camera, or a multi-camera rig solved jointly; 2C vectors</td>
-                    <td className="px-6 py-4 text-sm text-gray-600">3D polynomial (default) or pinhole, per camera</td>
+                    <td className="px-6 py-4 text-sm text-gray-600">3D polynomial (default) or pinhole, per camera; pinhole only on two or more cameras</td>
                   </tr>
                   <tr className="bg-gray-50">
                     <td className="px-6 py-4 text-sm font-medium text-gray-900">Stereo</td>
@@ -423,7 +423,9 @@ methods:
               The steps below are for one camera. The default model is the 3D polynomial, fitted on the
               datum view&apos;s two levels (at least 20 labelled dots); pinhole is the alternative, with
               5 or more views suggested. With two or more cameras the Planar tab solves the rig jointly on
-              a stepped board too: see{' '}
+              a stepped board too, with the pinhole model only (the multi-camera polynomial maps one plane per
+              camera), and a camera with 1 or 2 labelled images holds k2 at 0 unless you untick{' '}
+              <strong>Pin k2</strong>: see{' '}
               <a href="/manual/planar-calibration#multi-camera" className="underline">Two or More Cameras</a>.
             </p>
             <ol className="space-y-2 mb-6">
@@ -454,8 +456,10 @@ methods:
             <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-6">
               <p className="text-yellow-800 text-sm">
                 <strong>Stepped-board detection has no command-line equivalent.</strong> The detect
-                commands read the board from settings.yaml and refuse a stepped board with
-                &quot;calibrate a stepped board in the GUI&quot;. Calibrate on the Planar or Stereo tab.
+                commands, <code className="bg-yellow-100 px-1 rounded">detect-joint</code> included, read
+                the board from settings.yaml and refuse a stepped board with &quot;calibrate a stepped board
+                in the GUI&quot;. Calibrate on the Planar tab (one camera or a multi-camera rig) or the Stereo
+                tab.
                 Once a model is saved, the CLI can apply it like any other.
               </p>
             </div>

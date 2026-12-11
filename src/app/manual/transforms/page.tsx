@@ -278,8 +278,8 @@ export default function TransformsPage() {
                   {[
                     { step: "1", action: "Select a calibrated instantaneous, ensemble, or merged data source." },
                     { step: "2", action: "Expand the Transforms panel and click operation buttons to build a queue." },
-                    { step: "3", action: "The current frame preview updates immediately. Navigate frames to verify." },
-                    { step: "4", action: "Click \"Apply to All Frames\". The list on the frame on screen is applied once to every frame's original data, so transforms clicked on other frames are replaced rather than added, and config.yaml's list for that camera is set to the same list." },
+                    { step: "3", action: "The current frame preview updates immediately. One frame holds a preview at a time: a preview started on a second frame while another frame holds one is refused, so apply it to all frames or clear it first." },
+                    { step: "4", action: "Click \"Apply to All Frames\". The list on the frame on screen is applied once to every frame of each camera chosen, to the data each frame held before any preview. Each file records the list it now holds, counted from the data the run was made with, and each transformed camera's list in config.yaml is set to that list, so the CLI finds those files already transformed." },
                     { step: "5", action: "Use \"Clear Transforms\" to restore the original data and empty the pending queue." },
                   ].map((row, index) => (
                     <tr key={index} className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
@@ -333,6 +333,17 @@ pivtools-cli transform --source-endpoint merged -o flip_lr
 # Process specific paths only
 pivtools-cli transform -p 0,1`}
             />
+
+            <div className="bg-blue-50 rounded-lg p-4 border-l-4 border-blue-400 mb-6">
+              <p className="text-blue-700 text-sm">
+                <strong>Running it twice does not stack.</strong> The list is applied to the data the run was
+                made with; a preview a frame holds is put back first. A file already transformed with the same
+                list (after simplification) is left as it is, and the run reports how many. A file transformed
+                with another list is refused, naming the file, the list it holds and the list asked for, and
+                nothing in that tree is written: transform it further in the vector viewer, or re-run the step
+                that made the run. Every file is checked before any is written.
+              </p>
+            </div>
 
             <div className="bg-blue-50 rounded-lg p-4 border-l-4 border-blue-400 mb-6">
               <p className="text-blue-700 text-sm">

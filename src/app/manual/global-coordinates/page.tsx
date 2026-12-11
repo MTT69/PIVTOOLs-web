@@ -234,7 +234,7 @@ export default function GlobalCoordinatesPage() {
               "The shared world frame is intrinsic to the solve, not baked on afterwards",
               "No world_offset_mm and no separate alignment step -- there is nothing to align",
               "Cross-camera agreement is 0 by construction of the formulation, not by measurement (DaVis-matching)",
-              "Traverse rigs calibrate: a camera need not see the datum view, only a connected chain of shared views across the rig",
+              "Traverse rigs calibrate with the pinhole model: a camera need not see the datum view, only a connected chain of shared views across the rig. The polynomial fits each camera on its own datum-view image, so every camera must see it",
             ]} />
 
             <h3 className="text-xl font-bold text-gray-900 mb-3">In the GUI</h3>
@@ -254,7 +254,8 @@ export default function GlobalCoordinatesPage() {
               The world frame is set on camera 1 at the <strong>Datum view</strong> (the box in the Detect
               section, <code className="bg-gray-100 px-1 rounded text-sm">rig.datum_frame</code> in
               settings.yaml), on every board. Camera 1 sets the frame and the layout every saved grid
-              follows. Only camera 1 must see the board there. Click its origin, +X and +Y dots (corners on
+              follows. With the pinhole model only camera 1 must see the board there; with the polynomial
+              every camera must, its image there labelled. Click its origin, +X and +Y dots (corners on
               ChArUco) on that row to set the frame yourself; otherwise the frame is the board&apos;s own and
               you type the world X, Y of its origin in mm in the Frame section and save it; blank is (0, 0).
               The typed origin is stored in{' '}
@@ -308,6 +309,15 @@ pivtools-cli detect-joint --cameras 1,2,3 \\
     --board-release full3d`}
             />
 
+            <p className="text-gray-700 mb-4">
+              The run names every image it leaves out, in two lists: images the detector refused are &quot;not
+              usable&quot;, and images that need clicks but have no saved tie or placement are listed as
+              &quot;need clicks and have no tie or
+              placement, so they are not solved&quot;. A skipped image is your choice and is in neither list. A
+              camera with no image detected or needing clicks is refused before the solve. A stepped board is
+              refused: solve a stepped rig in the GUI.
+            </p>
+
             <div className="overflow-x-auto mb-6">
               <table className="min-w-full bg-white rounded-lg overflow-hidden shadow-sm border border-gray-200">
                 <thead className="bg-gray-100">
@@ -323,7 +333,7 @@ pivtools-cli detect-joint --cameras 1,2,3 \\
                     { flag: "--source", desc: "Calibration source; the board comes from its settings.yaml", def: "—" },
                     { flag: "--model-type", desc: "pinhole | polynomial", def: "methods.planar.model_type in the source's settings.yaml (polynomial in a new file)" },
                     { flag: "--board-release", desc: "full3d | z_only | none -- how much of the board geometry is freed", def: "full3d" },
-                    { flag: "--force", desc: "Replace an inputs.mat made by an older PIVTOOLs or damaged, which is otherwise refused. Its saved datum clicks, origin, ties and skips are not used", def: "Off" },
+                    { flag: "--force", desc: "Replace an inputs.mat made by an older PIVTOOLs or damaged, which is otherwise refused. Its saved datum clicks, origin, ties, placements and skips are not used", def: "Off" },
                   ].map((row, idx) => (
                     <tr key={idx} className={idx % 2 === 0 ? "bg-white" : "bg-gray-50"}>
                       <td className="px-4 py-4 text-sm font-mono text-soton-blue">{row.flag}</td>

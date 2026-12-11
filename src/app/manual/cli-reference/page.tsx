@@ -249,7 +249,7 @@ export default function CLIReferencePage() {
     },
     {
       command: 'pivtools-cli detect-joint',
-      description: "Joint multi-camera shared-board solve (DaVis-equivalent) on the board in the source's settings.yaml. It labels the images from what the GUI saved in the joint inputs.mat: camera 1's datum clicks, the ties, the placements and the skipped images, with the world frame on the Datum view (rig.datum_frame in settings.yaml). A ChArUco board, or a preset whose fiducials label every image, needs nothing saved",
+      description: "Joint multi-camera shared-board solve (DaVis-equivalent) on the board in the source's settings.yaml. It labels the images from what the GUI saved in the joint inputs.mat: camera 1's datum clicks, the ties, the placements and the skipped images, with the world frame on the Datum view (rig.datum_frame in settings.yaml). A ChArUco board, or a preset whose fiducials label every image, needs nothing saved. It lists the images it leaves out: refused images as not usable, and images that need clicks and have no tie or placement as not solved. A stepped board is refused: solve a stepped rig in the GUI",
       options: [
         { flag: '--cameras', description: 'Comma-separated cameras, e.g. "1,2,3" (default: from config)' },
         { flag: '--source', description: 'Calibration source directory' },
@@ -257,7 +257,7 @@ export default function CLIReferencePage() {
         { flag: '--distortion', description: 'standard (the pinhole joint solve is DaVis pinhole only)' },
         { flag: '--n-views', description: 'Number of calibration views to use' },
         { flag: '--board-release', description: 'Released-board DOF: full3d | z_only | none (default: full3d)' },
-        { flag: '--force', description: 'Replace an inputs.mat made by an older PIVTOOLs or damaged, which is otherwise refused. Its saved datum clicks, origin, ties and skips are not used. Every view is always detected' },
+        { flag: '--force', description: 'Replace an inputs.mat made by an older PIVTOOLs or damaged, which is otherwise refused. Its saved datum clicks, origin, ties, placements and skips are not used. Every view is always detected' },
       ],
       examples: [
         'pivtools-cli detect-joint',
@@ -371,7 +371,7 @@ export default function CLIReferencePage() {
     },
     {
       command: 'pivtools-cli transform',
-      description: 'Apply geometric transforms to vector fields',
+      description: "Apply geometric transforms to vector fields. The list is applied to the data the run was made with; a file already transformed with that list is left as it is and reported, and one transformed with another list is refused by name, so running it twice does not stack",
       options: [
         { flag: '--camera', short: '-c', description: 'Camera number (default: all). Refused with the merged source, which is one tree for all cameras' },
         { flag: '--type-name', short: '-t', description: 'instantaneous | ensemble' },
