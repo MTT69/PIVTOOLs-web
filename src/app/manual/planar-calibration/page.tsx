@@ -823,7 +823,7 @@ methods:
             <h3 className="text-xl font-bold text-gray-900 mb-3">Two kinds of tie</h3>
             <ul className="text-gray-700 space-y-2 mb-4 list-disc pl-6">
               <li><strong>Another camera, the same board position.</strong> Both images show the board where it stood at that moment, so the three dots must be seen by both cameras: their fields of view must overlap.</li>
-              <li><strong>The same camera, another board position</strong> (marked <strong>moved board</strong>). The board moved between the two images, so you must recognise the same three physical dots in both, for example by counting from a board edge.</li>
+              <li><strong>Another board position, from any camera</strong> (marked <strong>moved board</strong>). The board moved between the two images, so you must recognise the same three physical dots in both, for example by counting from a board edge.</li>
             </ul>
             <p className="text-gray-700 mb-6">
               Side-by-side rigs whose cameras share no dots cannot use the first kind. Tie each camera along its
@@ -865,7 +865,7 @@ methods:
                 <tbody className="divide-y divide-gray-100">
                   {[
                     { col: "Camera, Image", shows: "Which image" },
-                    { col: "Labelled by", shows: "fiducials, datum clicks, tied to camera c image f, placed at column i, row j, or skipped. A moved board badge marks a tie to the same camera at another board position" },
+                    { col: "Labelled by", shows: "fiducials, datum clicks, tied to camera c image f, placed at column i, row j, or skipped. A moved board badge marks a tie to an image at another board position, from any camera" },
                     { col: "Dots", shows: "Dots (corners on ChArUco) the image gave the solve" },
                     { col: "RMS", shows: "The image's reprojection RMS in px (pinhole), or the in-plane fit RMS in mm (polynomial)" },
                     { col: "Left out because", shows: "Why an image is not in the solve, blank when it is" },
@@ -880,7 +880,7 @@ methods:
             </div>
             <p className="text-gray-700 mb-4">
               A pinhole solve that held k2 names the cameras (&quot;Radial k2 held fixed, not fitted, for camera
-              2: too few labelled images to fit it (the fix-k2 setting).&quot;), and their distortion reads
+              2: too few labelled images to fit it (the Hold k2 at 0 switch).&quot;), and their distortion reads
               &quot;(k2 fixed)&quot;.
             </p>
             <p className="text-gray-700 mb-6">
