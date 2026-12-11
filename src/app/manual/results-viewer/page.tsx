@@ -200,9 +200,10 @@ export default function ResultsViewerPage() {
                 </div>
                 <p className="text-yellow-700 text-sm">
                   Transforms and merging require calibrated data with physical coordinates. Statistics are not
-                  view-only here though: uncalibrated instantaneous data is the <em>only</em> source that can run the
-                  correlation-quality diagnostics, because the quality channels are dropped when calibration is
-                  applied. On an uncalibrated source the Statistics button reads <strong>Calculate Diagnostics</strong>.
+                  view-only here though: on an uncalibrated instantaneous source the Statistics button reads
+                  <strong> Calculate Diagnostics</strong> and runs the correlation-quality diagnostics. The viewer offers
+                  them nowhere else; a calibrated camera run computes them from config.yaml and the CLI (see{' '}
+                  <Link href="/manual/statistics#diagnostics" className="underline hover:text-yellow-900">Correlation Diagnostics</Link>).
                 </p>
               </div>
 
@@ -236,9 +237,10 @@ export default function ResultsViewerPage() {
                 <tbody className="divide-y divide-gray-100">
                   {[
                     { control: "Colormap", desc: "default, viridis, plasma, inferno, magma, cividis, jet, gray, and more" },
-                    { control: "Lower / Upper Limit", desc: "Manual colour bounds. Leave blank for automatic scaling per frame." },
+                    { control: "Lower / Upper Limit", desc: "Manual colour bounds. Leave both blank for automatic scaling per frame. Set one alone and the other comes from the frame. A lower limit that ends up above the upper one is refused." },
                     { control: "Auto-Calculate", desc: "Sets the limits to the 5th/95th percentiles of the selected variable in the pass the image draws, read from that variable's own files. That is the selected Run / Pass, or, in a file where it is empty, the next non-empty pass, exactly as the image does. Other passes, which sit on other grids, are not included, and the limits are recomputed when you change pass. A frame with no non-empty pass from the selected one on (every pass empty or all-NaN, such as a laser misfire) holds no finite values and is skipped, so the range is the same without it; when every sampled file is skipped there are no finite values and that is an error. Frame data (inst:) and per-frame statistics (inst_stat:) sample up to 50 files. Mean statistics (mean:) read mean_stats.mat and ensemble results (ens:) read ensemble_result.mat. Disabled for correlation-quality figures, which have no colour range. A failure, such as an unreadable file, a missing variable or a non-numeric variable, is shown under the limit controls and names the file." },
                     { control: "Frame Slider", desc: "Drag to any frame. Arrow buttons step +/-1. Play/Pause animates through frames as fast as they load (capped at ~3 FPS). Hidden for ensemble and statistics views, which hold one field rather than a frame sequence." },
+                    { control: "Source:", desc: "Takes the place of Camera: when a stereo source is shown. With one stereo pair it reads Stereo (3D). On a rig with more than one pair it picks the pair whose result is drawn, each item reading Stereo (3D): CamA and CamB with the two cameras' names. A pair without this result is listed, greyed out, with the reason." },
                     { control: "Run / Pass", desc: "Select which multi-pass PIV run to display (highest = most refined)." },
                     { control: "Axis Limits", desc: "X min/max, Y min/max. Blank = auto from coordinate data." },
                     { control: "X / Y Offset", desc: "Shift displayed coordinates without modifying data." },
@@ -272,12 +274,12 @@ export default function ResultsViewerPage() {
                   {[
                     { tool: "Magnifier", desc: "Circular 2.5x zoom lens that follows the cursor. Toggle on/off with the magnifier button. Useful for inspecting individual vectors and fine details." },
                     { tool: "Box Zoom", desc: "Drag a rectangle over the field to zoom to it. Toggle off to return to normal cursor behaviour." },
-                    { tool: "Hover Info", desc: "Displays coordinates (x, y in mm) and velocity components (ux, uy, uz if stereo) at the cursor position. Over a NaN vector it also decodes why that vector was rejected. Updates in real time as you move the mouse." },
+                    { tool: "Hover Info", desc: "Displays the coordinates as the plot draws its axes (mm when calibrated, px when uncalibrated, y+ in the wall-units view) and velocity components (ux, uy, uz if stereo) at the cursor position. Over a NaN vector it also decodes why that vector was rejected. Updates in real time as you move the mouse. A result folder without coordinates.mat is refused as damaged or incomplete, since every run writes it before correlating." },
                     { tool: "NaN Reason Legend", desc: "Colours each rejected vector by the reason it failed and lists those reasons beside the field. The instantaneous and ensemble pipelines use different code tables, so the legend switches to match the data you are viewing. An unrecognised code is rendered loudly rather than silently ignored." },
-                    { tool: "Wall Units", desc: "Enter a friction velocity and kinematic viscosity to redraw the axes in wall units (y+ and u+). This affects the display only and never modifies the stored data. Calibrated sources only." },
+                    { tool: "Wall Units", desc: "Enter a friction velocity and kinematic viscosity to redraw the axes in wall units (y+ and u+). Both are needed. This affects the display only and never modifies the stored data. Calibrated sources only." },
                     { tool: "Download Image", desc: "Saves the current vector field view as a PNG image file." },
                     { tool: "Copy to Clipboard", desc: "Copies the current view directly to the clipboard for pasting into documents or presentations." },
-                    { tool: "Datum Setting", desc: "Click \"Set New Datum\" to interactively choose a new coordinate origin. The cursor changes to a crosshair -- click any point to set (0, 0) there. Available in the Coordinates panel." },
+                    { tool: "Datum Setting", desc: "Click \"Set New Datum\" to interactively choose a new coordinate origin. The cursor changes to a crosshair -- click any point to set (0, 0) there. Available in the Coordinates panel. Refused while a transform preview is held on a frame of that camera: apply the preview to all frames or clear it first." },
                     { tool: "Corner Coordinates", desc: "Displays the physical coordinates of the four corners of the current field. Useful for verifying alignment after global coordinate adjustment." },
                   ].map((row, index) => (
                     <tr key={index} className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>

@@ -470,8 +470,8 @@ ensemble_piv:
                   {[
                     { setting: "fit_method", default: "kspace", desc: "'kspace' (Fourier-space one-stage joint LM fit: displacement, stresses, gain, noise floor). This is the only accepted value -- any other raises at config load." },
                     { setting: "kspace_shape", default: "gaussian", desc: "Displacement-PDF shape assumed by the fit. 'gaussian', or add quartic kurtosis terms with 'kx4', 'ky4' or 'kx4+ky4'. Use a quartic term when the displacement distribution is measurably non-Gaussian along that axis; the Gaussian assumption otherwise biases the stresses." },
-                    { setting: "kspace_floor", default: "coloured", desc: "Noise-floor model. 'coloured' fits an analytic N0*P(k) shaped by the imaging and processing pipeline. 'flat' is the pre-2026-07 constant floor, kept for reproducing older runs." },
-                    { setting: "envelope_divide", default: "false", desc: "Divide AA/BB/AB by the pair-count envelope before fitting. Off leaves the tent attenuation in place, which the fit accounts for. Set true only to reproduce pre-2026-07-27 results." },
+                    { setting: "kspace_floor", default: "coloured", desc: "Noise-floor model. 'coloured' fits an analytic N0*P(k) shaped by the imaging and processing pipeline. 'flat' is the constant floor of earlier versions, kept for reproducing older runs." },
+                    { setting: "envelope_divide", default: "false", desc: "Divide AA/BB/AB by the pair-count envelope before fitting. Off leaves the tent attenuation in place, which the fit accounts for. True divides it out before the fit, as earlier versions always did; use it only to reproduce an older run." },
                     { setting: "background_subtraction_method", default: "correlation", desc: "'correlation': R = <AB> - <A><B> (single-pass, memory efficient). 'image': R = <(A-\u03BCA)(B-\u03BCB)> (two-pass, more stable for k-space). 'window_mean': per-pair per-window mean subtraction inside the correlator. 'correlation+window_mean' / 'image+window_mean': stationary-background removal plus per-pair window-mean removal. 'correlation+dc_zero' / 'image+dc_zero': zero the DC bin after correlation in Fourier space, with no per-pair mean." },
                     { setting: "per_pair_normalization", default: "false", desc: "Equalises fluctuation-energy weighting across pairs. Only legal when background_subtraction_method is exactly 'window_mean' -- any combined mode raises." },
                     { setting: "gradient_correction", default: "false", desc: "Reynolds stress gradient correction near walls" },
@@ -820,11 +820,11 @@ ensemble_piv:
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
               <div className="bg-blue-50 rounded-lg p-4">
                 <h5 className="font-semibold text-gray-900 mb-2">Instantaneous feedback</h5>
-                <p className="text-gray-600 text-sm">Progress bar across all selected datasets with a <em>Dataset n of N</em> counter, live vector field preview of the dataset being written (variable selector, colormap), console logs.</p>
+                <p className="text-gray-600 text-sm">Progress bar across all selected datasets with a <em>Dataset n of N</em> counter, live vector field preview of the dataset being written (variable selector, colormap, lower and upper colour limits), console logs.</p>
               </div>
               <div className="bg-purple-50 rounded-lg p-4">
                 <h5 className="font-semibold text-gray-900 mb-2">Ensemble feedback</h5>
-                <p className="text-gray-600 text-sm">Status indicator + console logs only. No preview until all pairs are accumulated.</p>
+                <p className="text-gray-600 text-sm">Status indicator + console logs only. Ensemble runs have no live preview. The result is saved after each pass and opens in the Results tab once the whole run is complete.</p>
               </div>
             </div>
 

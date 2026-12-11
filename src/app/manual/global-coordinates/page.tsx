@@ -13,7 +13,6 @@ import {
   Info,
   Terminal,
   Layers,
-  Wand2,
   Gauge,
 } from 'lucide-react';
 import Navigation from '@/components/Navigation';
@@ -159,11 +158,11 @@ export default function GlobalCoordinatesPage() {
               <span className="text-sm text-gray-500 italic sm:ml-auto">opinionated defaults -- full reference below</span>
             </div>
             <ol className="space-y-2 text-gray-700">
-              <li className="flex gap-3"><span className="font-bold text-soton-gold flex-shrink-0 w-5">1.</span><span>Open the <strong>Scale Factor</strong> calibration tab to reveal the Calibration Image Viewer, then toggle <strong>Global Coords</strong> on in the settings bar. This panel lives on that tab only.</span></li>
+              <li className="flex gap-3"><span className="font-bold text-soton-gold flex-shrink-0 w-5">1.</span><span>Open the <strong>Scale factor</strong> calibration tab to reveal the Calibration Image Viewer, then toggle <strong>Global Coords</strong> on in the settings bar. This panel lives on that tab only.</span></li>
               <li className="flex gap-3"><span className="font-bold text-soton-gold flex-shrink-0 w-5">2.</span><span>On <strong>Camera 1</strong>: click <strong>Set Origin</strong> and click your physical (0,0) reference point. Enter the physical X/Y in mm if it&apos;s not literally at (0,0).</span></li>
               <li className="flex gap-3"><span className="font-bold text-soton-gold flex-shrink-0 w-5">3.</span><span>Still on Camera 1: click <strong>Pick F1</strong> and click a feature visible in both Camera 1 and Camera 2. Navigate to Camera 2 and click the same physical point with Pick F1.</span></li>
               <li className="flex gap-3"><span className="font-bold text-soton-gold flex-shrink-0 w-5">4.</span><span>For more cameras, each middle camera picks F1 (shared with the previous camera) and F2 (shared with the next). The last camera only needs F1.</span></li>
-              <li className="flex gap-3"><span className="font-bold text-soton-gold flex-shrink-0 w-5">5.</span><span>Click <strong>Compute + Save Global Frame</strong> to bake the shared offset into every camera model. Only then does <strong>Calibrate Vectors</strong> emit coordinates in the shared frame. There is no mirror or flip control here: the axis directions come from each camera&apos;s own calibration.</span></li>
+              <li className="flex gap-3"><span className="font-bold text-soton-gold flex-shrink-0 w-5">5.</span><span>Click <strong>Compute + Save Global Frame</strong> to bake the shared offset into every camera model. Only then does an <strong>Apply</strong> emit coordinates in the shared frame. There is no mirror or flip control here: the axis directions come from each camera&apos;s own calibration.</span></li>
             </ol>
           </motion.div>
 
@@ -187,7 +186,7 @@ export default function GlobalCoordinatesPage() {
                 <tbody className="divide-y divide-gray-100">
                   {[
                     {
-                      board: "Dotboard / ChArUco",
+                      board: "Planar tab: any dot board or ChArUco",
                       mech: "Joint multi-camera calibration",
                       how: "One shared board solved jointly. The shared frame is intrinsic to the solve -- nothing is baked separately.",
                     },
@@ -210,15 +209,15 @@ export default function GlobalCoordinatesPage() {
             <div className="bg-blue-50 rounded-lg p-4 border-l-4 border-blue-400">
               <p className="text-blue-700 text-sm">
                 <strong>Which one do I get?</strong> You do not choose between them. If you calibrate
-                with a dotboard or ChArUco board, you get the joint solve. If you calibrate with a
-                scale factor, you get the global-frame chain. The rest of this
-                page documents each in turn.
+                two or more cameras on the Planar tab, with any board, you get the joint solve. If you
+                calibrate with a scale factor, you get the global-frame chain. The rest of this page
+                documents each in turn.
               </p>
             </div>
           </Section>
 
           {/* Joint multi-camera model */}
-          <Section title="Joint multi-camera model (dotboard / ChArUco)" icon={<Layers size={32} />} id="joint">
+          <Section title="Joint multi-camera model (Planar tab)" icon={<Layers size={32} />} id="joint">
             <p className="text-gray-700 text-lg leading-relaxed mb-6">
               When every camera observes the same physical board, the calibration solves all cameras
               together into one shared world frame. This is the system-aware model. A single solve
@@ -235,18 +234,40 @@ export default function GlobalCoordinatesPage() {
               "The shared world frame is intrinsic to the solve, not baked on afterwards",
               "No world_offset_mm and no separate alignment step -- there is nothing to align",
               "Cross-camera agreement is 0 by construction of the formulation, not by measurement (DaVis-matching)",
-              "Traverse rigs calibrate: a camera need not see the datum view, only a connected chain of shared views across the rig",
+              "Traverse rigs calibrate with the pinhole model: a camera need not see the datum view, only a connected chain of shared views across the rig. The polynomial fits each camera on its own datum-view image, so every camera must see it",
             ]} />
 
             <h3 className="text-xl font-bold text-gray-900 mb-3">In the GUI</h3>
             <p className="text-gray-700 mb-4">
-              This is automatic. Put two or more cameras into the Dotboard or ChArUco calibration tab
-              and the solve is always joint -- there is no toggle to enable (a single camera is a mono
+              This is automatic. Configure two or more cameras on the Planar tab, pick any board, and
+              the solve is always joint -- there is no toggle to enable (a single camera is a mono
               solve in the same tab). The result is a{' '}
-              <code className="bg-gray-100 px-1 rounded text-sm">JointRecord</code>. Dotboard joint
-              calibration is driven from the GUI because it needs the interactive datum and
-              cross-camera picks of the guided wizard (next section), which are saved to a sidecar{' '}
+              <code className="bg-gray-100 px-1 rounded text-sm">JointRecord</code>. Images the
+              board labels by itself need nothing; every other image is tied to a labelled one, placed
+              by its board index, or skipped. That workflow, the per-image results table and the
+              rules per board are on the Planar page under{' '}
+              <a href="/manual/planar-calibration#multi-camera" className="text-soton-blue hover:underline">Two
+              or More Cameras</a>. What you click is saved to a sidecar{' '}
               <code className="bg-gray-100 px-1 rounded text-sm">inputs.mat</code> beside the model.
+            </p>
+            <p className="text-gray-700 mb-4">
+              The world frame is set on the rig&apos;s lowest-numbered camera (camera 1 on most rigs) at the{' '}
+              <strong>Datum view</strong> (the box in the Detect section,{' '}
+              <code className="bg-gray-100 px-1 rounded text-sm">rig.datum_frame</code> in settings.yaml), on every
+              board. That camera sets the frame and the layout every saved grid follows, and the datum clicks
+              belong to it. With the pinhole model only that camera must see the board there; with the polynomial
+              every camera must, its image there labelled. Click its origin, +X and +Y dots (corners on
+              ChArUco) on that row to set the frame yourself; otherwise the frame is the board&apos;s own and
+              you type the world X, Y of its origin in mm in the Frame section and save it; blank is (0, 0).
+              The typed origin is stored in{' '}
+              <code className="bg-gray-100 px-1 rounded text-sm">inputs.mat</code> and every later joint
+              run, GUI or CLI, uses it. With datum clicks, the clicks carry the origin.
+            </p>
+            <p className="text-gray-700 mb-4">
+              On ChArUco the board&apos;s own frame is the image default on that camera&apos;s datum view: +X
+              along the board axis nearest image-right, +Y along the one nearest image-up, origin at the
+              inner corner at the bottom left of the board as seen there. The corner ids label every image,
+              so there is nothing to tie.
             </p>
 
             <div className="bg-green-50 rounded-lg p-4 border-l-4 border-green-400 mb-6">
@@ -255,36 +276,49 @@ export default function GlobalCoordinatesPage() {
                 and reported, never fatal -- a camera only fails if <em>no</em> image detects.
                 Detections are cached in memory and persisted in the{' '}
                 <code className="bg-green-100 px-1 rounded">inputs.mat</code> sidecar, so previews
-                reuse them; the <strong>Re-detect</strong> button forces a refresh after the images
-                change. Detection never starts on its own: previously detected dots load into
+                reuse them. Detection never starts on its own: previously detected dots load into
                 the viewer automatically from the cache, but a fresh detection only runs when
-                you press <strong>Detect Dots</strong> (ChArUco: <strong>Detect Markers</strong>),{' '}
-                <strong>Preview Image &amp; Grid</strong> or <strong>Re-detect</strong>, after the
-                dot spacing is entered (board geometry has no default) -- the viewer bar shows a
-                hint for whichever step is pending.
+                you press <strong>Detect dots on every camera</strong> (ChArUco:{' '}
+                <strong>Detect markers on every camera</strong>), after the board is picked. Press it
+                again after the images change. An inputs.mat made by an older PIVTOOLs or damaged is
+                refused with a <strong>Detect again</strong> button, which detects and replaces that
+                file.
               </p>
             </div>
 
             <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-8">
               <div className="flex items-center gap-2 mb-1">
                 <AlertTriangle className="text-yellow-600" size={18} />
-                <strong className="text-yellow-800">No headless dotboard-joint path</strong>
+                <strong className="text-yellow-800">Clicks, ties and placements are made in the GUI</strong>
               </div>
               <p className="text-yellow-700 text-sm">
-                Dotboard joint calibration requires the interactive clicks above, so it runs from the
-                GUI only. The CLI <code className="bg-yellow-100 px-1 rounded">detect-joint</code>{' '}
-                command is ChArUco-only.
+                <code className="bg-yellow-100 px-1 rounded">detect-joint</code> makes no clicks of its own.
+                It reads what the GUI saved in <code className="bg-yellow-100 px-1 rounded">inputs.mat</code>:
+                the datum clicks on the rig&apos;s lowest-numbered camera (camera 1 on most rigs), the ties, the
+                placements and the skipped images, with the Datum
+                view from settings.yaml. A rig the board labels by itself (ChArUco, or a preset whose
+                fiducials label every image) needs nothing saved and runs headless from the start.
               </p>
             </div>
 
-            <h3 className="text-xl font-bold text-gray-900 mb-3">On the CLI (ChArUco only)</h3>
+            <h3 className="text-xl font-bold text-gray-900 mb-3">On the CLI</h3>
             <CodeBlock
               title="detect-joint"
-              code={`# Joint ChArUco solve across cameras into one shared world frame
+              code={`# Joint solve across cameras into one shared world frame, on the board
+# in settings.yaml, labelled from the inputs the GUI saved
 pivtools-cli detect-joint --cameras 1,2,3 \\
     --model-type pinhole \\
     --board-release full3d`}
             />
+
+            <p className="text-gray-700 mb-4">
+              The run names every image it leaves out, in two lists: images the detector refused are &quot;not
+              usable&quot;, and images that need clicks but have no saved tie or placement are listed as
+              &quot;need clicks and have no tie or
+              placement, so they are not solved&quot;. A skipped image is your choice and is in neither list. A
+              camera with no image detected or needing clicks is refused before the solve. A stepped board is
+              refused: solve a stepped rig in the GUI.
+            </p>
 
             <div className="overflow-x-auto mb-6">
               <table className="min-w-full bg-white rounded-lg overflow-hidden shadow-sm border border-gray-200">
@@ -298,11 +332,10 @@ pivtools-cli detect-joint --cameras 1,2,3 \\
                 <tbody className="divide-y divide-gray-100">
                   {[
                     { flag: "--cameras", desc: "Cameras to include in the joint solve", def: "—" },
-                    { flag: "--source", desc: "Calibration source (ChArUco)", def: "—" },
-                    { flag: "--model-type", desc: "pinhole | polynomial", def: "pinhole" },
+                    { flag: "--source", desc: "Calibration source; the board comes from its settings.yaml", def: "—" },
+                    { flag: "--model-type", desc: "pinhole | polynomial", def: "methods.planar.model_type in the source's settings.yaml (polynomial in a new file)" },
                     { flag: "--board-release", desc: "full3d | z_only | none -- how much of the board geometry is freed", def: "full3d" },
-                    { flag: "--datum-camera", desc: "Camera whose datum view pins the world frame", def: "saved GUI choice, else first camera" },
-                    { flag: "--datum-view", desc: "0-based view whose board plane is world z = 0. The GUI saves its Datum Frame here on Generate, so a CLI re-run anchors on the same view", def: "saved GUI choice, else 0" },
+                    { flag: "--force", desc: "Replace an inputs.mat made by an older PIVTOOLs or damaged, which is otherwise refused. Its saved datum clicks, origin, ties, placements and skips are not used", def: "Off" },
                   ].map((row, idx) => (
                     <tr key={idx} className={idx % 2 === 0 ? "bg-white" : "bg-gray-50"}>
                       <td className="px-4 py-4 text-sm font-mono text-soton-blue">{row.flag}</td>
@@ -340,9 +373,10 @@ pivtools-cli detect-joint --cameras 1,2,3 \\
               <p className="text-blue-700 text-sm">
                 <strong>No YAML to configure.</strong> The joint path does not use the{' '}
                 <code className="bg-blue-100 px-1 rounded">global_coordinates</code> datum +
-                overlap-pair block below -- its datum and cross-camera ties come from the guided
-                wizard and persist in <code className="bg-blue-100 px-1 rounded">inputs.mat</code>,
-                and the shared frame is part of the solve itself.
+                overlap-pair block below. Its Datum view is{' '}
+                <code className="bg-blue-100 px-1 rounded">rig.datum_frame</code>, its clicks, ties and
+                placements persist in <code className="bg-blue-100 px-1 rounded">inputs.mat</code>, and the
+                shared frame is part of the solve itself.
               </p>
             </div>
           </Section>
@@ -371,7 +405,7 @@ pivtools-cli detect-joint --cameras 1,2,3 \\
                 <tbody className="divide-y divide-gray-100">
                   {[
                     { field: "rms_px", meaning: "Reprojection RMS over every corner, camera and view. Expect it above the rms after alternation (printed on the CLI stages line, not stored): the final bundle holds the cameras on one rigid rig, and a rigid rig cannot follow a camera that crept between views" },
-                    { field: "per_camera_rms / cam_rms", meaning: "The same per camera. One camera well above the others has a detection, focus, or rig-motion problem" },
+                    { field: "camera_models.cam_rms", meaning: "The same per camera, inside each camera's block. One camera well above the others has a detection, focus, or rig-motion problem" },
                     { field: "board_meta.converged", meaning: "The pose / board-release alternation met its tolerance. Always 0 under board_release: none, because nothing alternates; that is not a failure" },
                     { field: "board_meta.n_board_dots", meaning: "Size of the shared board (every point any camera detected), not the released count; the CLI prints released rows out of this total" },
                     { field: "board_meta.cross_camera_board_agreement_mm", meaning: "Exactly 0.0 by construction. Not a check" },
@@ -412,47 +446,6 @@ pivtools-cli detect-joint --cameras 1,2,3 \\
                 from the joint solve are worth checking against the rig with a tape measure.
                 Joint models saved before this release used a free pose per camera and view and
                 must be re-run.
-              </p>
-            </div>
-          </Section>
-
-          {/* Guided wizard */}
-          <Section title="Guided wizard -- Set Global Coordinates" icon={<Wand2 size={32} />} id="wizard">
-            <p className="text-gray-700 text-lg leading-relaxed mb-6">
-              On the dotboard joint path, all interactive picking runs through one auto-advancing
-              wizard. Press <strong>Set Global Coordinates</strong> and follow the banner -- there
-              are no separate origin, link, or rescue buttons.
-            </p>
-
-            <h3 className="text-xl font-bold text-gray-900 mb-3">The sequence</h3>
-            <ol className="space-y-2 mb-6">
-              {[
-                "Datum world frame first -- click Origin, +X, +Y on the datum camera's datum view (each click snaps to the nearest detected dot); type the origin mm in the wizard panel",
-                "Then, per calibration frame: click the origin dot in camera 1",
-                "Click 2 shared dots in camera 1",
-                "Click the same 2 dots in camera 2 -- the bridge auto-commits once enough pairs are picked",
-              ].map((step, idx) => (
-                <li key={idx} className="flex items-center gap-3">
-                  <span className="w-6 h-6 rounded-full bg-soton-blue text-white text-sm flex items-center justify-center flex-shrink-0">
-                    {idx + 1}
-                  </span>
-                  <span className="text-gray-700">{step}</span>
-                </li>
-              ))}
-            </ol>
-
-            <FeatureList items={[
-              "The viewer auto-navigates to the awaited camera and frame; if you browse elsewhere mid-walk, picking pauses with a hint until you return -- a click is never attributed to the wrong image",
-              "Markers are persistent and colour-coded: the origin is green, shared dots are coloured by pick order with the same colour in both cameras (dot 1 in camera 1 matches dot 1 in camera 2)",
-              "Bridges walk outward from the datum camera to each adjacent camera (2 from 1, 3 from 2, ...), matching a linear rig's real overlap chain",
-              "Skip a step if a dot is not visible in a view; re-running the wizard skips views that are already anchored",
-            ]} />
-
-            <div className="bg-blue-50 rounded-lg p-4 border-l-4 border-blue-400">
-              <p className="text-blue-700 text-sm">
-                <strong>ChArUco joint needs no wizard.</strong> Corner ids resolve the global grid
-                with zero clicks. The origin of the shared frame is the corner-id default -- picking
-                a chosen corner as the origin is not yet available on the joint ChArUco path.
               </p>
             </div>
           </Section>
@@ -506,7 +499,7 @@ pivtools-cli detect-joint --cameras 1,2,3 \\
 
             <h3 className="text-xl font-bold text-gray-900 mb-3">In the GUI</h3>
             <p className="text-gray-700 mb-6">
-              This is a deliberate step on the Scale Factor tab (shown when more than one camera is
+              This is a deliberate step on the Scale factor tab (shown when more than one camera is
               configured). After calibrating the cameras, pick the datum and overlap points on the
               image and use <strong>Compute + Save Global Frame</strong> to write the datum/overlap
               configuration and bake the offsets into the models. The saved per-camera offsets in mm
@@ -528,10 +521,10 @@ pivtools-cli scale-factor --px-per-mm <v> --origin <x> <y>
 
 # 2. Bake the shared frame into every model
 #    (needs global_coordinates in the settings sidecar)
-pivtools-cli global-frame --board scale_factor
+pivtools-cli global-frame --method scale_factor
 
 # 3. Emit coordinates in the shared frame
-pivtools-cli apply-calibration --board scale_factor --all-paths`}
+pivtools-cli apply-calibration --method scale_factor --all-paths`}
             />
 
             <div className="overflow-x-auto mb-6">
@@ -545,7 +538,7 @@ pivtools-cli apply-calibration --board scale_factor --all-paths`}
                 <tbody className="divide-y divide-gray-100">
                   {[
                     { flag: "--source", desc: "Calibration source to operate on" },
-                    { flag: "--board", desc: "charuco | dotboard | scale_factor" },
+                    { flag: "--method", desc: "planar | scale_factor (default: calibration.active); the board comes from settings.yaml" },
                     { flag: "--model-type", desc: "Camera model type" },
                   ].map((row, idx) => (
                     <tr key={idx} className={idx % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
@@ -649,16 +642,16 @@ pivtools-cli apply-calibration --board scale_factor --all-paths`}
           {/* CLI quick reference */}
           <Section title="CLI quick reference" icon={<Terminal size={32} />} id="cli">
             <p className="text-gray-700 text-lg leading-relaxed mb-6">
-              Pick the path by board type. Dotboard and ChArUco get the joint solve; scale factor
-              gets the global-frame chain.
+              Pick the path by tab. Two or more cameras on the Planar tab get the joint solve; scale
+              factor gets the global-frame chain.
             </p>
 
-            <h3 className="text-xl font-bold text-gray-900 mb-3">Dotboard / ChArUco (joint)</h3>
+            <h3 className="text-xl font-bold text-gray-900 mb-3">Planar tab (joint)</h3>
             <p className="text-gray-700 mb-4">
-              In the GUI, two or more cameras in the calibration tab is always a joint solve -- no extra
-              command. On the CLI, ChArUco joint calibration uses{' '}
+              In the GUI, two or more cameras on the Planar tab is always a joint solve -- no extra
+              command. On the CLI, the joint solve uses{' '}
               <code className="bg-gray-100 px-1 rounded text-sm">detect-joint</code> (see the joint
-              section above). Dotboard joint has no headless path.
+              section above), which reads the datum clicks, ties, placements and skips saved from the GUI.
             </p>
 
             <h3 className="text-xl font-bold text-gray-900 mb-3">Scale factor (global frame)</h3>
@@ -668,10 +661,10 @@ pivtools-cli apply-calibration --board scale_factor --all-paths`}
 pivtools-cli scale-factor --px-per-mm <v> --origin <x> <y>
 
 # Bake shared frame into models
-pivtools-cli global-frame --board scale_factor
+pivtools-cli global-frame --method scale_factor
 
 # Emit coordinates in the shared frame
-pivtools-cli apply-calibration --board scale_factor --all-paths`}
+pivtools-cli apply-calibration --method scale_factor --all-paths`}
             />
           </Section>
 

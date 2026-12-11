@@ -168,8 +168,9 @@ export default function TransformsPage() {
               <div className="bg-white rounded-xl p-6 border border-gray-100 shadow-sm">
                 <h4 className="text-lg font-semibold text-gray-900 mb-3">Key Behaviours</h4>
                 <FeatureList items={[
+                  "Positions, velocities and Reynolds stresses move together, so the field is the same flow seen turned or mirrored",
+                  "A rotation keeps the vorticity; a flip reverses its sign",
                   "Coordinates file updated alongside vector data",
-                  "Ensemble stresses (UU, VV, UV) handled correctly",
                   "Redundant operations automatically simplified",
                 ]} />
               </div>
@@ -189,33 +190,44 @@ export default function TransformsPage() {
 
           {/* Operations */}
           <Section title="Operations" icon={<Move size={32} />} id="operations">
+            <p className="text-gray-700 text-lg leading-relaxed mb-6">
+              A flip or rotation turns or mirrors the whole field about the coordinate origin (x = 0, y = 0). Every
+              grid point moves to its new position, and the velocity at that point turns or mirrors with it, so the
+              arrows on screen keep pointing along the flow. The Reynolds stresses follow the velocity: a quarter turn
+              swaps UU and VV, and any flip or quarter turn changes the sign of UV. A half turn is exactly a vertical
+              flip followed by a horizontal one.
+            </p>
             <div className="overflow-x-auto mb-8">
               <table className="min-w-full bg-white rounded-lg overflow-hidden shadow-sm border border-gray-200">
                 <thead className="bg-gray-100">
                   <tr>
                     <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Operation</th>
                     <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Description</th>
-                    <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Effect</th>
+                    <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Positions</th>
+                    <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Velocity</th>
+                    <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Stresses</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100">
                   {[
-                    { op: 'flip_ud', desc: 'Flip vertically', effect: 'Spatial flip of all fields' },
-                    { op: 'flip_lr', desc: 'Flip horizontally', effect: 'Spatial flip of all fields' },
-                    { op: 'rotate_90_cw', desc: 'Rotate 90 degrees clockwise', effect: 'Spatial + coordinate rotation' },
-                    { op: 'rotate_90_ccw', desc: 'Rotate 90 degrees counter-clockwise', effect: 'Spatial + coordinate rotation' },
-                    { op: 'rotate_180', desc: 'Rotate 180 degrees', effect: 'Equivalent to flip_ud + flip_lr' },
-                    { op: 'swap_ux_uy', desc: 'Swap ux and uy components', effect: 'UU_stress <-> VV_stress for ensemble' },
-                    { op: 'invert_ux_uy', desc: 'Negate ux and uy', effect: 'Stresses unchanged (variance is sign-invariant)' },
-                    { op: 'invert_ux', desc: 'Negate ux only', effect: 'UV_stress sign flips; UU, VV unchanged' },
-                    { op: 'invert_uy', desc: 'Negate uy only', effect: 'UV_stress sign flips; UU, VV unchanged' },
-                    { op: 'scale_velocity:<factor>', desc: 'Multiply velocities by factor', effect: 'Stresses scaled by factor squared' },
-                    { op: 'scale_coords:<factor>', desc: 'Multiply coordinates by factor', effect: 'Only x, y grids affected' },
+                    { op: 'flip_ud', desc: 'Mirror up-down', pos: '(x, y) becomes (x, -y)', vel: '(ux, uy) becomes (ux, -uy)', stress: 'UV changes sign' },
+                    { op: 'flip_lr', desc: 'Mirror left-right', pos: '(x, y) becomes (-x, y)', vel: '(ux, uy) becomes (-ux, uy)', stress: 'UV changes sign' },
+                    { op: 'rotate_90_cw', desc: 'Turn 90 degrees clockwise', pos: '(x, y) becomes (y, -x)', vel: '(ux, uy) becomes (uy, -ux)', stress: 'UU and VV swap; UV changes sign' },
+                    { op: 'rotate_90_ccw', desc: 'Turn 90 degrees anticlockwise', pos: '(x, y) becomes (-y, x)', vel: '(ux, uy) becomes (-uy, ux)', stress: 'UU and VV swap; UV changes sign' },
+                    { op: 'rotate_180', desc: 'Turn 180 degrees, the same as flip_ud then flip_lr', pos: '(x, y) becomes (-x, -y)', vel: '(ux, uy) becomes (-ux, -uy)', stress: 'Unchanged' },
+                    { op: 'swap_ux_uy', desc: 'Swap the ux and uy components', pos: 'Unchanged', vel: '(ux, uy) becomes (uy, ux)', stress: 'UU and VV swap' },
+                    { op: 'invert_ux_uy', desc: 'Negate ux and uy', pos: 'Unchanged', vel: '(ux, uy) becomes (-ux, -uy)', stress: 'Unchanged' },
+                    { op: 'invert_ux', desc: 'Negate ux only', pos: 'Unchanged', vel: '(ux, uy) becomes (-ux, uy)', stress: 'UV changes sign' },
+                    { op: 'invert_uy', desc: 'Negate uy only', pos: 'Unchanged', vel: '(ux, uy) becomes (ux, -uy)', stress: 'UV changes sign' },
+                    { op: 'scale_velocity:<factor>', desc: 'Multiply velocities by factor', pos: 'Unchanged', vel: 'Multiplied by factor', stress: 'Multiplied by factor squared' },
+                    { op: 'scale_coords:<factor>', desc: 'Multiply coordinates by factor', pos: 'Multiplied by factor', vel: 'Unchanged', stress: 'Unchanged' },
                   ].map((row, index) => (
                     <tr key={index} className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
                       <td className="px-4 py-3 font-mono text-soton-blue text-sm">{row.op}</td>
                       <td className="px-4 py-3 text-gray-700 text-sm">{row.desc}</td>
-                      <td className="px-4 py-3 text-gray-600 text-sm">{row.effect}</td>
+                      <td className="px-4 py-3 text-gray-600 text-sm">{row.pos}</td>
+                      <td className="px-4 py-3 text-gray-600 text-sm">{row.vel}</td>
+                      <td className="px-4 py-3 text-gray-600 text-sm">{row.stress}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -235,6 +247,7 @@ export default function TransformsPage() {
                 {[
                   { from: "flip_ud + flip_ud", to: "(no operation)" },
                   { from: "rotate_90_cw x 4", to: "(no operation)" },
+                  { from: "flip_ud + flip_lr", to: "rotate_180" },
                   { from: "scale_velocity:1000 + scale_velocity:0.5", to: "scale_velocity:500" },
                 ].map((item, i) => (
                   <div key={i} className="bg-white rounded-lg p-3">
@@ -265,8 +278,8 @@ export default function TransformsPage() {
                   {[
                     { step: "1", action: "Select a calibrated instantaneous, ensemble, or merged data source." },
                     { step: "2", action: "Expand the Transforms panel and click operation buttons to build a queue." },
-                    { step: "3", action: "The current frame preview updates immediately. Navigate frames to verify." },
-                    { step: "4", action: "Click \"Apply to All Frames\" to write transforms to all .mat files." },
+                    { step: "3", action: "The current frame preview updates immediately. One frame holds a preview at a time: a preview started on a second frame while another frame holds one is refused, so apply it to all frames or clear it first." },
+                    { step: "4", action: "Click \"Apply to All Frames\". The list on the frame on screen is applied once to every frame of each camera chosen, to the data each frame held before any preview. Each file records the list it now holds, counted from the data the run was made with, and each transformed camera's list in config.yaml is set to that list, so the CLI finds those files already transformed." },
                     { step: "5", action: "Use \"Clear Transforms\" to restore the original data and empty the pending queue." },
                   ].map((row, index) => (
                     <tr key={index} className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
@@ -285,6 +298,15 @@ export default function TransformsPage() {
               Clear Transforms on that frame, then build the queue and apply it again.
             </p>
             <CodeBlock title="Results Viewer" code={`C:\\data\\experiment\\calibrated_piv\\1000\\Cam1\\instantaneous\\00001.mat: pending_transformations is saved as a text array, which pads the shorter names with spaces, so the transformations applied to this frame cannot be read exactly. Press Clear Transforms on this frame in the vector viewer, then apply the transformations again.`} />
+            <p className="text-gray-700 mt-6 mb-4">
+              Runs transformed by an older version must be cleared and transformed again. Older versions moved the
+              grid of a flip or rotation without turning the velocities and stresses with it, so the arrows did not
+              follow the flow. A frame or coordinates file still holding transforms from an older version is refused,
+              by the viewer and by the CLI, until you press Clear Transforms; then apply the transforms again. A run
+              an older version already applied to all frames keeps no record of it: re-apply the calibration to
+              rebuild the calibrated run, then transform it again.
+            </p>
+            <CodeBlock title="Results Viewer" code={`C:\\data\\experiment\\calibrated_piv\\1000\\Cam1\\instantaneous\\00001.mat: transformed by an older PIVTOOLs: clear the transforms and apply them again.`} />
           </Section>
 
           {/* CLI Usage */}
@@ -305,12 +327,35 @@ pivtools-cli transform -o flip_ud,rotate_90_cw
 # Transform specific camera
 pivtools-cli transform --camera 1
 
-# Transform merged data
+# Transform merged data (one list for the whole Merged tree)
 pivtools-cli transform --source-endpoint merged -o flip_lr
 
 # Process specific paths only
 pivtools-cli transform -p 0,1`}
             />
+
+            <div className="bg-blue-50 rounded-lg p-4 border-l-4 border-blue-400 mb-6">
+              <p className="text-blue-700 text-sm">
+                <strong>Running it twice does not stack.</strong> The list is applied to the data the run was
+                made with; a preview a frame holds is put back first. A file already transformed with the same
+                list (after simplification) is left as it is, and the run reports how many. A file transformed
+                with another list is refused, naming the file, the list it holds and the list asked for, and
+                nothing in that tree is written: transform it further in the vector viewer, or re-run the step
+                that made the run. Every file is checked before any is written.
+              </p>
+            </div>
+
+            <div className="bg-blue-50 rounded-lg p-4 border-l-4 border-blue-400 mb-6">
+              <p className="text-blue-700 text-sm">
+                <strong>The Merged tree takes one list.</strong> It is one tree for all cameras, so{' '}
+                <code className="bg-blue-100 px-1 rounded">--source-endpoint merged</code> applies the one list the
+                cameras share in config.yaml. When the cameras hold different lists it is refused, naming each
+                camera&apos;s list; give the list with <code className="bg-blue-100 px-1 rounded">-o</code> instead.{' '}
+                <code className="bg-blue-100 px-1 rounded">--camera</code> does not combine with the merged source
+                and is refused. A source of <code className="bg-blue-100 px-1 rounded">stereo</code> is refused:
+                stereo transforms are not supported yet.
+              </p>
+            </div>
 
             <div className="bg-yellow-50 rounded-lg p-4 border-l-4 border-yellow-400">
               <div className="flex items-center gap-2 mb-2">
@@ -337,6 +382,7 @@ pivtools-cli transform -p 0,1`}
   base_path_idx: 0          # Which base_path (GUI only)
   type_name: instantaneous  # "instantaneous" or "ensemble"
   source_endpoint: regular  # "regular" or "merged" ("stereo" is refused)
+  rules_version: 2          # written by PIVTOOLs with every list; do not edit
   cameras:
     1:
       operations:
@@ -363,6 +409,7 @@ pivtools-cli transform -p 0,1`}
                     { param: 'base_path_idx', type: 'int', desc: 'Index into base_paths (0-indexed, GUI only)' },
                     { param: 'type_name', type: 'string', desc: '"instantaneous" or "ensemble"' },
                     { param: 'source_endpoint', type: 'string', desc: '"regular" (per-camera) or "merged". "stereo" is refused: stereo transforms are not supported yet' },
+                    { param: 'rules_version', type: 'int', desc: 'The transform rules the lists were saved under, written whenever a list is saved. Lists without it, or with an older value, were saved by an older PIVTOOLs and are refused' },
                     { param: 'cameras.N.operations', type: 'list', desc: 'Ordered list of transforms for camera N' },
                   ].map((row, index) => (
                     <tr key={index} className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
@@ -374,6 +421,18 @@ pivtools-cli transform -p 0,1`}
                 </tbody>
               </table>
             </div>
+
+            <div className="bg-yellow-50 rounded-lg p-4 border-l-4 border-yellow-400 mt-6">
+              <p className="text-yellow-700 text-sm">
+                <strong>Lists saved by an older PIVTOOLs are refused.</strong> Older versions flipped and rotated
+                only the arrays, so the same names now transform differently. A non-empty camera list in a
+                config.yaml without <code className="bg-yellow-100 px-1 rounded">transforms.rules_version</code>, or
+                with an older one, is refused by the viewer and the CLI, naming each list. Clear the list and set
+                the transforms again; saving a list then records the current rules.
+              </p>
+            </div>
+            <CodeBlock title="pivtools-cli transform" code={`config.yaml was refused: 1 problem.
+  transforms.cameras.1.operations: this transform list was saved by an older PIVTOOLs, whose flips and rotations moved only the arrays: clear it and set the transforms again`} />
           </Section>
 
           {/* Next Steps */}
