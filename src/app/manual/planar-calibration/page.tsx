@@ -755,7 +755,10 @@ methods:
               Datum clicks belong to the image they were made on. If the Datum view box is changed afterwards,
               the clicks are not moved: the datum row says &quot;The datum clicks were made on image 1, the
               Datum view is now 3: clear them or click again.&quot; and Calibrate waits. Press{' '}
-              <strong>Clear the datum clicks</strong>, or set the box back.
+              <strong>Clear the datum clicks</strong>, or set the box back. They belong to their camera too,
+              the rig&apos;s lowest camera when they were made: if the cameras calibrated change so that another
+              camera is the lowest, the datum row says &quot;The datum clicks were made on camera 2, and the datum
+              image is now camera 1&apos;s (the lowest camera calibrated): clear them or click again.&quot;
             </p>
 
             <h3 className="text-xl font-bold text-gray-900 mb-3">Labelling every image</h3>
@@ -1192,7 +1195,8 @@ methods:
                 <strong>When the overlay comes back empty.</strong> The stored dots are tied to
                 the settings that produced them -- the board, image format and type, the
                 number of views, and the detector version. Change any of those and the saved set
-                no longer applies, so the overlay stays blank. That is deliberate: drawing dots the
+                no longer applies, so the overlay stays blank and a line under the Detect button says
+                what changed (on one camera or a multi-camera rig alike). That is deliberate: drawing dots the
                 solve would refuse to reuse would misrepresent what Calibrate is about to do. Press{' '}
                 <strong>Detect dots</strong> to rebuild the set. Frames beyond the configured
                 number of views are also blank, because they were never part of the calibration.
