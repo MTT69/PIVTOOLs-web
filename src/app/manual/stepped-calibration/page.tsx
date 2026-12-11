@@ -410,10 +410,7 @@ methods:
 &lt;calibration_source&gt;/calibration/stereo_&lt;board&gt;_cam1_cam2/   (board = stepped)<br />
               ├── model/stereo_model_pinhole.mat<br />
               ├── model/inputs.mat&nbsp;&nbsp;&nbsp;&nbsp;# detections, clicks and skipped views<br />
-              └── figures/<br />
-              <br />
-              &lt;calibration_source&gt;/calibration/Cam1/stepped_planar/<br />
-              └── model/model_pinhole.mat&nbsp;&nbsp;&nbsp;&nbsp;# the per-camera fit feeding the stereo pose
+              └── figures/
             </div>
           </Section>
 
@@ -435,7 +432,7 @@ methods:
                 "Click or skip any view that needs clicks",
                 "Keep Polynomial (a 3D polynomial on this board) or choose Pinhole",
                 "Set Δt and, if the datum view has no clicks, the origin in mm; click \"Calibrate camera N\"",
-                "Click \"Calibrate Vectors\", then \"Set as Active\"",
+                "Choose the data type in \"Calibrate vectors\", press the Apply button that fits, then \"Set as Active\"",
               ].map((step, idx) => (
                 <li key={idx} className="flex items-center gap-3">
                   <span className="w-6 h-6 rounded-full bg-soton-blue text-white text-sm flex items-center justify-center flex-shrink-0">

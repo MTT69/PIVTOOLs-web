@@ -168,7 +168,7 @@ export default function PlanarCalibrationPage() {
               <li className="flex gap-3"><span className="font-bold text-soton-gold flex-shrink-0 w-5">3.</span><span>Click <strong>Detect dots</strong> (<strong>Detect markers</strong> on ChArUco). Every view gets a status: labelled, needs 3 clicks, or refused, each with its reason. Click the origin, +X and +Y dots only on the views that ask for it, or skip them. With two or more cameras, tie, place or skip them instead (see <a href="#multi-camera" className="underline">Two or More Cameras</a>).</span></li>
               <li className="flex gap-3"><span className="font-bold text-soton-gold flex-shrink-0 w-5">4.</span><span>Keep the default <strong>Polynomial</strong> model, or choose <strong>Pinhole</strong> and shoot 5 or more tilted views for it.</span></li>
               <li className="flex gap-3"><span className="font-bold text-soton-gold flex-shrink-0 w-5">5.</span><span>Click <strong>Calibrate camera N</strong>. Screen on RMS reprojection error below <strong>0.5 px</strong>; a higher value means something is wrong, a lower one does not prove the parameters are determined (see <a href="/manual/calibration-quality#judging" className="underline">Calibration Quality</a>).</span></li>
-              <li className="flex gap-3"><span className="font-bold text-soton-gold flex-shrink-0 w-5">6.</span><span>Click <strong>Calibrate Vectors</strong> then <strong>Set as Active</strong>. Set as Active is the only thing that changes the active method -- opening or editing a tab never does; the tab list marks the active one. A running Calibrate Vectors job keeps going if you switch tab and can be cancelled from its progress bar (frames already written stay on disk). The completed card shows the dt used, where it came from, and the output folders. A cancelled job names the folders holding partial frames. If stamping the calibration provenance onto the vectors fails, the job shows a warning and the vectors are kept. On a multi-camera planar rig the button reads &quot;Apply to this dataset (all N cameras)&quot; or &quot;Apply to all M datasets (all N cameras)&quot;, and the apply is refused, naming the camera, if any configured camera has no model. The joint solve already puts every camera in one world frame; only the Scale factor tab needs <a href="/manual/global-coordinates#global-frame" className="underline">Global Coordinates</a>.</span></li>
+              <li className="flex gap-3"><span className="font-bold text-soton-gold flex-shrink-0 w-5">6.</span><span>Under <strong>Apply</strong>, choose the data type (Instantaneous or Ensemble) in <strong>Calibrate vectors</strong>, press the apply button that fits (<strong>Apply</strong> with one dataset, else <strong>Apply to this dataset</strong> or <strong>Apply to all N datasets</strong>), then <strong>Set as Active</strong>. Set as Active is the only thing that changes the active method -- opening or editing a tab never does; the tab list marks the active one. A running apply job keeps going if you switch tab and can be cancelled from its progress bar (frames already written stay on disk). The completed card shows the dt used, where it came from, and the output folders. A cancelled job names the folders holding partial frames. If stamping the calibration provenance onto the vectors fails, the job shows a warning and the vectors are kept. On a multi-camera planar rig the buttons read &quot;Apply to all N cameras&quot; (one dataset), &quot;Apply to this dataset (all N cameras)&quot; or &quot;Apply to all M datasets (all N cameras)&quot;, and the apply is refused, naming the camera, if any configured camera has no model. The joint solve already puts every camera in one world frame; only the Scale factor tab needs <a href="/manual/global-coordinates#global-frame" className="underline">Global Coordinates</a>.</span></li>
             </ol>
           </motion.div>
 
@@ -482,7 +482,7 @@ image:
                 "Click \"Pick Origin\" and click the world origin on the image (or type Origin X/Y in px); optionally type the origin's world position in mm",
                 "Pick the Axes, one of the four right-handed pairs (default +X right, +Y up). The pick is saved to the source's settings.yaml, and the CLI scale-factor command uses the same pair",
                 "Click \"Generate Model\" -- the model and a proof figure are saved into the calibration source folder (no proof figure with images off). A saved model that carries no dt shows \"dt missing — regenerate\" in its results card",
-                "Click \"Calibrate Vectors\" to apply (instantaneous or ensemble)",
+                "Choose Instantaneous or Ensemble in \"Calibrate vectors\", then press the Apply button that fits (\"Apply\", \"Apply to this dataset\" or \"Apply to all N datasets\")",
                 "Click \"Set as Active\" to make this the active method",
               ].map((step, idx) => (
                 <li key={idx} className="flex items-center gap-3">
@@ -844,7 +844,7 @@ methods:
               <li><strong>Preset dot boards:</strong> images the fiducials label need nothing; the rest are tied, placed or skipped.</li>
               <li><strong>Custom dot boards:</strong> they have no fiducials, so camera 1&apos;s datum image is clicked and every other image is tied or placed.</li>
               <li><strong>ChArUco:</strong> the corner ids label every image, so there is nothing to tie or place.</li>
-              <li><strong>Stepped boards:</strong> supported with two or more cameras, with the pinhole model only. The Model section offers only Pinhole, because the multi-camera polynomial maps one plane per camera and a stepped board&apos;s dots lie on two levels; with the polynomial stored it says so, and Calibrate waits until Pinhole is chosen. Every origin click, for the datum, a tie or a placement, says which level its dot is on (<strong>Origin dot is on the</strong> near level or far level). A placement counts within the clicked dot&apos;s level. The labelled dots are drawn in their level&apos;s colour, <strong>blue near</strong> and <strong>red far</strong>, with each level&apos;s grid drawn on its own. The CLI&apos;s <code className="bg-gray-100 px-1 rounded text-sm">detect-joint</code> refuses a stepped board: solve the rig in the GUI.</li>
+              <li><strong>Stepped boards:</strong> supported with two or more cameras, with the pinhole model only. The Model section offers only Pinhole, because the multi-camera polynomial maps one plane per camera and a stepped board&apos;s dots lie on two levels; with the polynomial stored it says so, and Calibrate waits until Pinhole is chosen. Every origin click, for the datum, a tie or a placement, says which level its dot is on (<strong>Origin dot is on the</strong> near level or far level). A placement counts within the clicked dot&apos;s level. On a two-sided stepped board the turn of the three clicks also says which face the image sees, so a placement whose clicks are turned the wrong way is read as the other face and placed there rather than refused; nothing catches it, and it shows only as a raised reprojection RMS on that image in the Per image table. The labelled dots are drawn in their level&apos;s colour, <strong>blue near</strong> and <strong>red far</strong>, with each level&apos;s grid drawn on its own. The CLI&apos;s <code className="bg-gray-100 px-1 rounded text-sm">detect-joint</code> refuses a stepped board: solve the rig in the GUI.</li>
               <li><strong>Flat boards need at least 3 images per camera.</strong> A camera with fewer is refused by name. On a stepped board a camera with one or two labelled images is accepted, with k2 held at 0 by default (see <a href="#model" className="underline">Camera Model</a>).</li>
             </ul>
 
@@ -883,8 +883,9 @@ methods:
               &quot;(k2 fixed)&quot;.
             </p>
             <p className="text-gray-700 mb-6">
-              The joint panel has its own <strong>Set as Active</strong> button, and its{' '}
-              <strong>Calibrate Vectors</strong> data type is saved.
+              One camera or several, the tab has one <strong>Apply</strong> section and one{' '}
+              <strong>Set as Active</strong>, and the data type chosen in <strong>Calibrate vectors</strong> is
+              saved to settings.yaml.
             </p>
 
             <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-6">
@@ -983,7 +984,7 @@ methods:
                 "Set Δt and, if the datum view has no clicks, the origin in mm",
                 "Click \"Calibrate camera N\" (disabled until every view that needs clicks is clicked or skipped)",
                 "Review the RMS (screening target: < 0.5 px; low RMS alone does not prove the intrinsics are determined), the Frame section and the proof figures",
-                "Click \"Calibrate Vectors\" to apply calibration to PIV data, then \"Set as Active\"",
+                "Choose the data type in \"Calibrate vectors\", press the Apply button that fits, then \"Set as Active\"",
               ].map((step, idx) => (
                 <li key={idx} className="flex items-center gap-3">
                   <span className="w-6 h-6 rounded-full bg-soton-blue text-white text-sm flex items-center justify-center flex-shrink-0">
@@ -1086,7 +1087,7 @@ methods:
                 "Detect, and click or skip every view that needs clicks, as usual",
                 "Click \"Calibrate camera N\" -- the two least-squares fits run on the datum view",
                 "Review the per-axis RMS in mm on the results card (it shows coefficients + RMS instead of intrinsics); target each axis below 0.5 x your mm-per-pixel",
-                "Click \"Calibrate Vectors\" to apply, then \"Set as Active\"",
+                "Choose the data type in \"Calibrate vectors\", press the Apply button that fits, then \"Set as Active\"",
               ].map((step, idx) => (
                 <li key={idx} className="flex items-center gap-3">
                   <span className="w-6 h-6 rounded-full bg-soton-blue text-white text-sm flex items-center justify-center flex-shrink-0">
@@ -1130,7 +1131,9 @@ calibration:
 # <source>/calibration/settings.yaml
 methods:
   planar:
-    model_type: polynomial  # <- the default; polynomial3d on a stepped board
+    model_type: polynomial  # <- the default; pinhole or polynomial only.
+                            # On a stepped board polynomial is fitted as
+                            # the 3D polynomial (still stored as polynomial).
 # The fitted coefficients, normalisation, and per-axis RMS live in
 # model_polynomial.mat (model_polynomial3d.mat on a stepped board) in the
 # calibration source folder, not in either file.`}
@@ -1296,7 +1299,14 @@ pivtools-cli detect-joint --cameras 1,2,3
 
 # Every detect command, detect-joint included, refuses a stepped
 # board: calibrate it in the GUI, one camera or a multi-camera rig.
-# Detect commands always re-solve; --force also re-detects.`}
+
+# detect-charuco always re-solves. --force also re-detects instead of
+# reusing the stored detections; the GUI's saved clicks still apply,
+# unless the inputs.mat was made by an older PIVTOOLs or is damaged,
+# which --force replaces with its clicks unused.
+# detect-joint always detects every view. Its --force only replaces an
+# old or damaged inputs.mat, and that drops the saved datum clicks,
+# ties and placements.`}
             />
 
             <h3 className="text-xl font-bold text-gray-900 mb-3">Step 2: Apply Calibration</h3>
@@ -1332,7 +1342,7 @@ pivtools-cli apply-calibration --camera 1 --uncalibrated-dir <dir> --calibrated-
                     { flag: "--camera", desc: "Camera whose model an explicit --uncalibrated-dir run applies. --all-paths applies every configured camera, so it takes no --camera", def: "rig.camera in settings.yaml" },
                     { flag: "--source", desc: "Calibration source dir (where the models live)", def: "From config" },
                     { flag: "--type-name", desc: "PIV result type --all-paths calibrates: instantaneous or ensemble", def: "rig.piv_type in settings.yaml" },
-                    { flag: "--model-type", desc: "Which record to load when several exist: pinhole, polynomial, polynomial3d, scale_factor", def: "From model" },
+                    { flag: "--model-type", desc: "Which record to load when several exist: pinhole, polynomial, polynomial3d, scale_factor", def: "methods.planar.model_type in settings.yaml (polynomial3d on a stepped board); for a scale factor the single record present, refused if there are several" },
                     { flag: "--dt", desc: "Time between frames (seconds)", def: "dt stamped in the model" },
                     { flag: "--z-world, --tilt-x, --tilt-y", desc: "Light-sheet plane Z (mm) and tilts (rad)", def: "0 (the world Z = 0 plane)" },
                     { flag: "--all-paths", desc: "Apply to all source paths", def: "Off" },
@@ -1400,7 +1410,7 @@ rig:
   dt: 0.0057553               # must be set before generating a model; never defaulted
   datum_frame: 1              # 1-based
   interpolator: lanczos
-  piv_type: instantaneous     # data type for Calibrate Vectors
+  piv_type: instantaneous     # data type chosen in Calibrate vectors
 
 fit:
   distortion_model: standard
