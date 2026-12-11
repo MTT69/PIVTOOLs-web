@@ -947,8 +947,9 @@ methods:
 
             <h3 className="text-xl font-bold text-gray-900 mb-3">Diagnostic Output</h3>
             <p className="text-gray-700 mb-2">
-              Seven diagnostic figures plus <code className="bg-gray-100 px-1 rounded text-sm">correlation_planes.mat</code>{' '}
-              are written beside the model, shareable with the dataset.
+              Up to seven diagnostic figures plus <code className="bg-gray-100 px-1 rounded text-sm">correlation_planes.mat</code>{' '}
+              are written beside the model, shareable with the dataset. The first is always drawn; the others
+              only when their data exists, and a re-run replaces the earlier set.
             </p>
             <div className="text-xs text-gray-600 font-mono bg-gray-50 rounded p-3 mb-4">
               &lt;calibration_source&gt;/calibration/stereo_&lt;board&gt;_cam1_cam2/figures/self_cal/
