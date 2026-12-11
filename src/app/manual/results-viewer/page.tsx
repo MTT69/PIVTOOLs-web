@@ -279,7 +279,7 @@ export default function ResultsViewerPage() {
                     { tool: "Wall Units", desc: "Enter a friction velocity and kinematic viscosity to redraw the axes in wall units (y+ and u+). Both are needed. This affects the display only and never modifies the stored data. Calibrated sources only." },
                     { tool: "Download Image", desc: "Saves the current vector field view as a PNG image file." },
                     { tool: "Copy to Clipboard", desc: "Copies the current view directly to the clipboard for pasting into documents or presentations." },
-                    { tool: "Datum Setting", desc: "Click \"Set New Datum\" to interactively choose a new coordinate origin. The cursor changes to a crosshair -- click any point to set (0, 0) there. Available in the Coordinates panel." },
+                    { tool: "Datum Setting", desc: "Click \"Set New Datum\" to interactively choose a new coordinate origin. The cursor changes to a crosshair -- click any point to set (0, 0) there. Available in the Coordinates panel. Refused while a transform preview is held on a frame of that camera: apply the preview to all frames or clear it first." },
                     { tool: "Corner Coordinates", desc: "Displays the physical coordinates of the four corners of the current field. Useful for verifying alignment after global coordinate adjustment." },
                   ].map((row, index) => (
                     <tr key={index} className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>

@@ -178,6 +178,7 @@ export default function MergingPage() {
                     { req: "Calibrated data", detail: "Physical coordinates needed to align fields" },
                     { req: "Planar (2D) only", detail: "Stereo data with uz component is blocked" },
                     { req: "Same frame count", detail: "All cameras must have matching runs and frames" },
+                    { req: "Same transforms", detail: "Every camera must carry the same transform list, compared after simplification; no transforms counts as a list. Otherwise the merge is refused, naming each camera and its list: transform every camera with the same list, or clear the transforms. The merge is also refused while a camera holds a transform preview in the vector viewer: apply it to all frames or clear it first" },
                   ].map((row, index) => (
                     <tr key={index} className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
                       <td className="px-4 py-3 text-sm font-medium text-gray-900">{row.req}</td>
@@ -284,7 +285,10 @@ pivtools-cli merge -p 0,1`}
             <p className="text-gray-700 text-lg leading-relaxed mb-6">
               Merged data is saved in a <code className="bg-gray-100 px-2 py-1 rounded text-sm">Merged/</code> subdirectory
               under calibrated_piv, alongside the per-camera directories. There is no camera level beneath it -- the
-              merged field replaces the per-camera ones rather than becoming another camera.
+              merged field replaces the per-camera ones rather than becoming another camera. The merged
+              coordinates.mat records the transform list the cameras shared, so the CLI transform step skips the
+              merged result as already transformed with that list (see{' '}
+              <a href="/manual/transforms" className="underline">Transforms</a>).
             </p>
 
             <CodeBlock
