@@ -332,8 +332,8 @@ export default function StereoCalibrationPage() {
               <p className="text-blue-700 text-sm">
                 <strong>Both cameras must have the same number of views.</strong> Views are paired by
                 index, so with Number of Views blank each camera is counted and unequal counts stop
-                validation and Detect with &quot;Camera 1 has 20 views, camera 2 has 19 -- calibration
-                pairs views by index, so the counts must match&quot;. Remove the unmatched image or enter
+                validation and Detect with &quot;Camera 1 has 20 views, camera 2 has 19. Calibration
+                pairs views by index, so the counts must match.&quot; Remove the unmatched image or enter
                 the count explicitly (an explicit count applies to both cameras). When the counts match,
                 the field shows the count and its source, e.g. &quot;auto: 20 (from files found)&quot;.
               </p>
