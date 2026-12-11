@@ -548,7 +548,7 @@ methods:
                     { board: "Preset: LaVision Type 11", set: "Nothing. Two-level plate, 10 mm spacing, 2 mm step", label: "From the plate drawing and its fiducial marks" },
                     { board: "Preset: QR7-560-21.2", set: "Nothing. Flat plate, 21.2 mm spacing", label: "From its three open-circle fiducials" },
                     { board: "Custom dot board", set: "Dot spacing and dot diameter (mm). With Two levels on: step height, level offset and plate thickness (mm)", label: "It has no fiducials, so each view needs 3 clicks" },
-                    { board: "Custom ChArUco board", set: "Squares across and down, square size (m), marker ratio, ArUco dictionary", label: "From the marker ids. Clicks on camera 1's datum view set the world frame only" },
+                    { board: "Custom ChArUco board", set: "Squares across and down, square size (m), marker ratio, ArUco dictionary", label: "From the marker ids. Clicks on the datum view (on a rig, the frame camera's) set the world frame only" },
                   ].map((row, idx) => (
                     <tr key={idx} className={idx % 2 === 0 ? "bg-white" : "bg-gray-50"}>
                       <td className="px-6 py-4 text-sm font-medium text-gray-900">{row.board}</td>
@@ -699,8 +699,8 @@ methods:
             <ul className="text-gray-700 space-y-2 mb-6 list-disc pl-6">
               <li>A mirrored set of clicks, or one whose turn on the screen disagrees with the face the camera sees, is refused with the reason on the view&apos;s row.</li>
               <li>The clicks are stored with the label of the dot each one snapped to. If a later detection would give a clicked pixel a different dot, it is refused, naming the click, rather than moving your frame.</li>
-              <li>On camera 1&apos;s datum view, the clicks also set the world frame (see <a href="#world-frame" className="underline">World Frame</a>). That view can be clicked even when it is labelled.</li>
-              <li>On a ChArUco board the marker ids label every corner, so only camera 1&apos;s datum view takes clicks. Click the origin, +X and +Y corners, each snapped to a detected corner, to set the world frame in place of the image-anchored default; <strong>Remove clicks</strong> returns to the default.</li>
+              <li>On the datum view (on a rig, the <a href="#multi-camera" className="underline">frame camera</a>&apos;s), the clicks also set the world frame (see <a href="#world-frame" className="underline">World Frame</a>). That view can be clicked even when it is labelled.</li>
+              <li>On a ChArUco board the marker ids label every corner, so only the datum view (on a rig, the frame camera&apos;s) takes clicks. Click the origin, +X and +Y corners, each snapped to a detected corner, to set the world frame in place of the image-anchored default; <strong>Remove clicks</strong> returns to the default.</li>
             </ul>
 
             <p className="text-gray-700 mb-6">
@@ -738,14 +738,15 @@ methods:
 
             <h3 className="text-xl font-bold text-gray-900 mb-3">The datum view</h3>
             <p className="text-gray-700 mb-4">
-              The <strong>Datum view</strong> box names the board position that holds the world frame, on camera
-              1. With the pinhole model only camera 1 must see the board there: the other cameras join through
+              The <strong>Datum view</strong> box names the board position that holds the world frame, on the
+              rig&apos;s lowest-numbered camera (camera 1 on most rigs), the <strong>frame camera</strong>. With the
+              pinhole model only the frame camera must see the board there: the other cameras join through
               the images they share with it, directly or along a chain. The polynomial model fits each camera on
               its own image at the Datum view and on no other, so every camera must see the board there and that
               image must be labelled (by the fiducials, a tie or a placement); a camera without one is refused.
-              Camera 1&apos;s datum image must be labelled, by the
+              The frame camera&apos;s datum image must be labelled, by the
               board&apos;s fiducials or by your clicks, and it cannot be skipped. Press <strong>Click</strong> on
-              camera 1&apos;s datum row and click the origin, +X and +Y dots to set the frame yourself; a custom
+              the frame camera&apos;s datum row and click the origin, +X and +Y dots to set the frame yourself; a custom
               dot board always needs this. Without clicks the frame is the board&apos;s own (a preset&apos;s
               drawing, the ChArUco image default), and the world X, Y of its origin is typed in the{' '}
               <strong>Origin (mm)</strong> boxes of the Frame section and stored with{' '}
@@ -756,7 +757,7 @@ methods:
               the clicks are not moved: the datum row says &quot;The datum clicks were made on image 1, the
               Datum view is now 3: clear them or click again.&quot; and Calibrate waits. Press{' '}
               <strong>Clear the datum clicks</strong>, or set the box back. They belong to their camera too,
-              the rig&apos;s lowest camera when they were made: if the cameras calibrated change so that another
+              the frame camera when they were made: if the cameras calibrated change so that another
               camera is the lowest, the datum row says &quot;The datum clicks were made on camera 2, and the datum
               image is now camera 1&apos;s (the lowest camera calibrated): clear them or click again.&quot;
             </p>
@@ -812,7 +813,7 @@ methods:
             <p className="text-gray-700 mb-4">A placement is refused, saying why, when:</p>
             <ul className="text-gray-700 space-y-2 mb-6 list-disc pl-6">
               <li>the board&apos;s fiducials label the image already;</li>
-              <li>the image is camera 1&apos;s datum image and has datum clicks, which set the frame its index would count from;</li>
+              <li>the image is the frame camera&apos;s datum image and has datum clicks, which set the frame its index would count from;</li>
               <li>a tie also labels the image from an image labelled without it, so two things would label it;</li>
               <li>the +X and +Y dots are not along a row and a column, or turn the other way from the world&apos;s +X and +Y;</li>
               <li>the world origin is on no dot of the face the image sees;</li>
@@ -842,7 +843,7 @@ methods:
             <h3 className="text-xl font-bold text-gray-900 mb-3">Boards</h3>
             <ul className="text-gray-700 space-y-2 mb-6 list-disc pl-6">
               <li><strong>Preset dot boards:</strong> images the fiducials label need nothing; the rest are tied, placed or skipped.</li>
-              <li><strong>Custom dot boards:</strong> they have no fiducials, so camera 1&apos;s datum image is clicked and every other image is tied or placed.</li>
+              <li><strong>Custom dot boards:</strong> they have no fiducials, so the frame camera&apos;s datum image is clicked and every other image is tied or placed.</li>
               <li><strong>ChArUco:</strong> the corner ids label every image, so there is nothing to tie or place.</li>
               <li><strong>Stepped boards:</strong> supported with two or more cameras, with the pinhole model only. The Model section offers only Pinhole, because the multi-camera polynomial maps one plane per camera and a stepped board&apos;s dots lie on two levels; with the polynomial stored it says so, and Calibrate waits until Pinhole is chosen. Every origin click, for the datum, a tie or a placement, says which level its dot is on (<strong>Origin dot is on the</strong> near level or far level). A placement counts within the clicked dot&apos;s level. On a two-sided stepped board the turn of the three clicks also says which face the image sees, so a placement whose clicks are turned the wrong way is read as the other face and placed there rather than refused; nothing catches it, and it shows only as a raised reprojection RMS on that image in the Per image table. The labelled dots are drawn in their level&apos;s colour, <strong>blue near</strong> and <strong>red far</strong>, with each level&apos;s grid drawn on its own. The CLI&apos;s <code className="bg-gray-100 px-1 rounded text-sm">detect-joint</code> refuses a stepped board: solve the rig in the GUI.</li>
               <li><strong>Flat boards need at least 3 images per camera.</strong> A camera with fewer is refused by name. On a stepped board a camera with one or two labelled images is accepted, with k2 held at 0 by default (see <a href="#model" className="underline">Camera Model</a>).</li>
@@ -901,13 +902,15 @@ methods:
           {/* World frame */}
           <Section title="World Frame" icon={<Target size={32} />} id="world-frame">
             <p className="text-gray-700 text-lg leading-relaxed mb-6">
-              The world frame is read from camera 1&apos;s datum view (the <strong>Datum view</strong>{' '}
-              box in the Detect section), with one camera or several and on every board. The first
-              source that applies wins:
+              The world frame is read from the frame camera&apos;s datum view (the <strong>Datum view</strong>{' '}
+              box in the Detect section), with one camera or several and on every board. With one camera the
+              frame camera is the camera calibrated; on a rig it is the lowest-numbered camera (see{' '}
+              <a href="#multi-camera" className="underline">Two or More Cameras</a>). The first source that
+              applies wins:
             </p>
             <ol className="space-y-2 mb-6">
               {[
-                "Your 3 clicks on camera 1's datum view, when it has them, on any board including ChArUco",
+                "Your 3 clicks on the frame camera's datum view, when it has them, on any board including ChArUco",
                 "A preset's fiducials: the plate's own frame, as DaVis defines it, from either face",
                 "ChArUco: +X is the board axis nearest image-right, +Y the axis nearest image-up, and the origin is the board's bottom-left corner, read from the corner ids so a partial view keeps it",
                 "Otherwise (a custom dot board) the view needs clicks",
@@ -922,8 +925,8 @@ methods:
             </ol>
 
             <FeatureList items={[
-              "Every frame is right-handed. +Z = +X × +Y leaves the board's front face, as in DaVis: toward camera 1 when it sees the front face, away from it when it sees the back face of a two-sided preset",
-              "Z = 0 is the origin's plane: the clicked origin dot's level, the board face on ChArUco, and on a preset without clicks the plate's own origin level on its front face, even when camera 1 sees the back. Seen from the back, the levels camera 1 sees sit at Z = -14.8 and -11.8 mm on the 309-15-3 and -11.8 and -9.8 mm on the Type 11, so set the light-sheet Z (--z-world when applying) to the face your sheet is on",
+              "Every frame is right-handed. +Z = +X × +Y leaves the board's front face, as in DaVis: toward the frame camera when it sees the front face, away from it when it sees the back face of a two-sided preset",
+              "Z = 0 is the origin's plane: the clicked origin dot's level, the board face on ChArUco, and on a preset without clicks the plate's own origin level on its front face, even when the frame camera sees the back. Seen from the back, the levels it sees sit at Z = -14.8 and -11.8 mm on the 309-15-3 and -11.8 and -9.8 mm on the Type 11, so set the light-sheet Z (--z-world when applying) to the face your sheet is on",
               "When the datum view has no clicks, type the origin's world X, Y in the Origin (mm) boxes of the Calibrate section (the Frame section with two or more cameras); blank is (0, 0). The value is stored with the model's inputs. With datum clicks, the clicks carry the origin",
               "After calibrating, the Frame section says where the frame came from and draws the origin, +X (red) and +Y (blue) on the model's own datum view. That is the camera and view the world frame was set on, as the model records them, even if the Datum view box has changed since",
               "Saved arrays are laid out as camera 1 sees its image (row 0 at the top) while world +X runs within 45° of camera 1's horizontal. When +X runs nearer its vertical, they are laid out by the world axes instead (x ascending along the columns, row 0 at the largest y), so a plot shows the camera picture turned 90°. At exactly 45° the image layout is kept. A mono run of another camera judges this in its own image",
