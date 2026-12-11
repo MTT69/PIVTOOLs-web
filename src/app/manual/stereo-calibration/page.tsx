@@ -1148,7 +1148,7 @@ methods:
                       { gui: "Datum view", yaml: "settings.yaml -> rig.datum_frame", values: "Integer (1-based), 1 or more" },
                       { gui: "Calibration board", yaml: "settings.yaml -> board", values: "A preset, a custom dot board or a ChArUco board (see Boards on the Planar page)" },
                       { gui: "Minimum corners", yaml: "settings.yaml -> methods.charuco.min_corners", values: "Integer; default 6" },
-                      { gui: "Fix radial k2 = 0", yaml: "settings.yaml -> fit.fix_k2", values: "Boolean, default true; applies and is shown only below 3 views" },
+                      { gui: "Hold k2 at 0 (the r⁴ radial distortion term)", yaml: "settings.yaml -> fit.fix_k2", values: "Boolean, default true; applies and is shown only below 3 views" },
                       { gui: "Stereo arrangement", yaml: "settings.yaml -> methods.stereo.stereo_config", values: "auto, same_side, or transmission (stepped boards)" },
                     ].map((row, index) => (
                       <tr key={index} className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>

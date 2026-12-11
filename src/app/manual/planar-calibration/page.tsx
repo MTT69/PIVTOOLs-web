@@ -955,13 +955,13 @@ methods:
 
             <div className="bg-blue-50 rounded-lg p-4 border-l-4 border-blue-400 mb-6">
               <p className="text-blue-700 text-sm">
-                <strong>Pin k2 on one or two views.</strong> With one or two views of a plane the
+                <strong>Hold k2 at 0 on one or two views.</strong> With one or two views of a plane the
                 r^4 radial term is unconstrained and runs away, dragging the focal length with it. So k2
                 is held at 0 by default for any camera whose pinhole fit has 2 or fewer views: a single
                 camera, either camera of a stereo pair, and a camera with 1 or 2 labelled images on a
-                multi-camera rig with a stepped board. The <strong>Pin k2 (the r⁴ radial distortion
-                term)</strong> switch in the Model section (<strong>Fix radial k2 = 0</strong> on the Stereo
-                tab) shows once a detection, or the saved detections restored on opening the tab, says how
+                multi-camera rig with a stepped board. The <strong>Hold k2 at 0 (the r⁴ radial distortion
+                term)</strong> switch in the Model section (the same switch on the Stereo tab) shows once a
+                detection, or the saved detections restored on opening the tab, says how
                 many views enter the fit; on a multi-camera rig, once some camera has 1 or 2 labelled
                 images. It is ticked by default (<code className="bg-blue-100 px-1 rounded">fit.fix_k2:
                 true</code>); untick it to fit k2 anyway. From 3 views on, k2 is always fitted and the
